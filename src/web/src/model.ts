@@ -1,0 +1,231 @@
+import {
+  AudioLines,
+  Disc3,
+  Mic,
+  Volume2,
+  VolumeX,
+  Clock3,
+  Square,
+  SlidersHorizontal,
+  SkipForward,
+  Radio,
+  ArrowRight,
+  Type,
+  Music2,
+  Play,
+  Headphones,
+  Zap,
+  Bell,
+  Flame,
+  Waves,
+  Star,
+  Drum,
+  KeyRound,
+  Gamepad2,
+} from "lucide-react";
+export const icons = {
+  AudioLines,
+  Disc3,
+  Mic,
+  Volume2,
+  VolumeX,
+  Clock3,
+  Square,
+  SlidersHorizontal,
+  SkipForward,
+  Radio,
+  ArrowRight,
+  Type,
+  Music2,
+  Play,
+  Headphones,
+  Zap,
+  Bell,
+  Flame,
+  Waves,
+  Star,
+  Drum,
+  KeyRound,
+  Gamepad2,
+};
+export const colors = [
+  "#ff6321",
+  "#58b9ff",
+  "#52e6a1",
+  "#ff465c",
+  "#f5c34e",
+  "#bc98ff",
+  "#f2f3f5",
+];
+export const registry = {
+  sound: ["Pad sonore", "AudioLines"],
+  stop: ["Tout arrêter", "Square"],
+  mix: ["Volume pads", "SlidersHorizontal"],
+  player: ["Lecteur", "Disc3"],
+  transport: ["Transport", "Play"],
+  dial: ["Master", "Volume2"],
+  master: ["Volume PC", "Volume2"],
+  mute: ["Son PC", "VolumeX"],
+  mic: ["Micro", "Mic"],
+  micLevel: ["Niveau micro", "Mic"],
+  clock: ["Horloge", "Clock3"],
+  action: ["Commande", "Zap"],
+  nav: ["Navigation", "ArrowRight"],
+  text: ["Texte", "Type"],
+} as const;
+export type Kind = keyof typeof registry;
+export type Box = { x: number; y: number; w: number; h: number };
+export type Paint = {
+  background?: string;
+  image?: string;
+  ink?: string;
+  motion?: string;
+  speed?: number;
+  shade?: number;
+};
+export type Pad = {
+  wide?: Box;
+  tall?: Box;
+  paint?: Paint;
+  id: string;
+  kind: Kind;
+  name: string;
+  icon: keyof typeof icons;
+  color: string;
+  width: number;
+  height: number;
+  mode: string;
+  gain: number;
+  sound: string;
+  action: string;
+  target: number;
+  version: number;
+};
+export type Sheet = { name: string; pads: Pad[]; paint?: Paint };
+export type Profile = { name: string; pages: Sheet[] };
+export type Deck = {
+  version: number;
+  active: number;
+  page: number;
+  profiles: Profile[];
+};
+export type Clip = { id: string; name: string };
+type Level = { value: number; muted: boolean };
+type Device = { id: string; name: string; online: boolean };
+export type State = {
+  deck: Deck | null | undefined;
+  role: string;
+  clips: Clip[];
+  devices: Device[];
+  pending?: Device;
+  progress: Record<string, number>;
+  main?: Level;
+  mic?: Level;
+  track?: { title: string; artist: string; playing: boolean; cover?: string };
+  mix: number;
+  output: number;
+};
+export const uid = () => crypto.randomUUID();
+export function make(kind: Kind, color = 0): Pad {
+  const [name, icon] = registry[kind];
+  return {
+    id: uid(),
+    kind,
+    name,
+    icon,
+    color: colors[color],
+    width: [
+      "player",
+      "transport",
+      "master",
+      "micLevel",
+      "mix",
+      "dial",
+    ].includes(kind)
+      ? 2
+      : 1,
+    height: ["player", "dial"].includes(kind) ? 2 : 1,
+    mode: "once",
+    gain: 80,
+    sound: "",
+    action: "play",
+    target: 0,
+    version: 1,
+  };
+}
+const board = (): Sheet => ({
+  name: "Soundboard",
+  pads: [make("mix"), make("clock", 6), make("stop", 3)],
+});
+export function starter(): Deck {
+  return {
+    version: 2,
+    active: 0,
+    page: 0,
+    profiles: [
+      {
+        name: "Essential",
+        pages: [
+          {
+            name: "Accueil",
+            pads: [
+              make("player"),
+              make("dial"),
+              make("mic", 2),
+              make("mute", 1),
+              make("clock", 6),
+              make("stop", 3),
+            ],
+          },
+          board(),
+        ],
+      },
+      { name: "Soundboard", pages: [board()] },
+      {
+        name: "Multimedia",
+        pages: [
+          {
+            name: "Musique",
+            pads: [
+              make("player"),
+              make("master"),
+              make("micLevel", 2),
+              make("mic", 2),
+              make("mute", 1),
+              make("clock", 6),
+              make("stop", 3),
+            ],
+          },
+        ],
+      },
+      { name: "Custom", pages: [{ name: "Page 1", pads: [] }] },
+    ],
+  };
+}
+export function warn(message: string) {
+  window.dispatchEvent(new CustomEvent("notice", { detail: message }));
+}
+export async function post(url: string, body: unknown = {}) {
+  const r = await fetch(url, {
+    method: "POST",
+    ...(body instanceof FormData
+      ? { body }
+      : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+  });
+  if (!r.ok) throw Error(String(r.status));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+let queue = Promise.resolve();
+export function fire(id: string, op = "", value?: number) {
+  queue = queue
+    .then(() => post("/run", { id, op, value }))
+    .catch(() =>
+      warn(
+        "Commande indisponible · Vérifiez le média, le fichier ou le périphérique",
+      ),
+    );
+}

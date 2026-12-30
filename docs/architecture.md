@@ -1,0 +1,3 @@
+Le processus Windows héberge Kestrel et une icône de notification. L’éditeur utilise le navigateur local en fenêtre dédiée. Les clients transmettent des actions HTTP et reçoivent les changements par WebSocket. Les profils et autorisations sont de petits documents JSON remplacés atomiquement. Le serveur valide les identifiants avant tout appel à Windows. Les sons restent sur le PC.
+
+Les boîtes Wide et Tall expriment des pourcentages de la surface disponible. Les styles Paint contiennent des couleurs et identifiants validés. Les images importées sont stockées hors de la racine web. Le point /art vérifie l’accès de l’appareil. La session média fournit une miniature conservée en mémoire, seule sa référence est envoyée sur WebSocket.

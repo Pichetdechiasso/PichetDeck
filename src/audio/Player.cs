@@ -1,0 +1,89 @@
+using NAudio.Wave;
+class Voice : IDisposable
+{
+    public readonly WaveStream Reader;
+    public readonly NAudio.Wave.SampleProviders.VolumeSampleProvider Samples;
+    public readonly WaveOutEvent Output = new() { DesiredLatency = 65, NumberOfBuffers = 3 };
+    public readonly Pad Pad;
+    public readonly string Owner;
+    public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
+    public void Gain(int mix) => Samples.Volume = Pad.Gain * mix / 10000f;
+    public void Dispose() { Output.Dispose(); Reader.Dispose(); }
+}
+class Player(string root) : IDisposable
+{
+    readonly Dictionary<string, Voice> voices = [];
+    readonly Dictionary<string, (byte[] Data, WaveFormat Format)> cache = [];
+    readonly int budget = Math.Clamp(int.TryParse(Environment.GetEnvironmentVariable("PICHET_CACHE_MB"), out var mb) ? mb : 32, 0, 256) * 1024 * 1024;
+    readonly SemaphoreSlim decoding = new(1);
+    public async Task Warm(Clip clip)
+    {
+        if (budget == 0) return;
+        await decoding.WaitAsync();
+        try
+        {
+            using var reader = new AudioFileReader(Path.Combine(root, clip.Id + clip.Ext));
+            if (reader.Length > Math.Min(budget, 4 * 1024 * 1024)) return;
+            using var bytes = new MemoryStream();
+            var block = new byte[32768];
+            int count;
+            while ((count = reader.Read(block, 0, block.Length)) > 0)
+            {
+                bytes.Write(block, 0, count);
+                if (bytes.Length > Math.Min(budget, 4 * 1024 * 1024)) return;
+            }
+            lock (cache)
+            {
+                if (bytes.Length > 0 && cache.Values.Sum(v => v.Data.Length) + bytes.Length <= budget)
+                    cache[clip.Id] = (bytes.ToArray(), reader.WaveFormat);
+            }
+        }
+        catch (Exception e) { Console.Error.WriteLine(e.Message); }
+        finally { decoding.Release(); }
+    }
+    WaveStream Open(Clip clip)
+    {
+        var path = Path.Combine(root, clip.Id + clip.Ext);
+        if (!File.Exists(path)) throw new FileNotFoundException();
+        lock (cache) if (cache.TryGetValue(clip.Id, out var v)) return new RawSourceWaveStream(new MemoryStream(v.Data, false), v.Format);
+        return new AudioFileReader(path);
+    }
+    public static string[] Outputs() => Enumerable.Range(0, WaveOut.DeviceCount).Select(i => WaveOut.GetCapabilities(i).ProductName).ToArray();
+    public void Stop(string? id = null, string? owner = null)
+    {
+        foreach (var (key, v) in voices.ToArray())
+            if ((id == null || key == id) && (owner == null || v.Owner == owner && v.Pad.Mode == "hold"))
+            {
+                voices.Remove(key); v.Dispose();
+            }
+    }
+    public void Volume(int mix) { foreach (var v in voices.Values) v.Gain(mix); }
+    public void Play(Pad pad, Store state, string owner)
+    {
+        if (voices.ContainsKey(pad.Id)) { Stop(pad.Id); if (pad.Mode != "once") return; }
+        if (voices.Count >= 16) throw new InvalidOperationException();
+        var c = state.Clips.Single(x => x.Id == pad.Sound);
+        var voice = new Voice(pad, Open(c), owner);
+        try
+        {
+            voice.Gain(state.Mix); voice.Output.DeviceNumber = state.Output;
+            voice.Output.Init(voice.Samples); voice.Output.Play(); voices.Add(pad.Id, voice);
+        }
+        catch { voice.Dispose(); throw; }
+    }
+    public Dictionary<string, double> Progress()
+    {
+        Dictionary<string, double> result = [];
+        foreach (var (id, v) in voices.ToArray())
+        {
+            if (v.Output.PlaybackState == PlaybackState.Stopped)
+            {
+                if (v.Pad.Mode == "loop") { try { v.Reader.Position = 0; v.Output.Play(); } catch { Stop(id); continue; } }
+                else { Stop(id); continue; }
+            }
+            result[id] = Math.Round(v.Reader.Position / (double)Math.Max(1, v.Reader.Length), 3);
+        }
+        return result;
+    }
+    public void Dispose() => Stop();
+}

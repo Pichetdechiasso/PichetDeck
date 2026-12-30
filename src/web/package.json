@@ -1,0 +1,29 @@
+{
+  "name": "pichet-deck",
+  "version": "0.2.0",
+  "description": "",
+  "scripts": {
+    "test": "node ../../tests/smoke.mjs",
+    "build": "tsc && vite build --outDir ../wwwroot --emptyOutDir"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

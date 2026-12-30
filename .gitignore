@@ -1,0 +1,11 @@
+node_modules/
+bin/
+obj/
+wwwroot/
+release/
+*.log
+*.zip
+
+preview/
+*.pfx
+deck.json*

@@ -1,0 +1,64 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+record Pad(string Id, string Kind, string Name, string Color, string Icon, int Width, int Height, string Sound = "", int Gain = 80, string Mode = "once", string Action = "play", int Target = 0, int Version = 1, Box? Wide = null, Box? Tall = null, Paint? Paint = null);
+record Sheet(string Name, Pad[] Pads, Paint? Paint = null);
+record Profile(string Name, Sheet[] Pages);
+record Deck(int Version, int Active, int Page, Profile[] Profiles)
+{
+    public Sheet Current() => Profiles[Active].Pages[Page];
+    public void Validate()
+    {
+        if (Version is not (1 or 2) || Profiles.Length is < 1 or > 32) throw new InvalidDataException();
+        _ = Current();
+        HashSet<string> ids = [];
+        foreach (var p in Profiles)
+        {
+            if (p.Name.Length is < 1 or > 60 || p.Pages.Length is < 1 or > 32) throw new InvalidDataException();
+            foreach (var s in p.Pages)
+            {
+                if (s.Name.Length is < 1 or > 60 || s.Pads.Length > 80) throw new InvalidDataException();
+                s.Paint?.Validate(); foreach (var b in s.Pads)
+                {
+                    b.Wide?.Validate(); b.Tall?.Validate(); b.Paint?.Validate(); if (!ids.Add(b.Id) || b.Version != 1 || !Regex.IsMatch(b.Id, @"\A[a-zA-Z0-9-]{1,60}\z") ||
+                    b.Kind is not ("dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix") ||
+                    b.Action is not ("prev" or "play" or "next" or "mute" or "mic" or "stop") ||
+                    b.Mode is not ("once" or "hold" or "loop" or "toggle") ||
+                    b.Width is < 1 or > 4 || b.Height is < 1 or > 3 || b.Gain is < 0 or > 100 ||
+                    b.Target is < 0 or > 31 || b.Name.Length > 80 || b.Icon.Length > 40 ||
+                    !Regex.IsMatch(b.Color, @"\A#[0-9a-fA-F]{6}\z") ||
+                    (b.Sound != "" && !Guid.TryParseExact(b.Sound, "N", out _))) throw new InvalidDataException();
+                }
+            }
+        }
+    }
+}
+record Clip(string Id, string Name, string Ext);
+record Device(string Id, string Name, string Hash);
+record Store(Deck? Deck, Clip[] Clips, Device[] Devices, int Mix = 80, int Output = -1);
+class Disk(string root)
+{
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    string FileName => Path.Combine(root, "deck.json");
+    public Store Load() => File.Exists(FileName) ? JsonSerializer.Deserialize<Store>(File.ReadAllText(FileName), Json)! : new(null, [], []);
+    public Store Save(Store data)
+    {
+        File.WriteAllText(FileName + ".tmp", JsonSerializer.Serialize(data, Json));
+        File.Move(FileName + ".tmp", FileName, true); return data;
+    }
+}
+record Ticket(string Id, string Name, string Hash, DateTime Until);
+class Pairing
+{
+    public Ticket? Pending;
+    public string Code = "";
+    public DateTime Until;
+    public static string Token() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+    public static string Hash(string s) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s)));
+    public void Issue() { Code = Token(); Until = DateTime.UtcNow.AddMinutes(3); }
+    public string Claim(string code, string name)
+    {
+        if (Code == "" || code != Code || DateTime.UtcNow >= Until || name.Trim().Length is < 1 or > 48 || Pending != null) throw new InvalidDataException();
+        Code = ""; var secret = Token(); Pending = new(Token()[..12], name.Trim(), Hash(secret), DateTime.UtcNow.AddMinutes(2)); return secret;
+    }
+}

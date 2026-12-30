@@ -1,0 +1,300 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "./style.css";
+import "./free.css";
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
+import { post, warn, type State } from "./model";
+import { Board } from "./Board";
+import { Editor } from "./Editor";
+export function Logo() {
+  return (
+    <div className="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32">
+        <path
+          fill="#ff6321"
+          d="M1 3H23Q34 3 30 14L27 20Q25 23 19 23H12L9 30H1L8 15H20L22 11H1Z"
+        />
+        <path fill="#fff" d="M16 26H25L23 30H14Z" />
+      </svg>
+      PICHET <em>DECK</em>
+    </div>
+  );
+}
+function Pair({ s, close }: { s: State; close: () => void }) {
+  const [info, set] = useState<{ urls: string[]; outputs: string[] }>({
+    urls: [],
+    outputs: [],
+  });
+  const [qr, show] = useState<{ link: string; image: string; until: string }>();
+  function code(url: string) {
+    post("/admin/code?url=" + encodeURIComponent(url))
+      .then(show)
+      .catch(() => warn("Adresse indisponible"));
+  }
+  useEffect(() => {
+    fetch("/admin/info")
+      .then((r) => r.json())
+      .then((x) => {
+        set(x);
+        if (x.urls.length) code(x.urls[0]);
+      });
+  }, []);
+  return (
+    <div className="shade">
+      <section className="modal">
+        <button className="close" onClick={close}>
+          <X />
+        </button>
+        <Logo />
+        <h2>Connecter un appareil</h2>
+        {s.pending ? (
+          <>
+            <p>Autoriser « {s.pending.name} » à contrôler le PC ?</p>
+            {[true, false].map((allow) => (
+              <button
+                key={String(allow)}
+                className={allow ? "orange" : ""}
+                onClick={() =>
+                  post("/admin/decide", { id: s.pending?.id, allow })
+                    .then(() => {
+                      if (allow) close();
+                      else if (info.urls[0]) code(info.urls[0]);
+                    })
+                    .catch(() => warn("Demande expirée"))
+                }
+              >
+                {allow ? "Autoriser" : "Refuser"}
+              </button>
+            ))}
+          </>
+        ) : qr ? (
+          <>
+            <div className="row">
+              <select
+                aria-label="Adresse locale"
+                value={qr.link.split("/#")[0]}
+                onChange={(e) => code(e.target.value)}
+              >
+                {info.urls.map((u) => (
+                  <option key={u}>{u}</option>
+                ))}
+              </select>
+              <button
+                title="Nouveau code"
+                onClick={() => code(qr.link.split("/#")[0])}
+              >
+                <RefreshCw />
+              </button>
+            </div>
+            <img width="184" src={qr.image} />
+            <p>
+              Scannez sur le même réseau avant{" "}
+              {new Date(qr.until).toLocaleTimeString("fr")}. Utilisez un réseau
+              de confiance.
+            </p>
+            <input
+              aria-label="Lien manuel"
+              readOnly
+              value={qr.link}
+              onFocus={(e) => e.target.select()}
+            />
+          </>
+        ) : (
+          <p>Recherche du réseau local… Vérifiez votre connexion.</p>
+        )}
+        <h3>Appareils autorisés</h3>
+        {s.devices.map((d) => (
+          <div key={d.id} className="row">
+            <Smartphone />
+            {d.name} · {d.online ? "En ligne" : "Absent"}
+            <button
+              onClick={() =>
+                confirm("Révoquer cet appareil ?") &&
+                post("/admin/revoke?id=" + d.id)
+              }
+            >
+              Révoquer
+            </button>
+          </div>
+        ))}
+        <h3>Sortie de la soundboard</h3>
+        <select
+          value={s.output}
+          onChange={(e) =>
+            post("/admin/output?id=" + e.target.value).catch(() =>
+              warn("Sortie indisponible"),
+            )
+          }
+        >
+          <option value="-1">Par défaut</option>
+          {info.outputs.map((n, i) => (
+            <option key={i} value={i}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </section>
+    </div>
+  );
+}
+function Guest({ waiting }: { waiting: boolean }) {
+  const [name, set] = useState("Mon téléphone");
+  const code = location.hash.slice(1);
+  return (
+    <div className="shade">
+      <section className="modal">
+        <Logo />
+        <h2>
+          {waiting
+            ? "Autorisez sur le PC"
+            : code
+              ? "Associer cet appareil"
+              : "Scannez le QR code du PC"}
+        </h2>
+        {!waiting && code && (
+          <>
+            <input
+              value={name}
+              onChange={(e) => set(e.target.value)}
+              maxLength={48}
+            />
+            <button
+              className="orange"
+              onClick={() =>
+                post("/pair", { name, code })
+                  .then(() => location.replace("/"))
+                  .catch(() =>
+                    warn("Code invalide ou expiré. Régénérez-le sur le PC."),
+                  )
+              }
+            >
+              Demander l’accès
+            </button>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+function Remote({ s }: { s: State }) {
+  const d = s.deck!,
+    pages = d.profiles[d.active].pages;
+  const [index, set] = useState(d.page),
+    [awake, change] = useState(false);
+  const page = pages[index] ?? pages[d.page];
+  useEffect(() => {
+    let lock: WakeLockSentinel | undefined;
+    if (awake)
+      navigator.wakeLock
+        .request("screen")
+        .then((x) => {
+          lock = x;
+          x.onrelease = () => change(false);
+        })
+        .catch(() => change(false));
+    return () => {
+      lock?.release();
+    };
+  }, [awake]);
+  return (
+    <div className="remote">
+      <nav>
+        <span className="led" />
+        {pages.map((p, i) => (
+          <button
+            className={p === page ? "active" : ""}
+            key={i}
+            onClick={() => set(i)}
+          >
+            {p.name}
+          </button>
+        ))}
+        <div className="push" />
+        {navigator.wakeLock && (
+          <button
+            aria-label="Garder allumé"
+            className={awake ? "active" : ""}
+            onClick={() => change(!awake)}
+          >
+            <Sun />
+          </button>
+        )}
+        {document.fullscreenEnabled && (
+          <button
+            aria-label="Plein écran"
+            onClick={() =>
+              document.fullscreenElement
+                ? document.exitFullscreen()
+                : document.documentElement.requestFullscreen()
+            }
+          >
+            <Maximize />
+          </button>
+        )}
+      </nav>
+      <Board page={page} s={s} go={set} />
+    </div>
+  );
+}
+function App() {
+  const [s, set] = useState<State>({
+    role: "",
+    deck: undefined,
+    clips: [],
+    devices: [],
+    progress: {},
+    mix: 80,
+    output: -1,
+  });
+  const [online, status] = useState(false),
+    [modal, show] = useState(false),
+    [message, notify] = useState("");
+  useEffect(() => {
+    let t = 0;
+    window.addEventListener("notice", (e) => {
+      notify((e as CustomEvent).detail);
+      clearTimeout(t);
+      t = window.setTimeout(() => notify(""), 3600);
+    });
+    function connect() {
+      const ws = new WebSocket(
+        (location.protocol === "https:" ? "wss://" : "ws://") +
+          location.host +
+          "/live",
+      );
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.pending) show(true);
+        set((old) => ({ ...old, ...data }));
+        status(true);
+      };
+      ws.onclose = () => {
+        status(false);
+        setTimeout(connect, 1200);
+      };
+    }
+    connect();
+  }, []);
+  return (
+    <>
+      {s.role === "editor" && s.deck !== undefined ? (
+        <>
+          <Editor s={s} open={() => show(true)} />
+          {modal && <Pair s={s} close={() => show(false)} />}
+        </>
+      ) : s.role === "remote" && s.deck ? (
+        <Remote s={s} key={s.deck.active + "-" + s.deck.page} />
+      ) : s.role === "guest" || s.role === "waiting" ? (
+        <Guest waiting={s.role === "waiting"} />
+      ) : (
+        <Logo />
+      )}
+      {!online && <div className="shade">Connexion au PC…</div>}
+      {message && <div className="toast">{message}</div>}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
