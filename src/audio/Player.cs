@@ -7,12 +7,14 @@ class Voice : IDisposable
     public readonly Pad Pad;
     public readonly string Owner;
     public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
-    public void Gain(int mix) => Samples.Volume = Pad.Gain * mix / 10000f;
-    public void Dispose() { Output.Dispose(); Reader.Dispose(); }
+    public SendTrack? Send;
+    public bool Silent;
+    public void Gain(int mix) { var gain = Pad.Gain * mix / 10000f; Samples.Volume = Silent ? 0 : gain; if (Send != null) Send.Samples.Volume = gain; }
+    public void Dispose() { Send?.Dispose(); Output.Dispose(); Reader.Dispose(); }
 }
 class Player(string root) : IDisposable
 {
-    readonly Dictionary<string, Voice> voices = [];
+    public readonly Bridge Bridge = new(); readonly Dictionary<string, Voice> voices = [];
     readonly Dictionary<string, (byte[] Data, WaveFormat Format)> cache = [];
     readonly int budget = Math.Clamp(int.TryParse(Environment.GetEnvironmentVariable("PICHET_CACHE_MB"), out var mb) ? mb : 32, 0, 256) * 1024 * 1024;
     readonly SemaphoreSlim decoding = new(1);
@@ -66,8 +68,12 @@ class Player(string root) : IDisposable
         var voice = new Voice(pad, Open(c), owner);
         try
         {
+            if (Bridge.Mix is { } mix && Bridge.Route is { } route)
+            {
+                voice.Send = new SendTrack(mix, Open(c)); voice.Silent = !route.Local || (state.Output < 0 ? Mixer.Devices().Any(d => d.Id == route.Destination && d.Selected) : WaveOut.GetCapabilities(state.Output).ProductName.StartsWith("CABLE Input", StringComparison.OrdinalIgnoreCase));
+            }
             voice.Gain(state.Mix); voice.Output.DeviceNumber = state.Output;
-            voice.Output.Init(voice.Samples); voice.Output.Play(); voices.Add(pad.Id, voice);
+            voice.Output.Init(voice.Samples); voice.Send?.Start(); voice.Output.Play(); voices.Add(pad.Id, voice);
         }
         catch { voice.Dispose(); throw; }
     }
@@ -78,12 +84,12 @@ class Player(string root) : IDisposable
         {
             if (v.Output.PlaybackState == PlaybackState.Stopped)
             {
-                if (v.Pad.Mode == "loop") { try { v.Reader.Position = 0; v.Output.Play(); } catch { Stop(id); continue; } }
+                if (v.Pad.Mode == "loop") { try { v.Reader.Position = 0; v.Send?.Start(); v.Output.Play(); } catch { Stop(id); continue; } }
                 else { Stop(id); continue; }
             }
             result[id] = Math.Round(v.Reader.Position / (double)Math.Max(1, v.Reader.Length), 3);
         }
         return result;
     }
-    public void Dispose() => Stop();
+    public void Dispose() { Stop(); Bridge.Dispose(); }
 }

@@ -9,7 +9,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
     public Sheet Current() => Profiles[Active].Pages[Page];
     public void Validate()
     {
-        if (Version is not (1 or 2) || Profiles.Length is < 1 or > 32) throw new InvalidDataException();
+        if (Version is not (1 or 2 or 3) || Profiles.Length is < 1 or > 32) throw new InvalidDataException();
         _ = Current();
         HashSet<string> ids = [];
         foreach (var p in Profiles)
@@ -21,7 +21,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
                 s.Paint?.Validate(); foreach (var b in s.Pads)
                 {
                     b.Wide?.Validate(); b.Tall?.Validate(); b.Paint?.Validate(); if (!ids.Add(b.Id) || b.Version != 1 || !Regex.IsMatch(b.Id, @"\A[a-zA-Z0-9-]{1,60}\z") ||
-                    b.Kind is not ("dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix") ||
+                    b.Kind is not ("dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix" or "apps" or "devices" or "discord") ||
                     b.Action is not ("prev" or "play" or "next" or "mute" or "mic" or "stop") ||
                     b.Mode is not ("once" or "hold" or "loop" or "toggle") ||
                     b.Width is < 1 or > 4 || b.Height is < 1 or > 3 || b.Gain is < 0 or > 100 ||

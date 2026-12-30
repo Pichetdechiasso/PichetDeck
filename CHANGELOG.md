@@ -1,3 +1,7 @@
+# 0.3.0 · 30 décembre 2026
+
+Profil Studio, alignement doux, mixeur par application, sélection des endpoints audio, interface Discord, mix voix et pads via VB-CABLE fourni, découpe WAV, onglet Sons et mises à jour privées à la demande.
+
 # 0.2.0 · 30 décembre 2026
 
 Pochettes de la session Windows, glissement libre, quatre poignées, placement chiffré, calques et double disposition. Personnalisation des boutons et des pages avec images et couleurs. Cinq animations tactiles et un mode sans effet. Compatibilité en lecture avec les profils v1.

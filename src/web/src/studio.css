@@ -1,0 +1,254 @@
+.tabs {
+  margin: 19px 0 8px;
+  gap: 4px;
+}
+.tabs button {
+  flex: 1;
+  padding: 8px 3px;
+  white-space: nowrap;
+}
+.clip {
+  gap: 4px;
+}
+.clip .item {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clip button + button {
+  padding: 7px;
+}
+.guide {
+  position: absolute;
+  background: #62f5d3;
+  box-shadow: 0 0 4px #62f5d3;
+  pointer-events: none;
+  z-index: 10;
+}
+.gx {
+  width: 1px;
+  height: 100%;
+}
+.gy {
+  width: 100%;
+  height: 1px;
+}
+.aurora {
+  background-image:
+    radial-gradient(ellipse at 2% 20%, #ec713d99, transparent 58%),
+    radial-gradient(ellipse at 95% 95%, #53d3cdaa, transparent 57%),
+    radial-gradient(ellipse at 56% 0%, #6e60d6bb, transparent 50%);
+}
+.aurora::before {
+  content: "";
+  position: absolute;
+  inset: 5% 8%;
+  border-radius: 70% 22%;
+  background: linear-gradient(
+    125deg,
+    #d05028 10%,
+    #672362 40%,
+    #2358b0 64%,
+    #21c4a4 90%
+  );
+  filter: blur(40px);
+  opacity: calc(1 - var(--shade) * 0.45);
+  pointer-events: none;
+}
+.aurora .slot > .tile {
+  background: linear-gradient(148deg, #171923af, #090d18db);
+  border-color: #ffffff30;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 2px 6px #06071144;
+}
+.aurora .tile .key b {
+  font-weight: 550;
+}
+.studio {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  padding: clamp(7px, 3cqw, 20px);
+  touch-action: pan-y;
+}
+.studio small {
+  display: block;
+  font: 600 clamp(10px, 4cqw, 13px) var(--mono);
+  letter-spacing: 0.09em;
+  padding: 3px 0 7px;
+}
+.studio .row {
+  gap: 5px;
+}
+.discord {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.discord button {
+  flex: 1;
+  flex-direction: column;
+  font-size: clamp(10px, 5cqw, 14px);
+  padding: 6px 0;
+  gap: 3px;
+  background: #a792ff20;
+  min-height: 44px;
+  border-color: #9988f042;
+  color: #e5e0ff;
+}
+.fader {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 0;
+  border-top: 1px solid #ffffff19;
+}
+.fader > div {
+  flex: 1;
+  min-width: 0;
+}
+.fader b {
+  font-size: 13px;
+  font-weight: 550;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fader button {
+  width: 43px;
+  height: 44px;
+  background: #ffffff0b;
+}
+.tile .studio .fader strong {
+  font: 500 14px var(--mono);
+  width: 45px;
+  text-align: right;
+}
+.fader input[type="range"] {
+  padding: 0;
+  height: 22px;
+  margin: 1px 0;
+  accent-color: var(--tone);
+}
+.devices label {
+  margin-top: 5px;
+  font: 12px "Inter Variable";
+  color: #ddd;
+}
+.devices select {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 6px;
+  background: #0e101877;
+}
+.danger,
+.editor .danger {
+  color: #ff8493;
+  background: #501828;
+  border-color: #96354e;
+}
+.routing .flow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #20212c;
+  border-radius: 10px;
+  padding: 14px 10px;
+  margin: 16px 0;
+  font: 12px var(--mono);
+}
+.flow b,
+.routing small {
+  color: #62f5d3;
+}
+.routing .listen {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.routing .listen input:not([hidden]) {
+  width: 19px;
+  height: 19px;
+}
+.routing a {
+  color: #ff915d;
+}
+.update p {
+  overflow-wrap: anywhere;
+}
+.trim.modal {
+  width: min(580px, 95vw);
+}
+.trim canvas {
+  width: 100%;
+  background: #090b11;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.trim .row input[type="number"] {
+  width: 94px;
+  flex-shrink: 0;
+}
+.trim b {
+  width: 55px;
+  flex-shrink: 0;
+}
+@container (max-width:180px) {
+  .discord button {
+    font-size: 0;
+    gap: 0;
+  }
+  .studio small {
+    font-size: 9px;
+  }
+  .fader {
+    gap: 4px;
+  }
+  .fader strong {
+    display: none;
+  }
+}
+@container (max-height:170px) {
+  .devices label {
+    margin-top: 0;
+    font-size: 10px;
+  }
+  .devices select {
+    min-height: 32px;
+    margin: 2px 0;
+  }
+  .studio small {
+    padding-bottom: 3px;
+  }
+}
+
+.tile .slider strong {
+  max-width: none;
+  min-width: 5ch;
+  text-align: right;
+}
+.studio .fader strong {
+  max-width: none;
+}
+.studio .fader input {
+  margin: 0;
+}
+.studio.devices label {
+  display: block;
+}
+.routing .listen input:not([hidden]) {
+  display: inline-block;
+}
+.studio small {
+  white-space: nowrap;
+}
+.editor .clip button.item {
+  min-width: 0;
+}
+.remote .devices select {
+  min-height: 40px;
+}

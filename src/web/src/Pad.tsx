@@ -1,3 +1,4 @@
+import { AudioWidget } from "./Studio";
 import { background } from "./background";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
@@ -119,7 +120,9 @@ export function Tile({
     </div>
   );
   let inner;
-  if (k === "clock") inner = <Clock />;
+  if (["apps", "discord", "devices"].includes(k))
+    inner = <AudioWidget p={p} s={s} />;
+  else if (k === "clock") inner = <Clock />;
   else if (k === "text") inner = <strong>{p.name}</strong>;
   else if (k === "transport") inner = transport;
   else if (k === "player")

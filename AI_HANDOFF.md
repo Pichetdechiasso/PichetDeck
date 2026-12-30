@@ -1,3 +1,9 @@
+# Relais V0.3
+
+Lire docs/guide.md et docs/validation.md. Le dépôt privé conserve le code et publie le ZIP Windows autonome. Ne pas inclure les données locales. Le script de build vérifie et incorpore le paquet standard VB-CABLE sans modification, avec les mentions de donationware. Aucun mode Discord Web. La fenêtre Discord Windows doit être ouverte pour les raccourcis.
+
+Les profils 1 et 2 migrent vers 3 par upgrade dans model.ts, avec sauvegarde préalable du JSON dans Program.cs. Ne pas activer un microphone réel dans les tests. PICHET_TEST_CABLE=1 ouvre une sortie silencieuse et PICHET_TEST_GITHUB=1 contrôle la dernière release. Les futures archives doivent s’appeler PichetDeck-X.Y.Z-win-x64.zip et être publiées sous un tag vX.Y.Z. L’outil de mise à jour compare les versions et l’empreinte fournie par GitHub et extrait dans un dossier utilisateur distinct. Attention aux anciennes fenêtres d’éditeur encore ouvertes.
+
 # Relais V0.2
 
 Le profil chargé en v1 conserve sa disposition automatique et est enregistré en v2 à la première sauvegarde. Board.tsx calcule les boîtes automatiques puis fige les positions de l’orientation éditée lors du premier déplacement. Coordonnées et taille en pourcentage. Les calques dépendent de l’ordre des pads. Auto réinitialise toute l’orientation. Design.tsx expose les couleurs, images et animations. Les images sont des JPEG privés sous %LOCALAPPDATA%/PichetDeck et les exports JSON n’incluent pas les médias.

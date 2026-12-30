@@ -2,6 +2,6 @@
 
 - 0.1 · Commandes Windows, appairage local, lecture de pads et profils.
 - 0.2 · Placement libre, redimensionnement, calques, styles par touche et pochettes Windows.
-- 0.3 · Mixer par application, découpe, routage audio et export incluant les médias.
-- 0.4 · OBS, raccourcis, macros et profils automatiques.
+- 0.3 · Studio, mixeur, routage du micro et des pads, découpe, commandes Discord, mises à jour privées.
+- 0.4 · Export avec médias, OBS, macros et profils automatiques.
 - 1.0 · Installateur signé, démarrage optionnel et essais matériels étendus.

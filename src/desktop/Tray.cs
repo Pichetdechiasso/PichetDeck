@@ -11,6 +11,6 @@ static class Tray
             using var icon = new Forms.NotifyIcon { Icon = System.Drawing.SystemIcons.Application, Text = "Pichet Deck", Visible = true, ContextMenuStrip = menu };
             icon.DoubleClick += (_, _) => open(); open(); Forms.Application.Run(); icon.Visible = false; exit();
         });
-        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        thread.IsBackground = true; thread.SetApartmentState(ApartmentState.STA); thread.Start();
     }
 }

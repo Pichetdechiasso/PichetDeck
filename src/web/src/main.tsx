@@ -1,8 +1,10 @@
+import { Update } from "./Studio";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import "./free.css";
+import "./studio.css";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
@@ -136,6 +138,8 @@ function Pair({ s, close }: { s: State; close: () => void }) {
             </option>
           ))}
         </select>
+        <h3>Pichet Deck · 0.3.0</h3>
+        <Update />
       </section>
     </div>
   );

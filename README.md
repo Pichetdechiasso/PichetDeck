@@ -5,11 +5,31 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Télécharger la V0.2 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.2.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Télécharger la V0.3 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.3.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-![Télécommande en paysage avec la pochette de la session média Windows](docs/telephone.png)
+![Télécommande en paysage avec la pochette de la session média Windows](docs/cockpit.png)
+
+## Le studio audio
+
+![Mixeur Windows et sélection des périphériques](docs/mixer.png)
+
+| Page | Commandes |
+| --- | --- |
+| Cockpit | Lecteur, volume général, micro et raccourcis Discord |
+| Mixeur | Niveau et sourdine par application, choix des périphériques Windows |
+| Soundboard | Pads, volume des sons et arrêt général |
+
+### Votre voix et vos sons dans la même entrée
+
+Choisissez **Micro virtuel** sur le PC, sélectionnez votre micro et activez le mix. Dans Discord, choisissez **CABLE Output** en entrée. Le pilote Windows standard [VB-CABLE de VB-Audio](https://www.vb-cable.com/) est fourni dans l’archive. VB-CABLE est un donationware, toutes les participations sont bienvenues. [Configurer le micro virtuel](docs/guide.md#micro-virtuel-et-discord).
+
+### Découper un son
+
+Dans **Sons**, cliquez sur les ciseaux, écoutez la sélection et créez un pad. Le fichier d’origine est conservé.
+
+![Découpe WAV dans la bibliothèque](docs/trim.png)
 
 ## Un écran à votre mesure
 
@@ -34,12 +54,13 @@ Réglez le volume Windows par glissement, coupez le micro ou changez la sortie d
 
 ## Dans l’éditeur
 
-![Aperçu de l’éditeur Windows, de la bibliothèque et des poignées de taille](docs/editeur.png)
+![Aperçu de l’éditeur Windows, de la bibliothèque et des poignées de taille](docs/studio.png)
 
 | Geste | Résultat |
 | --- | --- |
 | Glisser le widget | Position libre sur la page |
 | Tirer un coin | Redimensionnement dans les deux axes |
+| Approcher un bord ou un centre | Alignement à 5 pixels près, désactivable avec Alt |
 | Maintenir **Maj** | Alignement par pas de 5 % |
 | Basculer entre portrait et paysage | Deux dispositions indépendantes |
 | Choisir un fond et un accent | Couleur, photo, voile et texte adaptés à chaque touche |
@@ -47,9 +68,13 @@ Réglez le volume Windows par glissement, coupez le micro ou changez la sortie d
 
 ![Exemple de couleurs et de placement personnalisés](docs/styles.png)
 
+## Mises à jour
+
+La roue dentée permet de vérifier la dernière version privée sur GitHub puis de lancer sa mise à jour après confirmation. [Accès et fonctionnement](docs/guide.md#mises-à-jour).
+
 ## En trois étapes
 
-1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.2.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
+1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.3.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

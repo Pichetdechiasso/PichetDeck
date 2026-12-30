@@ -77,6 +77,7 @@ export function Board({
   }, []);
   const [draft, preview] = useState<{ id: string; b: Box }>();
   const boxes = layout(page.pads, portrait ?? vertical);
+  const [lines, guide] = useState<{ x?: number; y?: number }>({});
   function start(e: PointerEvent<HTMLDivElement>, id: string) {
     if (!edit || e.button !== 0) return;
     e.preventDefault();
@@ -104,6 +105,37 @@ export function Board({
       if (!corner) {
         x = snap(x + dx);
         y = snap(y + dy);
+        if (!ev.altKey && !ev.shiftKey) {
+          const align = (
+            start: number,
+            length: number,
+            dim: "x" | "y",
+            size: number,
+          ) => {
+            const anchors = [0, 50, 100];
+            for (const [key, b] of Object.entries(boxes)) {
+              if (key === id) continue;
+              const len = dim === "x" ? b.w : b.h;
+              anchors.push(b[dim], b[dim] + len / 2, b[dim] + len);
+            }
+            let delta = 500 / size,
+              marker: number | undefined;
+            for (const a of anchors)
+              for (const edge of [start, start + length / 2, start + length]) {
+                const diff = a - edge;
+                if (Math.abs(diff) < Math.abs(delta)) {
+                  delta = diff;
+                  marker = a;
+                }
+              }
+            return { n: marker === undefined ? start : start + delta, marker };
+          };
+          const h1 = align(x, w, "x", grid.clientWidth),
+            v1 = align(y, h, "y", grid.clientHeight);
+          x = h1.n;
+          y = v1.n;
+          guide({ x: h1.marker, y: v1.marker });
+        } else guide({});
       }
       if (corner.includes("e")) w = Math.min(100 - x, snap(w + dx));
       if (corner.includes("s")) h = snap(h + dy);
@@ -124,6 +156,7 @@ export function Board({
       el.onpointermove = null;
       el.onlostpointercapture = null;
       preview(undefined);
+      guide({});
       if (last) commit?.(id, last);
     };
     el.onpointercancel = () => {
@@ -132,9 +165,22 @@ export function Board({
   }
   return (
     <div
-      className={"grid board " + (edit ? "editing" : "")}
-      style={background(page.paint)}
+      className={
+        "grid board " +
+        (page.paint?.image === "aurora" ? "aurora " : "") +
+        (edit ? "editing" : "")
+      }
+      style={{
+        ...background(page.paint),
+        ["--shade" as string]: (page.paint?.shade ?? 45) / 100,
+      }}
     >
+      {lines.x != null && (
+        <i className="guide gx" style={{ left: lines.x + "%" }} />
+      )}
+      {lines.y != null && (
+        <i className="guide gy" style={{ top: lines.y + "%" }} />
+      )}
       {page.pads.map((p) => {
         const b = draft?.id === p.id ? draft.b : boxes[p.id];
         return (

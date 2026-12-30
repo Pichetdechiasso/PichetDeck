@@ -1,3 +1,7 @@
+import { Routing } from "./Studio";
+import { Trim } from "./Trim";
+import { Scissors, Mic } from "lucide-react";
+import { upgrade } from "./model";
 import { useState, useRef, useEffect } from "react";
 import {
   Plus,
@@ -43,7 +47,10 @@ function shift<T>(a: T[], i: number, j: number) {
   if (j >= 0 && j < a.length) a.splice(j, 0, ...a.splice(i, 1));
 }
 export function Editor({ s, open }: { s: State; open: () => void }) {
-  const [d, set] = useState(() => s.deck ?? starter()),
+  const [tab, choose] = useState(false),
+    [cut, trim] = useState<Clip>(),
+    [routes, route] = useState(false);
+  const [d, set] = useState(() => upgrade(s.deck ?? null)),
     [id, pick] = useState(""),
     [q, search] = useState(""),
     [edit, toggle] = useState(true),
@@ -59,7 +66,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     pads = page.pads,
     p = pads.find((x) => x.id === id) ?? pads[0];
   function save(n: Deck) {
-    n.version = 2;
+    n.version = 3;
     current.current = n;
     set(n);
     status("Enregistrement…");
@@ -74,7 +81,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       });
   }
   useEffect(() => {
-    if (!s.deck) save(d);
+    if (!s.deck || s.deck.version < 3) save(d);
   }, []);
   useEffect(() => {
     document.querySelector(".chosen")?.scrollIntoView({ block: "nearest" });
@@ -228,7 +235,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       if (file.size > 1048576) throw Error();
       const n = JSON.parse(await file.text());
       await chain.current;
-      await post("/admin/save", n);
+      await post("/admin/save", upgrade(n));
       past.current.push(d);
       location.reload();
     } catch {
@@ -244,6 +251,8 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         upload(e.dataTransfer.files);
       }}
     >
+      {routes && <Routing s={s} close={() => route(false)} />}
+      {cut && <Trim clip={cut} close={() => trim(undefined)} add={clip} />}
       <header>
         <Logo />
         <select
@@ -277,6 +286,10 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           <Redo2 />
         </button>
         <div className="push" />
+        <button className={s.route ? "danger" : ""} onClick={() => route(true)}>
+          <Mic />
+          {s.route ? "Mix actif" : "Micro virtuel"}
+        </button>
         <span className="led" /> Serveur local{" "}
         <button className="orange" onClick={open}>
           <QrCode />
@@ -310,7 +323,17 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             })
           }
         />
-        <h3>Bibliothèque</h3>
+        <div className="row tabs">
+          <button
+            className={!tab ? "active" : ""}
+            onClick={() => choose(false)}
+          >
+            Widgets
+          </button>
+          <button className={tab ? "active" : ""} onClick={() => choose(true)}>
+            Sons ({s.clips.length})
+          </button>
+        </div>
         <div className="row">
           <Search />
           <input
@@ -332,33 +355,40 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             }}
           />
         </label>
-        {s.clips
-          .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
-          .map((c) => (
-            <button className="item" key={c.id} onClick={() => clip(c)}>
-              + {c.name}
-            </button>
-          ))}
-        <h3>Widgets</h3>
-        {(Object.keys(registry) as Kind[])
-          .filter((k) => registry[k][0].toLowerCase().includes(q.toLowerCase()))
-          .map((k) => {
-            const [label, key] = registry[k],
-              I = icons[key];
-            return (
-              <button
-                key={k}
-                className="item"
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData("kind", k)}
-                onClick={() => add(make(k))}
-              >
-                <I />
-                {label}
-                <Plus className="end" />
-              </button>
-            );
-          })}
+        {tab
+          ? s.clips
+              .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
+              .map((c) => (
+                <div className="row clip" key={c.id}>
+                  <button className="item" onClick={() => clip(c)}>
+                    + {c.name}
+                  </button>
+                  <button title={"Découper " + c.name} onClick={() => trim(c)}>
+                    <Scissors />
+                  </button>
+                </div>
+              ))
+          : (Object.keys(registry) as Kind[])
+              .filter((k) =>
+                registry[k][0].toLowerCase().includes(q.toLowerCase()),
+              )
+              .map((k) => {
+                const [label, key] = registry[k],
+                  I = icons[key];
+                return (
+                  <button
+                    key={k}
+                    className="item"
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData("kind", k)}
+                    onClick={() => add(make(k))}
+                  >
+                    <I />
+                    {label}
+                    <Plus className="end" />
+                  </button>
+                );
+              })}
         <h3>Profils</h3>
         {tools(true)}
         <div className="row">
@@ -430,7 +460,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         </div>
         <div className="hint">
           {edit
-            ? "Glissez pour placer · Coins pour redimensionner · Maj pour aimanter"
+            ? "Aimantation douce · Alt pour désactiver · Maj pour aligner à 5 %"
             : "Test en direct sur ce PC"}
         </div>
       </main>
@@ -624,7 +654,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.2
+        widgets · v0.3
       </footer>
     </div>
   );

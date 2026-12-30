@@ -43,6 +43,9 @@ try {
   await pc.getByText("Connecter", { exact: true }).waitFor();
   await sleep(400);
   const config = () => JSON.parse(readFileSync(dir + "/deck.json"));
+  await pc.screenshot({ path: tmpdir() + "/deckstudio.png" });
+  await pc.getByLabel("Profil", { exact: true }).selectOption("0");
+  await sleep(350);
   const initial = config().deck;
   for (const [width, height] of [
     [1280, 720],
@@ -53,6 +56,14 @@ try {
     assert(await pc.evaluate(() => document.body.scrollWidth <= innerWidth));
   }
   await pc.getByText("Connecter", { exact: true }).click();
+  if (process.env.PICHET_TEST_GITHUB === "1") {
+    await pc.getByText("Vérifier la version").click();
+    await pc
+      .locator(".update p")
+      .filter({ hasText: /À jour|disponible/ })
+      .waitFor({ timeout: 15000 });
+    console.log("PASS GitHub", await pc.locator(".update p").innerText());
+  }
   const link = await pc.getByLabel("Lien manuel").inputValue();
   assert(link.startsWith(lan + "/#"));
   assert.equal((await fetch(lan + "/admin/info")).status, 403);
@@ -128,6 +139,9 @@ try {
     await drag(chosen.locator("." + corner), x, y);
     assert(player().wide.w < prev.w && player().wide.h < prev.h);
   }
+  const zone = await pc.locator(".board").boundingBox();
+  await drag(chosen, 3 - (player().wide.x * zone.width) / 100, 0);
+  assert.equal(player().wide.x, 0);
   const beforeMove = player().wide;
   await drag(chosen, 18, 14);
   assert(player().wide.x > beforeMove.x && player().wide.y > beforeMove.y);
@@ -210,7 +224,7 @@ try {
     buffer: buf,
   });
   const response = mobile.waitForResponse((r) => r.url().endsWith("/run"));
-  await mobile.getByText("Test pad").click();
+  await mobile.getByText("Test pad", { exact: true }).click();
   const res = await response;
   await res.finished();
   console.log("HTTP pad, ms", res.request().timing().responseEnd);
@@ -218,6 +232,82 @@ try {
   console.log("Audio OK");
   await mobile.getByText("Tout arrêter").click();
   await mobile.locator(".playing").waitFor({ state: "hidden" });
+
+  await pc.getByRole("button", { name: "Sons (1)", exact: true }).click();
+  await pc.getByTitle("Découper Test pad").click();
+  const end = pc.getByLabel("Fin", { exact: true });
+  await end.fill("0.565");
+  await end.blur();
+  await pc.getByLabel("Début", { exact: true }).fill("0.100");
+  await pc.getByLabel("Début", { exact: true }).blur();
+  await sleep(220);
+  await pc.locator(".trim").screenshot({ path: tmpdir() + "/deckcut.png" });
+  await pc.getByText("Créer le pad", { exact: true }).click();
+  await mobile.getByText("Test pad · extrait").waitFor();
+  const clips = config().clips;
+  assert.equal(clips.length, 2);
+  const bytes = readFileSync(dir + "/" + clips[1].id + ".wav");
+  assert(
+    Math.abs((bytes.length - 44) / bytes.readUInt32LE(28) - 0.465) < 0.002,
+  );
+  assert.equal(
+    await post(mobile, "/admin/route", {
+      destination: "",
+      mic: "",
+      local: false,
+    }),
+    403,
+  );
+  assert.equal(await post(mobile, "/admin/update?version=99.0.0", {}), 403);
+  console.log("PASS trim", clips.length);
+  await pc.getByLabel("Profil", { exact: true }).selectOption("4");
+  await mobile.getByText("Cockpit", { exact: true }).waitFor();
+  await sleep(700);
+  await mobile.screenshot({ path: tmpdir() + "/deckcockpit.png" });
+  await mobile.locator(".key").filter({ hasText: "Mixeur" }).click();
+  await mobile.locator(".fader").first().waitFor();
+  await mobile.screenshot({ path: tmpdir() + "/deckmixer.png" });
+  const apps = config().deck.profiles[4].pages[1].pads[0];
+  assert.equal(
+    await post(mobile, "/run", {
+      id: apps.id,
+      target: "bad",
+      op: "level",
+      value: 55,
+    }),
+    400,
+  );
+
+  const deckFader = mobile.getByLabel("PichetDeck", { exact: true });
+  if (await deckFader.count()) {
+    const level = await deckFader.inputValue();
+    try {
+      await deckFader.fill(level === "86" ? "87" : "86");
+      await sleep(1450);
+      assert.notEqual(await deckFader.inputValue(), level);
+    } finally {
+      await deckFader.fill(level);
+      await sleep(1150);
+    }
+    assert.equal(await deckFader.inputValue(), level);
+    console.log("PASS application volume restored");
+  }
+  console.log("PASS apps", await mobile.locator(".fader").count());
+  await pc.getByText("Micro virtuel", { exact: true }).click();
+  await pc.locator(".routing").waitFor();
+  if (process.env.PICHET_TEST_CABLE === "1") {
+    await pc.locator(".routing select").selectOption("");
+    await pc.getByText("Activer le mix").click();
+    await pc.getByText("Arrêter le mix").waitFor();
+    await sleep(800);
+    await pc.getByText("Arrêter le mix").click();
+    await pc.getByText("Activer le mix").waitFor();
+    console.log("PASS cable silence");
+  }
+  await pc.locator(".routing .close").click();
+  await pc.getByLabel("Profil", { exact: true }).selectOption("0");
+  await mobile.getByText("Accueil", { exact: true }).waitFor();
+  await sleep(350);
   const master = mobile.locator(".dial input");
   const mic = mobile.locator(".key").filter({ hasText: "Micro" });
   const original = Number(await master.inputValue());
@@ -263,7 +353,7 @@ try {
   proc = start();
   await sleep(1800);
   await mobile.getByText("Accueil", { exact: true }).click();
-  await mobile.getByText("Test pad").waitFor();
+  await mobile.getByText("Test pad", { exact: true }).waitFor();
   await sleep(2200);
   assert.deepEqual(config(), before);
   assert.equal(await post(mobile, "/run", cmd), 200);

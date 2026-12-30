@@ -10,12 +10,13 @@ interface IControls
 }
 class Controls : IControls
 {
+    public string? Source;
     public Level? Get(bool mic, int? volume = null, bool toggle = false)
     {
         try
         {
             using var e = new MMDeviceEnumerator();
-            using var d = e.GetDefaultAudioEndpoint(mic ? DataFlow.Capture : DataFlow.Render, Role.Multimedia);
+            using var d = mic && !string.IsNullOrEmpty(Source) ? e.GetDevice(Source) : e.GetDefaultAudioEndpoint(mic ? DataFlow.Capture : DataFlow.Render, Role.Multimedia);
             var a = d.AudioEndpointVolume;
             if (toggle) a.Mute = !a.Mute;
             if (volume != null) a.MasterVolumeLevelScalar = volume.Value / 100f;

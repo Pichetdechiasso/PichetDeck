@@ -1,7 +1,7 @@
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading.Channels;
-record Command(string Id, string Op = "", int? Value = null);
+record Command(string Id, string Op = "", int? Value = null, string Target = "");
 record Decision(string Id, bool Allow);
 record Claim(string Code, string Name);
 class Client(string key, bool admin)
@@ -15,6 +15,14 @@ class Client(string key, bool admin)
 }
 class Engine(Disk disk, Player player, IControls controls)
 {
+    public void Route(Routing r)
+    {
+        lock (Gate)
+        {
+            player.Stop();
+            try { player.Bridge.Start(r); } finally { if (controls is Controls native) native.Source = player.Bridge.Route?.Mic; }
+        }
+    }
     public readonly object Gate = new();
     public Store Data = disk.Load();
     public Pairing Pair = new();
@@ -31,15 +39,22 @@ class Engine(Disk disk, Player player, IControls controls)
     public bool Allowed(string key) => Data.Devices.Any(d => d.Hash == key);
     public async Task Run(Command c, string key, bool admin)
     {
-        string? media = null;
+        string? media = null; string? discord = null;
         lock (Gate)
         {
             if (!admin && !Allowed(key)) throw new UnauthorizedAccessException();
             var b = Data.Deck!.Profiles[Data.Deck.Active].Pages.SelectMany(page => page.Pads).Single(x => x.Id == c.Id);
             var kind = b.Kind switch { "action" => b.Action, "player" or "transport" when c.Op is "prev" or "play" or "next" => c.Op, _ => b.Kind };
-            if (kind != "sound" && b.Kind is not ("player" or "transport") && c.Op != "") throw new InvalidDataException();
+            if (kind != "sound" && b.Kind is not ("player" or "transport" or "apps" or "devices" or "discord") && c.Op != "") throw new InvalidDataException();
             switch (kind)
             {
+                case "apps":
+                    if (c.Op is not ("level" or "toggle") || c.Op == "level" && c.Value == null) throw new InvalidDataException();
+                    Mixer.Sessions(c.Target, c.Op == "level" ? c.Value : null, c.Op == "toggle"); break;
+                case "devices":
+                    if (c.Op is not ("input" or "output")) throw new InvalidDataException();
+                    Mixer.Switch(c.Target, c.Op == "input"); break;
+                case "discord": discord = c.Op; break;
                 case "sound":
                     if (c.Op == "release") player.Stop(b.Id, key);
                     else if (c.Op == "stop") player.Stop(b.Id);
@@ -62,22 +77,25 @@ class Engine(Disk disk, Player player, IControls controls)
                 default: throw new InvalidDataException();
             }
         }
-        if (media != null) await controls.Media(media);
+        if (discord != null) Discord.Run(discord); if (media != null) await controls.Media(media);
     }
     public async Task Tick(CancellationToken ct)
     {
-        int n = 0; Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
+        AudioState? audio = null; string lastAudio = ""; int n = 0; Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
         while (!ct.IsCancellationRequested)
         {
             await Task.Delay(100, ct);
             try
             {
                 lock (Gate) { if (clients.Count == 0) { player.Stop(); continue; } }
+                if (n % 8 == 0) { try { audio = Mixer.Snapshot(); } catch { audio = null; } }
                 if (n % 10 == 0) track = await controls.Read().WaitAsync(TimeSpan.FromSeconds(2));
                 if (n++ % 3 == 0) { main = controls.Get(false); mic = controls.Get(true); }
                 lock (Gate)
                 {
                     if (Pair.Pending?.Until <= DateTime.UtcNow) Pair.Pending = null;
+                    if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
+                    var channels = Encode(new { audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     foreach (var c in clients)
@@ -88,11 +106,11 @@ class Engine(Disk disk, Player player, IControls controls)
                         c.Role = role;
                         if (role is "guest" or "waiting") continue;
                         if (fresh || c.Version != version) c.Push(Encode(new { deck = Data.Deck, clips = c.Admin ? Data.Clips : null, output = Data.Output }));
-                        if (fresh || next != live) c.Push(next);
+                        if (fresh || channels != lastAudio) c.Push(channels); if (fresh || next != live) c.Push(next);
                         if (c.Admin && (fresh || adm != lastAdmin)) c.Push(adm);
                         c.Version = version;
                     }
-                    live = next; lastAdmin = adm;
+                    lastAudio = channels; live = next; lastAdmin = adm;
                 }
             }
             catch (Exception e) { n++; Console.Error.WriteLine(e.Message); }
@@ -110,7 +128,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 await ws.SendAsync(System.Text.Encoding.UTF8.GetBytes(msg), WebSocketMessageType.Text, true, end.Token);
         }
         try { await Task.WhenAny(Send(), ws.ReceiveAsync(new ArraySegment<byte>(new byte[128]), end.Token)); }
-        finally { end.Cancel(); lock (Gate) { clients.Remove(c); player.Stop(null, key); } }
+        finally { end.Cancel(); lock (Gate) { clients.Remove(c); if (c.Admin && !clients.Any(x => x.Admin) && player.Bridge.Route != null) { Route(new Routing("", "", false)); } player.Stop(null, key); } }
     }
 }
 

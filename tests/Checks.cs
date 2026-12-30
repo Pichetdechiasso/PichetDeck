@@ -1,3 +1,6 @@
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using System.Text.Json;
 static class Checks
 {
     static void Require(bool expected) { if (!expected) throw new Exception("Échec du test"); }
@@ -8,6 +11,15 @@ static class Checks
     }
     public static async Task Main()
     {
+        // Two independent synthetic inputs, no audio endpoint or microphone used.
+        var bus = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)) { ReadFully = true };
+        var a = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 1));
+        var b = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 1));
+        a.AddSamples(BitConverter.GetBytes(0.25f), 0, 4); b.AddSamples(BitConverter.GetBytes(0.125f), 0, 4);
+        bus.AddMixerInput(Bridge.Stereo(a.ToSampleProvider())); bus.AddMixerInput(Bridge.Stereo(b.ToSampleProvider()));
+        float[] result = new float[2]; bus.Read(result, 0, 2); Require(result[0] == 0.375f && result[1] == 0.375f);
+        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.4.0", assets = new[] { new { name = "PichetDeck-0.4-win-x64.zip", digest = "sha256:" + new string('a', 64), id = 1 } } }));
+        Require(next.Available);
         var folder = Directory.CreateTempSubdirectory().FullName;
         var disk = new Disk(folder);
         using var player = new Player(folder);
@@ -29,7 +41,7 @@ static class Checks
         var styled = pad with { Wide = new Box(1, 2, 70, 30), Paint = new Paint("#123456", Motion: "wave") };
         var v2 = new Deck(2, 0, 0, [new Profile("Test", [new Sheet("A", [styled])])]); v2.Validate();
         disk.Save(app.Data with { Deck = v2 }); Require(disk.Load().Deck!.Current().Pads.Single() == styled);
-        Refused(() => (deck with { Version = 3 }).Validate());
+        Refused(() => (deck with { Version = 4 }).Validate());
         app.Save(app.Data with { Deck = deck });
         Require(disk.Load().Deck!.Current().Pads.Single() == pad);
         foreach (var op in new[] { "prev", "play", "next" })

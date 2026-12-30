@@ -15,6 +15,10 @@ void Open()
     var chrome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Google\Chrome\Application\chrome.exe");
     Process.Start(File.Exists(chrome) ? new ProcessStartInfo(chrome, "--app=" + local) : new ProcessStartInfo(local) { UseShellExecute = true });
 }
+if (args.Length == 2 && args[0] == "--after" && int.TryParse(args[1], out var pid))
+{
+    try { using var prior = Process.GetProcessById(pid); prior.WaitForExit(15000); } catch (ArgumentException) { }
+}
 using var single = new Mutex(false, "Local\\PichetDeck" + port, out var created);
 if (!created) { if (!service) Open(); return; }
 try
@@ -37,6 +41,8 @@ try
     builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.AddPolicy("pair", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress!, _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(1) })); });
     var app = builder.Build();
     using var player = new Player(root);
+    var previous = Path.Combine(root, "deck.json");
+    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.3") && new Disk(root).Load().Deck?.Version < 3) File.Copy(previous, previous + ".pre-0.3");
     var controls = new Controls(); var engine = new Engine(new Disk(root), player, controls);
     var library = engine.Data.Clips;
     _ = Task.Run(async () => { foreach (var clip in library) await player.Warm(clip); });
@@ -86,6 +92,19 @@ try
         return Results.Ok(new { id });
     });
     app.MapGet("/admin/info", () => new { urls, outputs = Player.Outputs() });
+
+    app.MapPost("/admin/install-cable", () => CableInstaller.Open());
+    app.MapPost("/admin/version", () => Updates.Check());
+    app.MapPost("/admin/update", async (string version, HttpContext c) =>
+    {
+        var path = await Updates.Stage(version);
+        c.Response.OnCompleted(() =>
+        {
+            Process.Start(new ProcessStartInfo(path, "--after " + Environment.ProcessId) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! });
+            app.Lifetime.StopApplication(); return Task.CompletedTask;
+        });
+        return Results.Ok(new { path });
+    });
     app.MapPost("/admin/code", (string url) =>
     {
         if (!urls.Contains(url)) return Results.BadRequest();
@@ -123,7 +142,7 @@ try
     app.MapPost("/admin/save", async (HttpContext c) =>
     {
         if (c.Request.ContentLength is null or > 1048576) return Results.BadRequest();
-        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 2 };
+        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 3 };
         lock (engine.Gate)
         {
             if (engine.Data.Deck is { } old)
@@ -134,6 +153,16 @@ try
             engine.Save(engine.Data with { Deck = d });
         }
         return Results.Ok();
+    });
+
+    app.MapPost("/admin/route", (Routing r) => { engine.Route(r); });
+    app.MapGet("/admin/audio/{id}", (string id) =>
+    {
+        lock (engine.Gate)
+        {
+            var clip = engine.Data.Clips.Single(c => c.Id == id);
+            return Results.File(Path.Combine(root, clip.Id + clip.Ext), "application/octet-stream");
+        }
     });
     app.MapPost("/admin/upload", async (HttpContext c) =>
     {
