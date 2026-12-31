@@ -1,3 +1,24 @@
+# 0.6.3 · Préversion
+
+## Nouveautés
+
+- **Studio** s’ouvre sur Cockpit pour les nouvelles installations. Les profils existants sont conservés.
+- **Grille 5 × 4** — glissez chaque widget sur une case ou choisissez sa position dans l’inspecteur. Un redimensionnement réactive le placement automatique.
+- **Mixeur** — choisissez des curseurs horizontaux ou verticaux. Balayez les pistes verticales pour parcourir les applications.
+- **Retour sons** — ajustez ou coupez le volume local de la soundboard sans modifier le niveau envoyé au micro virtuel.
+- L’onde tactile passe sous les touches avec une opacité de 45 %.
+
+## Quel fichier télécharger ?
+
+Fermez PICHET DECK depuis la zone de notification avant de lancer un des deux EXE Windows x64, non signés.
+
+- **PichetDeck-0.6.3-Perso.exe** fonctionne seul. Si VB-CABLE manque, il propose de télécharger et lancer le programme officiel de [VB-Audio](https://vb-audio.com/Cable/). Internet et une autorisation Windows sont alors nécessaires. Annuler cette étape interrompt le lanceur. Redémarrez Windows après installation du pilote.
+- **PichetDeck-0.6.3-Setup.exe** installe uniquement PICHET DECK. Choisissez-le pour une installation hors ligne ou sans VB-CABLE.
+
+Pour transmettre votre voix, choisissez votre microphone dans **Micro virtuel**, puis **CABLE Output** comme entrée dans Discord.
+
+Les vérifications ont couvert le téléchargement, les empreintes des fichiers et le routage sur un PC déjà équipé de VB-CABLE. L’installation complète sur un PC vierge reste à valider.
+
 # 0.6.2 · Préversion
 
 Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le pilote de laboratoire reste exclu de la distribution.

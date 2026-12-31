@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
-record Pad(string Id, string Kind, string Name, string Color, string Icon, int Width, int Height, string Sound = "", int Gain = 80, string Mode = "once", string Action = "play", int Target = 0, int Version = 1, Box? Wide = null, Box? Tall = null, Paint? Paint = null, string[]? Metrics = null, string? Source = null, string? CustomIcon = null);
+record Pad(string Id, string Kind, string Name, string Color, string Icon, int Width, int Height, string Sound = "", int Gain = 80, string Mode = "once", string Action = "play", int Target = 0, int Version = 1, Box? Wide = null, Box? Tall = null, Paint? Paint = null, string[]? Metrics = null, string? Source = null, string? CustomIcon = null, int Cell = 0, bool Vertical = false);
 record Sheet(string Name, Pad[] Pads, Paint? Paint = null);
 record Profile(string Name, Sheet[] Pages);
 record Deck(int Version, int Active, int Page, Profile[] Profiles)
@@ -34,7 +34,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
                     b.Kind is not ("chart" or "notifications" or "launcher" or "chrono" or "youtube" or "twitch" or "web" or "weather" or "calendar" or "ping" or "window" or "performance" or "dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix" or "apps" or "devices" or "discord") ||
                     b.Action is not ("prev" or "play" or "next" or "mute" or "mic" or "stop") ||
                     b.Mode is not ("once" or "hold" or "loop" or "toggle") ||
-                    b.CustomIcon != null && !Guid.TryParseExact(b.CustomIcon, "N", out _) || b.Width is < 1 or > 5 || b.Height is < 1 or > 4 || b.Gain is < 0 or > 100 ||
+                    b.CustomIcon != null && !Guid.TryParseExact(b.CustomIcon, "N", out _) || b.Cell is < 0 or > 20 || b.Cell > 0 && ((b.Cell - 1) % 5 + b.Width > 5 || (b.Cell - 1) / 5 + b.Height > 4) || b.Width is < 1 or > 5 || b.Height is < 1 or > 4 || b.Gain is < 0 or > 100 ||
                     b.Target is < 0 or > 31 || b.Name.Length > 80 || b.Icon.Length > 40 ||
                     !Regex.IsMatch(b.Color, @"\A#[0-9a-fA-F]{6}\z") ||
                     (b.Sound != "" && !Guid.TryParseExact(b.Sound, "N", out _))) throw new InvalidDataException();

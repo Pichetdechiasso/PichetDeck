@@ -1,3 +1,9 @@
+# 0.6.3 · Personnelle
+
+Le profil Studio s’ouvre sur Cockpit à la première installation. Glissez un widget vers une case ou choisissez sa case de départ dans Placement et actions. En cas de chevauchement, le widget déplacé garde sa place et les autres repassent en placement automatique. Le redimensionnement réactive le placement automatique. Le mode portrait à deux colonnes ignore les positions fixes.
+
+Choisissez Horizontal ou Vertical dans les dimensions du mixeur d’applications. En mode vertical, balayez les pistes latéralement. Activez le retour des sons dans Micro virtuel pour régler son niveau depuis le mixeur. Ce niveau contrôle uniquement votre écoute locale pendant le routage virtuel. Évitez de choisir le câble comme sortie locale. La vague tactile passe sous les touches à 45 % d’opacité.
+
 # 0.6.2 · Préversion
 
 Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le pilote de laboratoire reste exclu de la distribution.

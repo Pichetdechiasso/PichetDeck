@@ -1,3 +1,7 @@
+# 0.6.3
+
+Tests locaux avec compte temporaire de navigateur et configuration isolée. Vérification du profil Studio initial, du déplacement vers la case 20, du retour arrière, du sens des curseurs et des deux gains indépendants. Signal de test détecté à 973 Hz via VB-CABLE. Le lanceur personnel contient le setup PICHET DECK et demande le téléchargement du paquet officiel uniquement en absence de VB-CABLE. Une installation physique complète sur PC vierge reste à tester.
+
 # 0.6.2
 
 PICHET_TEST_CABLE=1 active un essai du pont local par signal de 973 Hz sans ouvrir de micro physique. Vérifié sur VB-CABLE stéréo 48 kHz. PICHET_TEST_DRIVER=1 vérifie le mix actif dans Chrome. La suite teste les positions de la bulle et la présence de l’onde. Plein écran observé dans Chrome après appairage. Téléphones réels et Discord à vérifier.

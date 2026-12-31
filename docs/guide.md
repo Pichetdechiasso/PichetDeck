@@ -1,12 +1,18 @@
 # PICHET DECK 0.6 · préversion
 
+## Placement et mixeur
+
+Le profil Studio s’ouvre sur Cockpit à la première installation. Glissez un widget vers une case ou choisissez sa case de départ dans Placement et actions. En cas de chevauchement, le widget déplacé garde sa place et les autres repassent en placement automatique. Le redimensionnement réactive le placement automatique. Le mode portrait à deux colonnes ignore les positions fixes.
+
+Choisissez Horizontal ou Vertical dans les dimensions du mixeur d’applications. En mode vertical, balayez les pistes latéralement. Activez le retour des sons dans Micro virtuel pour régler son niveau depuis le mixeur. Ce niveau contrôle uniquement votre écoute locale pendant le routage virtuel. Évitez de choisir le câble comme sortie locale. La vague tactile passe sous les touches à 45 % d’opacité.
+
 ## Gestes sur téléphone
 
 Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le navigateur peut refuser le plein écran. Utilisez alors le bouton dédié si disponible. L’onde respecte la réduction des animations.
 
 ## Première utilisation
 
-1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.2-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.3-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
@@ -104,7 +110,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.6.2/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.6.3/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests

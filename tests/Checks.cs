@@ -63,6 +63,16 @@ static class Checks
         var d = new Decision(pair.Pending!.Id, true);
         app.Decide(d); Require(app.Allowed(key));
         var pad = new Pad("a", "player", "Player", "#ffffff", "Disc3", 2, 2);
+        Refused(() => new Preferences(PadReturn: 101).Validate());
+        using (var voice = new Voice(pad, new RawSourceWaveStream(new MemoryStream(new byte[64]), WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)), "test"))
+        {
+            voice.Send = new SendTrack(bus, new RawSourceWaveStream(new MemoryStream(new byte[64]), WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)));
+            voice.Gain(100, new Preferences(PadReturn: 25));
+            Require(voice.Samples.Volume == .2f && voice.Send.Samples.Volume == .8f);
+            voice.Gain(100, new Preferences(PadMuted: true));
+            Require(voice.Samples.Volume == 0 && voice.Send.Samples.Volume == .8f);
+            Console.WriteLine("PASS independent monitor and virtual output gains");
+        }
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);
         deck.Validate();
         Require(new Chrono().Apply("start", 100).Apply("pause", 550).Elapsed == 450);
@@ -80,7 +90,7 @@ static class Checks
         apps.Bind("a", null);
         Refused(() => apps.Launch(new Command("a")));
         File.Delete(Path.Combine(folder, "applications.json"));
-        foreach (var bad in new[] { pad with { Width = 6 }, pad with { Height = 5 }, pad with { CustomIcon = "../bad" } })
+        foreach (var bad in new[] { pad with { Cell = 5 }, pad with { Cell = 16 }, pad with { Cell = -1 }, pad with { Width = 6 }, pad with { Height = 5 }, pad with { CustomIcon = "../bad" } })
             Refused(() => new Deck(6, 0, 0, [new Profile("Test", [new Sheet("A", [bad])])]).Validate());
         var badMetric = pad with { Kind = "performance", Metrics = ["invalid"] };
         Refused(() => new Deck(4, 0, 0, [new Profile("Test", [new Sheet("A", [badMetric])])]).Validate());

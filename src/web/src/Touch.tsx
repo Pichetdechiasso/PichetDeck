@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef } from "react";
 import "./touch.css";
 let requested = false;
@@ -32,7 +33,14 @@ export function Touch({ motion }: { motion: boolean }) {
       if (e.pointerId !== id) return;
       x = e.clientX;
       y = e.clientY;
-      ring.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      const board = ring.parentElement!,
+        rect = board.getBoundingClientRect();
+      ring.style.transform =
+        "translate3d(" +
+        (x - rect.left + board.scrollLeft) +
+        "px," +
+        (y - rect.top + board.scrollTop) +
+        "px,0)";
       update();
     }
     function end() {
@@ -72,8 +80,13 @@ export function Touch({ motion }: { motion: boolean }) {
   }, [motion]);
   return (
     <>
-      <div ref={wave} className="rippleDeck" />
-      <output hidden ref={zoom} className="zoomDeck" />
+      <div className="wavePlane">
+        <div ref={wave} className="rippleDeck" />
+      </div>
+      {createPortal(
+        <output hidden ref={zoom} className="zoomDeck" />,
+        document.body,
+      )}
     </>
   );
 }

@@ -131,6 +131,8 @@ export type Pad = {
   name: string;
   icon: keyof typeof icons;
   color: string;
+  cell?: number;
+  vertical?: boolean;
   width: number;
   height: number;
   mode: string;
@@ -159,6 +161,8 @@ export type Preferences = {
   animations: boolean;
   haptics: boolean;
   source: string;
+  padReturn: number;
+  padMuted: boolean;
   localPads: boolean;
 };
 export type State = {
@@ -174,6 +178,7 @@ export type State = {
   launchers?: Record<string, string>;
   sharing?: string | null;
   stats?: Record<string, number | null>;
+  padFeedback?: import("./Studio").Channel | null;
   monitor?: import("./Studio").Channel | null;
   audio?: import("./Studio").StudioState;
   route?: { destination: string; mic: string; local: boolean } | null;
@@ -257,13 +262,16 @@ export function dashboard(): Profile {
         name: "Cockpit",
         paint,
         pads: [
-          { ...make("player", 0), width: 3 },
+          {
+            ...make("player", 0),
+            width: 2,
+            paint: { motion: "none", speed: 220, shade: 45 },
+          },
           { ...make("dial", 0), width: 2 },
-          { ...make("clock", 6), width: 2 },
+          { ...make("clock", 6), width: 1 },
           make("discord", 5),
           make("mic", 2),
           make("mute", 1),
-          make("stop", 3),
           {
             ...make("nav", 4),
             name: "Mixeur",
@@ -276,6 +284,7 @@ export function dashboard(): Profile {
             target: 2,
             icon: "AudioLines",
           },
+          make("stop", 3),
         ],
       },
       {

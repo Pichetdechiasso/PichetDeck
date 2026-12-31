@@ -1,4 +1,4 @@
-import { Touch, expandDeck } from "./Touch";
+import { expandDeck } from "./Touch";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
@@ -212,7 +212,7 @@ function Remote({ s }: { s: State }) {
         origin.current =
           e.touches.length === 1 &&
           !(e.target as HTMLElement).closest(
-            'input,select,.ring,[data-hold="true"]',
+            'input,select,.ring,.upright,[data-hold="true"]',
           )
             ? e.touches[0]
             : null;
@@ -333,7 +333,6 @@ function App() {
         </>
       ) : s.role === "remote" && s.deck ? (
         <>
-          <Touch motion={s.animations !== false} />
           <Remote s={s} key={s.deck.active + "-" + s.deck.page} />
         </>
       ) : s.role === "guest" || s.role === "waiting" ? (

@@ -94,6 +94,27 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     future.current = [];
     save(n);
   }
+  function position(i: number, cell: number) {
+    change((_, list) => {
+      const item = list[i];
+      item.cell = cell;
+      if (!cell) return;
+      const x = (cell - 1) % 5,
+        y = Math.floor((cell - 1) / 5);
+      for (const other of list) {
+        if (!other.cell || other === item) continue;
+        const a = (other.cell - 1) % 5,
+          b = Math.floor((other.cell - 1) / 5);
+        if (
+          x < a + other.width &&
+          a < x + item.width &&
+          y < b + other.height &&
+          b < y + item.height
+        )
+          other.cell = 0;
+      }
+    });
+  }
   function patch(values: Partial<Pad>) {
     change((_, a) =>
       Object.assign(
@@ -103,6 +124,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     );
   }
   function add(o: Pad) {
+    delete o.cell;
     delete o.tall;
     delete o.wide;
     if (pads.length >= 80) return warn("Page pleine");
@@ -446,14 +468,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               edit={edit}
               selected={p?.id}
               pick={pick}
-              move={(i, j) => change((_, list) => shift(list, i, j))}
+              move={position}
               go={go}
             />
           </div>
         </div>
         <div className="hint">
           {edit
-            ? "Glissez une touche sur une autre pour modifier l’ordre"
+            ? "Glissez une touche sur une case de la grille 5 × 4"
             : "Test en direct sur ce PC"}
         </div>
       </main>
@@ -485,13 +507,27 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                   onChange={(e) => patch({ name: e.target.value })}
                 />
               </label>
+              {p.kind === "apps" && (
+                <label>
+                  Sens du mixeur
+                  <select
+                    value={p.vertical ? "v" : "h"}
+                    onChange={(e) =>
+                      patch({ vertical: e.target.value === "v" })
+                    }
+                  >
+                    <option value="h">Horizontal</option>
+                    <option value="v">Vertical</option>
+                  </select>
+                </label>
+              )}
               <div className="row">
                 {(["width", "height"] as const).map((k) => (
                   <label key={k}>
                     {k === "width" ? "Colonnes" : "Lignes"}
                     <select
                       value={p[k]}
-                      onChange={(e) => patch({ [k]: +e.target.value })}
+                      onChange={(e) => patch({ [k]: +e.target.value, cell: 0 })}
                     >
                       {[1, 2, 3, 4, 5]
                         .slice(0, k === "width" ? 5 : 4)
@@ -651,6 +687,27 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             )}
             <details>
               <summary>Placement et actions</summary>
+              <label>
+                Case de départ
+                <select
+                  aria-label="Case de départ"
+                  value={p.cell || 0}
+                  onChange={(e) => position(pads.indexOf(p), +e.target.value)}
+                >
+                  <option value={0}>Automatique</option>
+                  {Array.from({ length: 20 }, (_, i) => i)
+                    .filter(
+                      (i) =>
+                        (i % 5) + p.width <= 5 &&
+                        Math.floor(i / 5) + p.height <= 4,
+                    )
+                    .map((i) => (
+                      <option key={i} value={i + 1}>
+                        Colonne {1 + (i % 5)} · Ligne {1 + Math.floor(i / 5)}
+                      </option>
+                    ))}
+                </select>
+              </label>
               <div className="row">
                 {["Reculer", "Avancer"].map((name, i) => (
                   <button

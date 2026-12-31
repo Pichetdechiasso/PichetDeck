@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Touch } from "./Touch";
 import { background } from "./background";
 import { Tile } from "./Pad";
 import type { Sheet, State } from "./model";
@@ -8,10 +10,12 @@ type Props = {
   edit?: boolean;
   selected?: string;
   pick?: (id: string) => void;
-  move?: (i: number, j: number) => void;
+  move?: (i: number, cell: number) => void;
   go: (i: number) => void;
 };
 export function Board({ page, s, edit, selected, pick, move, go }: Props) {
+  const [drag, dragging] = useState(-1);
+  const item = page.pads[drag];
   const paint = page.paint ?? { image: "aurora", background: "#172035" };
   return (
     <div
@@ -28,6 +32,7 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
         ["--shade" as string]: (paint.shade ?? 45) / 100,
       }}
     >
+      {s.role === "remote" && <Touch motion={s.animations !== false} />}{" "}
       {page.pads.map((p, j) => (
         <div
           key={p.id}
@@ -35,25 +40,21 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
           data-kind={p.kind}
           data-hold={p.mode === "hold"}
           className={"slot " + (edit && p.id === selected ? "chosen" : "")}
-          style={{ ["--w" as string]: p.width, gridRow: "span " + p.height }}
+          style={{
+            ["--w" as string]: p.width,
+            gridRowEnd: "span " + p.height,
+            ["--row" as string]: p.cell ? Math.ceil(p.cell / 5) : "auto",
+            ["--col" as string]: p.cell ? ((p.cell - 1) % 5) + 1 : "auto",
+          }}
           draggable={!!edit}
           onClick={() => edit && pick?.(p.id)}
           onDragStart={(e) => {
-            if (edit) e.dataTransfer.setData("pad", p.id);
-          }}
-          onDragOver={(e) => {
-            if (edit) e.preventDefault();
-          }}
-          onDrop={(e) => {
-            if (!edit) return;
-            const i = page.pads.findIndex(
-              (x) => x.id === e.dataTransfer.getData("pad"),
-            );
-            if (i >= 0 && i !== j) {
-              move?.(i, j);
-              pick?.(page.pads[i].id);
+            if (edit) {
+              e.dataTransfer.setData("pad", p.id);
+              dragging(j);
             }
           }}
+          onDragEnd={() => dragging(-1)}
         >
           <Tile
             p={p}
@@ -64,6 +65,28 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
           />
         </div>
       ))}
+      {item && (
+        <div className="dropGrid">
+          {Array.from({ length: 20 }, (_, i) => {
+            const x = Math.min(i % 5, 5 - item.width),
+              y = Math.min(Math.floor(i / 5), 4 - item.height);
+            return (
+              <div
+                key={i}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  move?.(drag, 1 + x + 5 * y);
+                  pick?.(item.id);
+                  dragging(-1);
+                }}
+              >
+                {i + 1}
+              </div>
+            );
+          })}
+        </div>
+      )}
       {!page.pads.length && <p>Déposez un widget ou un fichier audio</p>}
     </div>
   );

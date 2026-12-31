@@ -269,10 +269,30 @@ function Virtual({
         }}
       />
       <Toggle
-        title="Écouter aussi les pads sur le PC"
+        title="Retour des sons sur la sortie locale"
         checked={prefs.localPads}
         change={(localPads) => save({ localPads })}
       />
+      {prefs.localPads && (
+        <>
+          <label>
+            Volume du retour · {prefs.padReturn}%
+            <input
+              type="range"
+              aria-label="Volume du retour des sons"
+              key={prefs.padReturn}
+              defaultValue={prefs.padReturn}
+              onPointerUp={(e) => save({ padReturn: +e.currentTarget.value })}
+              onKeyUp={(e) => save({ padReturn: +e.currentTarget.value })}
+            />
+          </label>
+          <Toggle
+            title="Couper le retour des sons"
+            checked={prefs.padMuted}
+            change={(padMuted) => save({ padMuted })}
+          />
+        </>
+      )}
       {render && capture && prefs.virtualMic && !s.route && (
         <button
           onClick={() =>
@@ -543,7 +563,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               {page === pages[3] && <Virtual s={s} prefs={prefs} save={save} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.6.2</p>
+                  <p>Version installée · 0.6.3</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

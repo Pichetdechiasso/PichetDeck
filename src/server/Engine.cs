@@ -27,6 +27,7 @@ class Engine(Disk disk, Player player, IControls controls)
         {
             var old = Settings;
             Save(Data with { Settings = next });
+            player.Volume(Data.Mix,next);
             if (old.VirtualMic != next.VirtualMic || next.Source != old.Source || next.LocalPads != old.LocalPads)
             {
                 if (player.Bridge.Route != null) Route(new("", "", false));
@@ -92,6 +93,11 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "chrono": if (c.Target != "" || c.Value != null) throw new InvalidDataException(); timers[b.Id] = timers.GetValueOrDefault(b.Id, new Chrono()).Apply(c.Op, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); break;
                 case "apps":
                     if (c.Op is not ("level" or "toggle") || c.Op == "level" && c.Value == null) throw new InvalidDataException();
+                    if (c.Target == "@pads") {
+                        if (player.Bridge.Route?.Local != true) throw new InvalidDataException();
+                        Configure(c.Op == "toggle" ? Settings with { PadMuted = !Settings.PadMuted } : Settings with { PadReturn = c.Value!.Value });
+                        break;
+                    }
                     if (c.Target == "@monitor") { Listen.Adjust(c.Op == "level" ? c.Value : null, c.Op == "toggle"); break; }
                     Mixer.Sessions(c.Target, c.Op == "level" ? c.Value : null, c.Op == "toggle"); break;
                 case "devices":
@@ -113,7 +119,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "mix":
                     var toggle = kind is "mic" or "mute";
                     if (!toggle && c.Value is null or < 0 or > 100) throw new InvalidDataException();
-                    if (kind == "mix") { Save(Data with { Mix = c.Value!.Value }); player.Volume(Data.Mix); }
+                    if (kind == "mix") { Save(Data with { Mix = c.Value!.Value }); player.Volume(Data.Mix,Settings); }
                     else if (controls.Get(kind is "mic" or "micLevel", toggle ? null : c.Value, toggle) == null) throw new InvalidOperationException();
                     break;
                 case "play": case "next": case "prev": media = kind; break;
@@ -172,7 +178,7 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
                     if (Listen.Lost) Listen.Dispose();
                     AutoRoute(audio);
-                    var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
+                    var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     foreach (var c in clients)

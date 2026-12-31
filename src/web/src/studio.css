@@ -393,3 +393,48 @@
   background: #090a0ce6;
   padding: 4px;
 }
+
+.studio.upright {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  touch-action: pan-x;
+  padding: 6px;
+}
+.upright > small {
+  display: none;
+}
+.studio.upright .fader {
+  display: flex;
+  flex: 0 0 78px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  min-height: 145px;
+}
+.upright .fader > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-height: 0;
+  width: 74px;
+  flex: 1;
+}
+.upright .fader b {
+  max-width: 100%;
+  font-size: 11px;
+}
+.upright .fader input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  flex: 1;
+  width: 40px;
+  height: auto;
+  min-height: 0;
+  touch-action: none;
+}
+.tile .studio.upright .fader strong {
+  display: block;
+  text-align: center;
+}

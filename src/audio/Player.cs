@@ -9,7 +9,7 @@ class Voice : IDisposable
     public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
     public SendTrack? Send;
     public bool Silent;
-    public void Gain(int mix) { var gain = Pad.Gain * mix / 10000f; Samples.Volume = Silent ? 0 : gain; if (Send != null) Send.Samples.Volume = gain; }
+    public void Gain(int mix, Preferences prefs) { var gain = Pad.Gain * mix / 10000f; Samples.Volume = Silent ? 0 : Send == null ? gain : prefs.PadMuted ? 0 : gain * prefs.PadReturn / 100f; if (Send != null) Send.Samples.Volume = gain; }
     public void Dispose() { Send?.Dispose(); Output.Dispose(); Reader.Dispose(); }
 }
 class Player(string root) : IDisposable
@@ -59,7 +59,7 @@ class Player(string root) : IDisposable
                 voices.Remove(key); v.Dispose();
             }
     }
-    public void Volume(int mix) { foreach (var v in voices.Values) v.Gain(mix); }
+    public void Volume(int mix, Preferences prefs) { foreach (var v in voices.Values) v.Gain(mix,prefs); }
     public void Play(Pad pad, Store state, string owner)
     {
         if (voices.ContainsKey(pad.Id)) { Stop(pad.Id); if (pad.Mode != "once") return; }
@@ -72,7 +72,7 @@ class Player(string root) : IDisposable
             {
                 voice.Send = new SendTrack(mix, Open(c)); voice.Silent = !route.Local || (state.Output < 0 ? Mixer.IsDefaultOutput(route.Destination) : WaveOut.GetCapabilities(state.Output).ProductName is var label && (label.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase) || label.StartsWith("CABLE Input (VB-Audio", StringComparison.OrdinalIgnoreCase)));
             }
-            voice.Gain(state.Mix); voice.Output.DeviceNumber = state.Output;
+            voice.Gain(state.Mix,state.Settings ?? new()); voice.Output.DeviceNumber = state.Output;
             voice.Output.Init(voice.Samples); voice.Send?.Start(); voice.Output.Play(); voices.Add(pad.Id, voice);
         }
         catch { voice.Dispose(); throw; }

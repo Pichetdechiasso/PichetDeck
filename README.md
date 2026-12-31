@@ -5,17 +5,31 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.6 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.2/PichetDeck-0.6.2-Setup.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.6.3 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-## V0.6.2 · Mix Discord et gestes tactiles
+## V0.6.3 · Préversion
 
-Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le paquet public nécessite [VB-CABLE de VB-Audio](https://vb-audio.com/Cable/) installé séparément.
+![Cockpit Studio et réglage de la case de départ](docs/editor063.png)
 
-## V0.6 · 20 cases par écran
+Glissez les widgets sur la grille 5 × 4. Le retour des sons se règle indépendamment du volume transmis à Discord. L’onde tactile passe sous les boutons.
 
-![Éditeur 5 × 4 avec catégories repliables](docs/editor06.png)
+| Mixeur vertical | Mixeur horizontal |
+| --- | --- |
+| ![Pistes verticales](docs/mixer063.png) | ![Pistes horizontales](docs/rows063.png) |
+
+*Les noms des applications et périphériques sont anonymisés.*
+
+### Installation
+
+L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Annuler interrompt l’installation. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Setup.exe). Les deux fichiers sont non signés.
+
+Après installation de VB-CABLE, redémarrez Windows. Dans **Micro virtuel**, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez **CABLE Output**.
+
+[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.6.3)
+
+## Personnalisation
 
 Réorganisez la grille sur cinq colonnes et quatre lignes. Importez vos icônes PNG ou GIF depuis l’inspecteur. La roue dentée regroupe les périphériques, le retour casque, les options tactiles et les mises à jour. La première configuration vérifie votre installation et vous permet de tester le son.
 
@@ -101,7 +115,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.2/PichetDeck-0.6.2-Setup.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 
@@ -116,6 +130,7 @@ Le serveur ASP.NET Core héberge le client React et TypeScript. NAudio lit les s
 ```powershell
 ./scripts/build.ps1 -Clean
 ./scripts/installer.ps1 -SkipBuild
+./scripts/personal.ps1
 dotnet run --project tests
 node tests/smoke.mjs
 ./scripts/run.ps1

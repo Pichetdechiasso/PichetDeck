@@ -63,15 +63,16 @@ export function AudioWidget({ p, s }: { p: Pad; s: State }) {
   const audio = s.audio;
   if (p.kind === "apps")
     return (
-      <div className="studio">
+      <div className={p.vertical ? "studio upright" : "studio"}>
         <small>
           {p.name} · {audio?.apps.length ?? 0}
         </small>
+        {s.padFeedback && <Fader app={s.padFeedback} p={p} />}
         {s.monitor && <Fader app={s.monitor} p={p} />}
         {audio?.apps.map((a) => (
           <Fader key={a.id} app={a} p={p} />
         ))}
-        {!s.monitor && !audio?.apps.length && (
+        {!s.padFeedback && !s.monitor && !audio?.apps.length && (
           <p>Lancez une application audio</p>
         )}
       </div>

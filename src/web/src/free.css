@@ -9,7 +9,7 @@
 }
 .slot {
   position: relative;
-  grid-column: span var(--w);
+  grid-column-end: span var(--w);
   min-height: 0;
   box-sizing: border-box;
   min-width: 0;
@@ -195,4 +195,40 @@
 }
 .tile[data-motion="none"]:active .key {
   transform: none;
+}
+
+.board .slot {
+  grid-column-start: var(--col);
+  grid-row-start: var(--row) !important;
+}
+.portrait .board.largePortrait .slot {
+  grid-row-start: auto !important;
+  grid-column-start: auto;
+}
+@media (orientation: portrait) {
+  .remote .board.largePortrait .slot {
+    grid-row-start: auto !important;
+    grid-column-start: auto;
+  }
+}
+.dropGrid {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  z-index: 20;
+  background: #08090b88;
+}
+.dropGrid > div {
+  border: 1px dashed #ffffff66;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font: 600 16px var(--mono);
+  color: #fff;
+}
+.dropGrid > div:hover {
+  background: #ff632166;
+  border-color: #ff6321;
 }

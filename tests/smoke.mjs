@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.2/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.3/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,7 +48,7 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.2",
+        current: "0.6.3",
         latest: "0.7.0",
         notes: "Notes de test · audio",
         digest: "sha256:test",
@@ -89,6 +89,9 @@ try {
   await sleep(400);
   console.log("PASS setup + startup and manual release confirmation");
   const config = () => JSON.parse(readFileSync(dir + "/deck.json"));
+  assert.deepEqual(config().deck.profiles[4].pages[0].pads.map(p=>p.kind),["player","dial","clock","discord","mic","mute","nav","nav","stop"]);
+  assert.equal(config().deck.active,4);
+  console.log("PASS Studio default");
   await pc.screenshot({ path: tmpdir() + "/deckstudio.png" });
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
   await sleep(350);
@@ -231,15 +234,24 @@ try {
   }
   assert.equal(player().width, 1);
   assert.equal(player().height, 1);
-  await chosen.dragTo(pc.locator(".slot").nth(1));
-  await sleep(250);
-  assert.equal(config().deck.profiles[0].pages[0].pads[1].id, player().id);
+  const sourceBox=await chosen.boundingBox();
+  await pc.mouse.move(sourceBox.x+15,sourceBox.y+15);
+  await pc.mouse.down();
+  await pc.mouse.move(sourceBox.x+40,sourceBox.y+25,{steps:5});
+  const drop=await pc.locator(".dropGrid>div").last().boundingBox({timeout:3000});
+  await pc.mouse.move(drop.x+15,drop.y+15,{steps:12});
+  await pc.mouse.up();
+  await sleep(650);
+  assert.equal(player().cell,20);
+  console.log("PASS free placement");
+
+  assert.ok(player().cell>0);
   await pc.getByTitle("Annuler").click();
   await sleep(250);
-  assert.equal(config().deck.profiles[0].pages[0].pads[0].id, player().id);
+  assert.ok(!player().cell);
   await pc.getByTitle("Rétablir").click();
   await sleep(250);
-  assert.equal(config().deck.profiles[0].pages[0].pads[1].id, player().id);
+  assert.ok(player().cell>0);
   await pc.getByTitle("Annuler").click();
   await sleep(300);
   await pc.getByTitle("Orientation", { exact: true }).click();
@@ -386,6 +398,23 @@ try {
   await mobile.locator(".key").filter({ hasText: "Mixeur" }).click();
   await mobile.locator(".fader").first().waitFor();
   await mobile.screenshot({ path: tmpdir() + "/deckmixer.png" });
+  await pc.locator(".item").filter({hasText:"Mixeur"}).first().click();
+  await pc.locator('.slot[data-kind="apps"]').click();
+  await pc.getByLabel("Sens du mixeur").selectOption("v");
+  await mobile.locator(".upright .fader").first().waitFor();
+  await mobile.screenshot({path: tmpdir()+"/deckvertical.png"});
+  if(process.env.PICHET_TEST_DRIVER==="1"){
+    const fader=mobile.getByLabel("Retour sons",{exact:true});
+    await fader.fill("43");
+    await sleep(600);
+    assert.equal(config().settings.padReturn,43);
+    await mobile.getByLabel("Muet Retour sons").click();
+    await sleep(450);
+    assert.equal(config().settings.padMuted,true);
+    console.log("PASS independent pad return");
+  }
+  await pc.getByLabel("Sens du mixeur").selectOption("h");
+  console.log("PASS orientation");
   const apps = config().deck.profiles[4].pages[1].pads[0];
   assert.equal(
     await post(mobile, "/run", {
