@@ -100,7 +100,7 @@ export function Tile({
   const hold = k === "sound" && p.mode === "hold";
   function tap(op = "") {
     if (edit) return;
-    navigator.vibrate?.(10);
+    if (s.haptics !== false) navigator.vibrate?.(10);
     if (k === "nav") return go(p.target);
     if (k === "sound" && !p.sound) return warn("Associez un son sur le PC");
     fire(p.id, op);
@@ -183,7 +183,15 @@ export function Tile({
             if (!hold) tap();
           }}
         >
-          <I />
+          {p.customIcon ? (
+            <img
+              className="customIcon"
+              alt=""
+              src={"/key-icon/" + p.customIcon}
+            />
+          ) : (
+            <I />
+          )}
           <b>{p.name}</b>
           {(k === "mic" || k === "mute") && (
             <small>

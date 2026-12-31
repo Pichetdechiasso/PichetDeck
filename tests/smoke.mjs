@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.5.0/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.0/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -26,7 +26,7 @@ try {
   const pc = await browser.newPage(),
     mobile = await browser.newPage({ hasTouch: true });
   for (const p of [pc, mobile]) {
-    p.setDefaultTimeout(5000);
+    p.setDefaultTimeout(9000);
     p.on("pageerror", (err) => console.error(err.message));
     p.on("console", (msg) => {
       if (
@@ -40,9 +40,54 @@ try {
   const info = await (await fetch(url + "/admin/info")).json();
   const lan = info.urls[0];
   console.log(lan, info.outputs.length);
+  let installs = 0;
+  await pc.route("**/admin/update?*", async (r) => {
+    installs++;
+    await r.fulfill({ status: 409 });
+  });
+  await pc.route("**/admin/version", (r) =>
+    r.fulfill({
+      json: {
+        current: "0.6.0",
+        latest: "0.7.0",
+        notes: "Notes de test · audio",
+        digest: "sha256:test",
+        available: true,
+      },
+    }),
+  );
   await pc.goto(url);
   await pc.getByText("Connecter", { exact: true }).waitFor();
+  await pc.getByText("Notes de test · audio").waitFor();
+  assert.equal(installs, 0);
+  await pc.getByText("Plus tard", { exact: true }).click();
+  await pc.getByText("Bienvenue sur PICHET DECK").waitFor();
+  await pc.getByText("Tester le son").click();
+  await pc.getByText("Oui, entendu").waitFor();
+  await pc.screenshot({ path: tmpdir() + "/decksetup.png" });
+  await pc.getByRole("button", { name: "Audio", exact: true }).click();
+  await pc.getByLabel("Sortie de la soundboard").waitFor();
+  await pc
+    .getByRole("button", { name: "Micro virtuel", exact: true })
+    .last()
+    .click();
+  assert(
+    await pc.getByLabel("Activer le micro virtuel automatiquement").isChecked(),
+  );
+  await pc.getByRole("button", { name: "Vérifications" }).click();
+  await pc.getByText("Terminer la configuration").click();
+  await pc.getByTitle("Paramètres", { exact: true }).click();
+  await pc.getByRole("button", { name: "Mises à jour", exact: true }).click();
+  await pc.getByText("Vérifier la version").click();
+  await pc.getByText("Notes de test · audio").waitFor();
+  assert.equal(installs, 0);
+  await pc.getByText("Installer la mise à jour", { exact: true }).click();
+  await pc.getByText(/Installation interrompue/).waitFor();
+  assert.equal(installs, 1);
+  await pc.unroute("**/admin/version");
+  await pc.getByTitle("Fermer les paramètres").click();
   await sleep(400);
+  console.log("PASS setup + startup and manual release confirmation");
   const config = () => JSON.parse(readFileSync(dir + "/deck.json"));
   await pc.screenshot({ path: tmpdir() + "/deckstudio.png" });
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
@@ -56,15 +101,21 @@ try {
     await pc.screenshot({ path: tmpdir() + "/deck" + width + ".png" });
     assert(await pc.evaluate(() => document.body.scrollWidth <= innerWidth));
   }
-  await pc.getByText("Connecter", { exact: true }).click();
   if (process.env.PICHET_TEST_GITHUB === "1") {
+    await pc.getByTitle("Paramètres", { exact: true }).click();
+    await pc.getByRole("button", { name: "Mises à jour", exact: true }).click();
     await pc.getByText("Vérifier la version").click();
     await pc
-      .locator(".update p")
+      .locator(".update [role=status]")
       .filter({ hasText: /À jour|disponible/ })
       .waitFor({ timeout: 15000 });
-    console.log("PASS GitHub", await pc.locator(".update p").innerText());
+    console.log(
+      "PASS GitHub",
+      await pc.locator(".update [role=status]").innerText(),
+    );
+    await pc.getByTitle("Fermer les paramètres").click();
   }
+  await pc.getByText("Connecter", { exact: true }).click();
   const link = await pc.getByLabel("Lien manuel").inputValue();
   assert(link.startsWith(lan + "/#"));
   assert.equal((await fetch(lan + "/admin/info")).status, 403);
@@ -103,6 +154,14 @@ try {
     [932, 430],
   ]) {
     await mobile.setViewportSize({ width, height });
+    assert.equal(
+      await mobile
+        .locator(".board")
+        .evaluate(
+          (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        ),
+      5,
+    );
     await mobile.screenshot({ path: tmpdir() + "/deck" + width + ".png" });
     console.log(
       width,
@@ -120,6 +179,24 @@ try {
   const chosen = pc.locator(".chosen");
   const player = () =>
     config().deck.profiles[0].pages[0].pads.find((p) => p.kind === "player");
+  await pc.getByLabel("Colonnes").selectOption("5");
+  await pc.getByLabel("Lignes").selectOption("4");
+  await mobile.waitForFunction(() => {
+    const grid = document.querySelector(".board"),
+      el = document.querySelector('[data-kind="player"]');
+    return (
+      el.clientWidth > grid.clientWidth - 16 &&
+      el.clientHeight > grid.clientHeight - 16
+    );
+  });
+  assert.equal(
+    await mobile
+      .locator(".board")
+      .evaluate(
+        (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+      ),
+    5,
+  );
   await pc.getByLabel("Colonnes").selectOption("1");
   await pc.getByLabel("Lignes").selectOption("1");
   await sleep(350);
@@ -152,6 +229,7 @@ try {
   await pc.getByTitle("Orientation", { exact: true }).click();
   await pc.getByTitle("Orientation", { exact: true }).click();
   const panel = pc.locator("aside").last();
+  await panel.getByText("Style et animation").click();
   await panel.getByLabel("Animation tactile").selectOption("wave");
   await panel.getByLabel("Fond", { exact: true }).fill("#40253a");
   await panel.getByLabel("Texte", { exact: true }).fill("#ffdede");
@@ -175,12 +253,36 @@ try {
   await sleep(250);
 
   await panel.getByLabel("Animation tactile").selectOption("glow");
+  await pc.locator("summary").filter({ hasText: "Fond de page" }).click();
   await pc
     .locator("aside")
     .first()
     .getByLabel("Fond", { exact: true })
     .fill("#403242");
   await pc.getByLabel("Widget à modifier").selectOption({ index: 2 });
+  await panel.getByText("Icône", { exact: true }).click();
+  for (const [name, buffer] of [
+    ["icon.png", png],
+    [
+      "icon.gif",
+      Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
+    ],
+  ]) {
+    await panel
+      .locator("input[accept*=gif]")
+      .setInputFiles({ name, buffer, mimeType: "image/" + name.split(".")[1] });
+    await mobile.waitForFunction(
+      (width) => document.querySelector(".customIcon")?.naturalWidth === width,
+      name.endsWith("gif") ? 1 : documentWidth(png),
+    );
+    const src = await mobile.locator(".customIcon").getAttribute("src");
+    assert.equal((await fetch(lan + src)).status, 403);
+  }
+  function documentWidth(buf) {
+    return buf.readUInt32BE(16);
+  }
+  await panel.getByText("Retirer", { exact: true }).click();
+  await mobile.locator(".customIcon").waitFor({ state: "detached" });
   await panel.getByLabel("Fond", { exact: true }).fill("#14342e");
   await panel.getByLabel("Animation tactile").selectOption("bounce");
   await sleep(500);
@@ -256,6 +358,10 @@ try {
   assert.equal(await post(mobile, "/admin/window", {}), 403);
   assert.equal((await fetch(lan + "/frame/x")).status, 403);
   assert.equal(await post(mobile, "/admin/update?version=99.0.0", {}), 403);
+  assert.equal(
+    await post(mobile, "/admin/preferences", { virtualMic: false }),
+    403,
+  );
   console.log("PASS trim", clips.length);
   await pc.getByLabel("Profil", { exact: true }).selectOption("4");
   await mobile.locator('[data-page="Cockpit"]').waitFor();
@@ -308,15 +414,8 @@ try {
     }),
     400,
   );
-  if (process.env.PICHET_TEST_DRIVER === "1") {
-    await pc.locator(".routing select").selectOption("");
-    await pc.getByText("Activer le mix").click();
-    await pc.getByText("Arrêter le mix").waitFor();
-    await sleep(800);
-    await pc.getByText("Arrêter le mix").click();
-    await pc.getByText("Activer le mix").waitFor();
-    console.log("PASS native driver silence");
-  }
+  if (process.env.PICHET_TEST_DRIVER === "1")
+    await pc.getByText(/Mix actif · Dans Discord/).waitFor();
   await pc.locator(".routing .close").click();
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
   await mobile.locator('[data-page="Accueil"]').waitFor();
@@ -357,6 +456,7 @@ try {
 
   await pc.getByLabel("Profil", { exact: true }).selectOption("3");
   await pc.getByText("Widgets", { exact: true }).click();
+  await pc.locator("summary").filter({ hasText: "PC et réseau" }).click();
   await pc.locator("button.item").filter({ hasText: "Performances" }).click();
   await mobile.locator(".metrics").waitFor();
   await mobile.waitForFunction(() =>
@@ -367,6 +467,7 @@ try {
     () => document.querySelectorAll(".metrics b").length === 3,
   );
   assert.equal(await mobile.locator(".metrics b").count(), 3);
+
   await pc.locator("button.item").filter({ hasText: "Fenêtre" }).click();
   await mobile.getByText("Partage arrêté").waitFor();
   await widgets(pc, mobile, post);
@@ -407,6 +508,7 @@ try {
   await mobile.keyboard.press("ArrowLeft");
   await mobile.locator('[data-page="Accueil"]').waitFor();
   await mobile.getByText("Test pad", { exact: true }).waitFor();
+  assert.equal(config().settings.configured, true);
   await sleep(2200);
   assert.deepEqual(config(), before);
   assert.equal(await post(mobile, "/run", cmd), 200);

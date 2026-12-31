@@ -1,3 +1,9 @@
+# V0.6 · Préversion
+
+Tests .NET et scénario Chrome sur PC avec données temporaires. Formats 360 × 800, 390 × 844 et 430 × 932 dans les deux orientations, puis 1280 × 720 et 1920 × 1080. Vérification du premier lancement, du retour après redémarrage, du contrôle des icônes PNG et GIF, du refus de lecture anonyme et du statut réel GitHub. Version supérieure simulée pour vérifier les notes, le report et la confirmation sans lancer de programme. La validation du son de test automatisée ne garantit pas son audibilité.
+
+Le script tests/package.ps1 extrait le programme WiX, compare le MSI et son inventaire avec le dossier publié et vérifie le raccourci. Restent à tester sur machine dédiée une installation neuve, la mise à niveau, la désinstallation, le pilote signé et les téléphones physiques.
+
 # V0.5 · Préversion
 
 Le scénario Chrome sur le réseau local de test passe pour les huit tailles de référence et les dix nouveaux widgets. La suite teste les contrôles du chrono sur deux clients, la navigation dans les mois, la mesure HTTP, les refus de configuration depuis le téléphone et les URL générées. Les réponses aux requêtes externes sont simulées dans cette suite. Une capture indépendante avec Open-Meteo en direct montre les valeurs du PC et de la météo pour Paris, avec un navigateur sur le PC. Le délai HTTP n’est pas une mesure Wi-Fi réelle.

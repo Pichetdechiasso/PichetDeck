@@ -1,3 +1,7 @@
+# 0.6.0 · Préversion
+
+Grille 5 × 4, bibliothèque et inspecteur repliables, icônes PNG et GIF. Assistant initial, paramètres audio et généraux, retour micro en option. Activation automatique du mix virtuel si le pilote est disponible. Installation EXE par utilisateur et confirmation des mises à jour avec notes de version.
+
 # 0.5.0 · Préversion
 
 Dix widgets supplémentaires, éditeur natif WebView2 avec icônes Windows et favicon, lectures audio asynchrones. Horloge du pilote WaveRT à la trame près. La capture des bannières reste expérimentale et le pilote non signé.

@@ -1,3 +1,7 @@
+# Relais 0.6.0
+
+Schéma 6, préférences PC séparées, assistant et grille 5 × 4. Voir docs/guide.md. Générer avec ./scripts/installer.ps1 puis contrôler via ./tests/package.ps1. Conserver les deux UpgradeCode WiX pour les mises à niveau. GitHub latest ne distribue que les versions stables. Tester la migration EXE sur une VM et le pilote signé sur machine dédiée avant diffusion stable.
+
 # Relais 0.5.0
 
 Version publique de test dans dist/0.5.0/release. Le profil passe au schéma 5 avec copie deck.json.pre-0.5. L’éditeur utilise WebView2 dans Tray.cs. Voir docs/guide.md et docs/validation.md. Le pilote reste un prototype de laboratoire. Priorités suivantes, vérifier les bannières sur des versions différentes de Windows, tester les lecteurs distants sur téléphone HTTPS et valider le pilote sur machine dédiée.

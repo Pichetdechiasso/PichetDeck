@@ -309,11 +309,11 @@
 .quick .led {
   margin: 0;
 }
-.portrait .slot {
+.portrait .largePortrait .slot {
   grid-column: span min(2, var(--w));
 }
 @media (orientation: portrait) {
-  .remote .slot {
+  .remote .largePortrait .slot {
     grid-column: span min(2, var(--w));
   }
 }

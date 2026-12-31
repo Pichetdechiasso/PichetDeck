@@ -1,10 +1,9 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-record ReleaseInfo(string Current, string Latest, bool Available, string Asset, long AssetId, string Digest);
+record ReleaseInfo(string Current, string Latest, bool Available, string Asset, long AssetId, string Digest, string Notes);
 static class Updates
 {
     const string Repo = "Pichetdechiasso/PichetDeck";
@@ -12,7 +11,7 @@ static class Updates
     static readonly SemaphoreSlim busy = new(1);
     static async Task Fetch(string path, Stream output, bool binary)
     {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        using var timeout = new CancellationTokenSource(binary ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(12));
         var token = Environment.GetEnvironmentVariable("PICHET_GITHUB_TOKEN");
         var accept = binary ? "application/octet-stream" : "application/vnd.github+json";
 
@@ -28,14 +27,13 @@ static class Updates
         var tag = json.GetProperty("tag_name").GetString()!;
         if (!Regex.IsMatch(tag, @"\Av\d+\.\d+\.\d+\z")) throw new InvalidDataException();
         var latest = Version.Parse(tag[1..]);
-        var asset = json.GetProperty("assets").EnumerateArray().Single(a =>
-        {
-            var n = a.GetProperty("name").GetString();
-            return n == $"PichetDeck-{latest}-win-x64.zip" || n == $"PichetDeck-{latest.ToString(2)}-win-x64.zip";
-        });
+        var notes = json.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
+        var newer = latest > Version.Parse(Current);
+        if (!newer) return new(Current, latest.ToString(), false, "", 0, "", notes);
+        var asset = json.GetProperty("assets").EnumerateArray().Single(a => a.GetProperty("name").GetString() == $"PichetDeck-{latest}-Setup.exe");
         var digest = asset.GetProperty("digest").GetString()!;
         if (!Regex.IsMatch(digest, @"\Asha256:[a-f0-9]{64}\z")) throw new InvalidDataException();
-        return new(Current, latest.ToString(), latest > Version.Parse(Current), asset.GetProperty("name").GetString()!, asset.GetProperty("id").GetInt64(), digest);
+        return new(Current, latest.ToString(), latest > Version.Parse(Current), asset.GetProperty("name").GetString()!, asset.GetProperty("id").GetInt64(), digest, notes);
     }
     public static async Task<ReleaseInfo> Check()
     {
@@ -43,13 +41,13 @@ static class Updates
         await Fetch("releases/latest", buffer, false);
         using var json = JsonDocument.Parse(buffer.ToArray()); return Parse(json.RootElement);
     }
-    public static async Task<string> Stage(string version)
+    public static async Task<string> Stage(string version, string expected)
     {
         if (!await busy.WaitAsync(0)) throw new InvalidOperationException();
         try
         {
             var release = await Check();
-            if (!release.Available || version != release.Latest) throw new InvalidOperationException();
+            if (!release.Available || version != release.Latest || expected != release.Digest) throw new InvalidOperationException();
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PichetDeck", "versions", version + "-" + Guid.NewGuid().ToString("N")[..8]);
             Directory.CreateDirectory(folder);
             var file = Path.Combine(folder, release.Asset);
@@ -60,10 +58,9 @@ static class Updates
                 var digest = "sha256:" + Convert.ToHexString(await SHA256.HashDataAsync(stream)).ToLowerInvariant();
                 if (digest != release.Digest) throw new InvalidDataException();
             }
-            ZipFile.ExtractToDirectory(file, folder);
-            var path = Path.Combine(folder, "release", "PichetDeck.exe");
-            if (!File.Exists(path) || FileVersionInfo.GetVersionInfo(path).ProductVersion?.Split('+')[0] != version) throw new InvalidDataException();
-            return path;
+            var product = FileVersionInfo.GetVersionInfo(file);
+            if (product.FileMajorPart != Version.Parse(version).Major || product.FileMinorPart != Version.Parse(version).Minor || product.FileBuildPart != Version.Parse(version).Build) throw new InvalidDataException();
+            return file;
         }
         finally { busy.Release(); }
     }

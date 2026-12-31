@@ -1,11 +1,11 @@
 import { ToolSettings } from "./Tools";
-import { Routing } from "./Studio";
+import { Library, CustomIcon } from "./Library";
+import { SettingsHost } from "./Settings";
 import { Trim } from "./Trim";
-import { Scissors, Mic } from "lucide-react";
+import { Plus, Scissors, Mic } from "lucide-react";
 import { upgrade } from "./model";
 import { useState, useRef, useEffect } from "react";
 import {
-  Plus,
   Copy,
   Trash2,
   Pencil,
@@ -49,8 +49,7 @@ function shift<T>(a: T[], i: number, j: number) {
 }
 export function Editor({ s, open }: { s: State; open: () => void }) {
   const [tab, choose] = useState(false),
-    [cut, trim] = useState<Clip>(),
-    [routes, route] = useState(false);
+    [cut, trim] = useState<Clip>();
   const [d, set] = useState(() => upgrade(s.deck ?? null)),
     [id, pick] = useState(""),
     [q, search] = useState(""),
@@ -67,7 +66,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     pads = page.pads,
     p = pads.find((x) => x.id === id) ?? pads[0];
   function save(n: Deck) {
-    n.version = 5;
+    n.version = 6;
     current.current = n;
     set(n);
     status("Enregistrement…");
@@ -82,7 +81,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       });
   }
   useEffect(() => {
-    if (!s.deck || s.deck.version < 5) save(d);
+    if (!s.deck || s.deck.version < 6) save(d);
   }, []);
   useEffect(() => {
     document.querySelector(".chosen")?.scrollIntoView({ block: "nearest" });
@@ -245,7 +244,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         upload(e.dataTransfer.files);
       }}
     >
-      {routes && <Routing s={s} close={() => route(false)} />}
+      <SettingsHost s={s} pair={open} />
       {cut && <Trim clip={cut} close={() => trim(undefined)} add={clip} />}
       <header>
         <Logo />
@@ -280,7 +279,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           <Redo2 />
         </button>
         <div className="push" />
-        <button className={s.route ? "danger" : ""} onClick={() => route(true)}>
+        <button
+          className={s.route ? "danger" : ""}
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("settings", { detail: "Micro virtuel" }),
+            )
+          }
+        >
           <Mic />
           {s.route ? "Mix actif" : "Micro virtuel"}
         </button>
@@ -289,7 +295,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           <QrCode />
           Connecter
         </button>
-        <button title="Appareils et sortie audio" onClick={open}>
+        <button
+          title="Paramètres"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("settings", { detail: "Général" }),
+            )
+          }
+        >
           <Settings2 />
         </button>
       </header>
@@ -308,15 +321,18 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           </button>
         ))}
         {tools(false)}
-        <Design
-          page
-          paint={page.paint}
-          update={(paint) =>
-            change((n) => {
-              n.profiles[d.active].pages[d.page].paint = paint;
-            })
-          }
-        />
+        <details>
+          <summary>Fond de page</summary>
+          <Design
+            page
+            paint={page.paint}
+            update={(paint) =>
+              change((n) => {
+                n.profiles[d.active].pages[d.page].paint = paint;
+              })
+            }
+          />
+        </details>
         <div className="row tabs">
           <button
             className={!tab ? "active" : ""}
@@ -349,66 +365,50 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             }}
           />
         </label>
-        {tab
-          ? s.clips
-              .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
-              .map((c) => (
-                <div className="row clip" key={c.id}>
-                  <button className="item" onClick={() => clip(c)}>
-                    + {c.name}
-                  </button>
-                  <button title={"Découper " + c.name} onClick={() => trim(c)}>
-                    <Scissors />
-                  </button>
-                </div>
-              ))
-          : (Object.keys(registry) as Kind[])
-              .filter((k) =>
-                registry[k][0].toLowerCase().includes(q.toLowerCase()),
-              )
-              .map((k) => {
-                const [label, key] = registry[k],
-                  I = icons[key];
-                return (
-                  <button
-                    key={k}
-                    className="item"
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData("kind", k)}
-                    onClick={() => add(make(k))}
-                  >
-                    <I />
-                    {label}
-                    <Plus className="end" />
-                  </button>
-                );
-              })}
-        <h3>Profils</h3>
-        {tools(true)}
-        <div className="row">
-          <button
-            title="Exporter les profils"
-            onClick={() => {
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(new Blob([JSON.stringify(d)]));
-              a.download = "PichetDeck.json";
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-            }}
-          >
-            <Download /> JSON
-          </button>
-          <label className="upload">
-            <Upload />
-            JSON
-            <input
-              hidden
-              type="file"
-              accept=".json"
-              onChange={(e) => restore(e.target.files?.[0])}
-            />
-          </label>
-        </div>
+        {tab ? (
+          s.clips
+            .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
+            .map((c) => (
+              <div className="row clip" key={c.id}>
+                <button className="item" onClick={() => clip(c)}>
+                  + {c.name}
+                </button>
+                <button title={"Découper " + c.name} onClick={() => trim(c)}>
+                  <Scissors />
+                </button>
+              </div>
+            ))
+        ) : (
+          <Library query={q} add={add} />
+        )}
+        <details>
+          <summary>Profils</summary>
+          {tools(true)}
+          <div className="row">
+            <button
+              title="Exporter les profils"
+              onClick={() => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([JSON.stringify(d)]));
+                a.download = "PichetDeck.json";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              }}
+            >
+              <Download /> JSON
+            </button>
+            <label className="upload">
+              <Upload />
+              JSON
+              <input
+                hidden
+                type="file"
+                accept=".json"
+                onChange={(e) => restore(e.target.files?.[0])}
+              />
+            </label>
+          </div>
+        </details>
       </aside>
       <main>
         <div className="bar">
@@ -475,170 +475,215 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 </option>
               ))}
             </select>
-            <label>
-              Libellé
-              <input
-                maxLength={70}
-                value={p.name}
-                onChange={(e) => patch({ name: e.target.value })}
-              />
-            </label>
-            <h3>Accent</h3>
-            <div className="colors">
-              {colors.map((color) => (
-                <button
-                  key={color}
-                  title={color}
-                  style={{
-                    background: color,
-                    outline: p.color === color ? "2px solid white" : "",
-                  }}
-                  onClick={() => patch({ color })}
+            <details open>
+              <summary>Nom et dimensions</summary>
+              <label>
+                Libellé
+                <input
+                  maxLength={70}
+                  value={p.name}
+                  onChange={(e) => patch({ name: e.target.value })}
                 />
-              ))}
-              <input
-                type="color"
-                value={p.color}
-                onChange={(e) => patch({ color: e.target.value })}
-              />
-            </div>
-            <div className="row">
-              {(["width", "height"] as const).map((k) => (
-                <label key={k}>
-                  {k === "width" ? "Colonnes" : "Lignes"}
-                  <select
-                    value={p[k]}
-                    onChange={(e) => patch({ [k]: +e.target.value })}
-                  >
-                    {[1, 2, 3, 4].slice(0, k === "width" ? 4 : 3).map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <ToolSettings key={"tool" + p.id} p={p} s={s} patch={patch} />
-            <ExtraSettings key={p.id} p={p} patch={patch} s={s} />
-            <Design paint={p.paint} update={(paint) => patch({ paint })} />
-            {p.kind === "sound" && (
-              <>
-                <label>
-                  Fichier
-                  <select
-                    value={p.sound}
-                    onChange={(e) => patch({ sound: e.target.value })}
-                  >
-                    <option value="">Choisir…</option>
-                    {s.clips.map((c) => (
-                      <option value={c.id} key={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Lecture
-                  <select
-                    value={p.mode}
-                    onChange={(e) => patch({ mode: e.target.value })}
-                  >
-                    {["once", "hold", "loop", "toggle"].map((m, i) => (
-                      <option key={m} value={m}>
-                        {["Simple", "Maintien", "Boucle", "Interrupteur"][i]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Volume · {p.gain}%
-                  <input
-                    type="range"
-                    value={p.gain}
-                    onChange={(e) => patch({ gain: +e.target.value })}
+              </label>
+              <div className="row">
+                {(["width", "height"] as const).map((k) => (
+                  <label key={k}>
+                    {k === "width" ? "Colonnes" : "Lignes"}
+                    <select
+                      value={p[k]}
+                      onChange={(e) => patch({ [k]: +e.target.value })}
+                    >
+                      {[1, 2, 3, 4, 5]
+                        .slice(0, k === "width" ? 5 : 4)
+                        .map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </details>
+            {[
+              "chart",
+              "notifications",
+              "launcher",
+              "weather",
+              "youtube",
+              "twitch",
+              "web",
+              "performance",
+              "window",
+              "apps",
+              "sound",
+              "action",
+              "nav",
+            ].includes(p.kind) && (
+              <details key={p.kind} open>
+                <summary>Fonctionnement</summary>
+                <ToolSettings key={"tool" + p.id} p={p} s={s} patch={patch} />
+                <ExtraSettings key={p.id} p={p} patch={patch} s={s} />
+                {p.kind === "sound" && (
+                  <>
+                    <label>
+                      Fichier
+                      <select
+                        value={p.sound}
+                        onChange={(e) => patch({ sound: e.target.value })}
+                      >
+                        <option value="">Choisir…</option>
+                        {s.clips.map((c) => (
+                          <option value={c.id} key={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Lecture
+                      <select
+                        value={p.mode}
+                        onChange={(e) => patch({ mode: e.target.value })}
+                      >
+                        {["once", "hold", "loop", "toggle"].map((m, i) => (
+                          <option key={m} value={m}>
+                            {
+                              ["Simple", "Maintien", "Boucle", "Interrupteur"][
+                                i
+                              ]
+                            }
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Volume · {p.gain}%
+                      <input
+                        type="range"
+                        value={p.gain}
+                        onChange={(e) => patch({ gain: +e.target.value })}
+                      />
+                    </label>
+                  </>
+                )}
+                {p.kind === "action" && (
+                  <label>
+                    Commande
+                    <select
+                      value={p.action}
+                      onChange={(e) => patch({ action: e.target.value })}
+                    >
+                      {["play", "prev", "next", "mute", "mic", "stop"].map(
+                        (x) => (
+                          <option key={x}>{x}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                )}
+                {p.kind === "nav" && (
+                  <label>
+                    Page
+                    <select
+                      value={p.target}
+                      onChange={(e) => patch({ target: +e.target.value })}
+                    >
+                      {pages.map((x, i) => (
+                        <option key={i} value={i}>
+                          {x.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </details>
+            )}
+            <details>
+              <summary>Style et animation</summary>
+              <h3>Accent</h3>
+              <div className="colors">
+                {colors.map((color) => (
+                  <button
+                    key={color}
+                    title={color}
+                    style={{
+                      background: color,
+                      outline: p.color === color ? "2px solid white" : "",
+                    }}
+                    onClick={() => patch({ color })}
                   />
-                </label>
-              </>
-            )}
-            {p.kind === "action" && (
-              <label>
-                Commande
-                <select
-                  value={p.action}
-                  onChange={(e) => patch({ action: e.target.value })}
-                >
-                  {["play", "prev", "next", "mute", "mic", "stop"].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {p.kind === "nav" && (
-              <label>
-                Page
-                <select
-                  value={p.target}
-                  onChange={(e) => patch({ target: +e.target.value })}
-                >
-                  {pages.map((x, i) => (
-                    <option key={i} value={i}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {["action", "sound", "stop", "mic", "mute", "nav"].includes(
-              p.kind,
-            ) && (
-              <>
-                <h3>Icône</h3>
+                ))}
+                <input
+                  type="color"
+                  value={p.color}
+                  onChange={(e) => patch({ color: e.target.value })}
+                />
+              </div>
+
+              <Design paint={p.paint} update={(paint) => patch({ paint })} />
+            </details>
+            {[
+              "action",
+              "sound",
+              "stop",
+              "mic",
+              "mute",
+              "nav",
+              "launcher",
+            ].includes(p.kind) && (
+              <details>
+                <summary>Icône</summary>
+                <CustomIcon p={p} patch={patch} />
                 <div className="icons">
                   {Object.entries(icons).map(([k, I]) => (
                     <button
                       title={k}
                       key={k}
                       className={p.icon === k ? "active" : ""}
-                      onClick={() => patch({ icon: k as Pad["icon"] })}
+                      onClick={() =>
+                        patch({ icon: k as Pad["icon"], customIcon: null })
+                      }
                     >
                       <I />
                     </button>
                   ))}
                 </div>
-              </>
+              </details>
             )}
-            <h3>Placement</h3>
-            <div className="row">
-              {["Reculer", "Avancer"].map((name, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    pick(p.id);
-                    change((_, list) => {
-                      shift(
-                        list,
-                        pads.indexOf(p),
-                        pads.indexOf(p) + (i ? 1 : -1),
-                      );
-                    });
-                  }}
-                >
-                  {name}
+            <details>
+              <summary>Placement et actions</summary>
+              <div className="row">
+                {["Reculer", "Avancer"].map((name, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      pick(p.id);
+                      change((_, list) => {
+                        shift(
+                          list,
+                          pads.indexOf(p),
+                          pads.indexOf(p) + (i ? 1 : -1),
+                        );
+                      });
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <h3>Widget</h3>
+              <div className="row">
+                <button onClick={() => add({ ...p, id: uid() })}>
+                  <Copy />
+                  Dupliquer
                 </button>
-              ))}
-            </div>
-            <h3>Widget</h3>
-            <div className="row">
-              <button onClick={() => add({ ...p, id: uid() })}>
-                <Copy />
-                Dupliquer
-              </button>
-              <button
-                title="Retirer le widget"
-                onClick={() => change((_, a) => a.splice(pads.indexOf(p), 1))}
-              >
-                <Trash2 />
-              </button>
-            </div>
+                <button
+                  title="Retirer le widget"
+                  onClick={() => change((_, a) => a.splice(pads.indexOf(p), 1))}
+                >
+                  <Trash2 />
+                </button>
+              </div>
+            </details>
           </>
         ) : (
           <p>
@@ -654,7 +699,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.5 · Aperçu
+        widgets · v0.6 · Aperçu
       </footer>
     </div>
   );

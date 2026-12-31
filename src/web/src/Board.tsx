@@ -16,8 +16,10 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
   return (
     <div
       data-page={page.name}
+      data-motion-off={s.animations === false}
       className={
         "grid board " +
+        (s.largePortrait ? "largePortrait " : "") +
         (paint.image === "aurora" ? "aurora " : "") +
         (edit ? "editing" : "")
       }

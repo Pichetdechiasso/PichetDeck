@@ -291,8 +291,8 @@ main {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: max(80px, calc((100% - 16px) / 3));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: max(64px, calc((100% - 24px) / 4));
   grid-auto-flow: dense;
   gap: 8px;
   overflow: auto;
@@ -541,7 +541,7 @@ nav button {
   border: none;
   white-space: nowrap;
 }
-.portrait .grid {
+.portrait .grid.largePortrait {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: max(85px, calc((100% - 40px) / 6));
 }
@@ -549,7 +549,7 @@ nav button {
   grid-column: span min(2, var(--w));
 }
 @media (orientation: portrait) {
-  .remote .grid {
+  .remote .grid.largePortrait {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: max(100px, calc((100% - 40px) / 6));
   }

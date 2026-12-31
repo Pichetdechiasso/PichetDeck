@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 export async function widgets(pc, mobile, post) {
   const add = async (label, kind) => {
+    await pc.getByPlaceholder("Rechercher").fill(label);
     await pc
       .locator("button.item[draggable=true]")
       .filter({ hasText: label })

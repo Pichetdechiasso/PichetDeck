@@ -5,11 +5,19 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Télécharger la préversion V0.5 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.5.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.6 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.0/PichetDeck-0.6.0-Setup.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-![Télécommande en paysage du profil Studio](docs/cockpit.png)
+## V0.6 · 20 cases par écran
+
+![Éditeur 5 × 4 avec catégories repliables](docs/editor06.png)
+
+Réorganisez la grille sur cinq colonnes et quatre lignes. Importez vos icônes PNG ou GIF depuis l’inspecteur. La roue dentée regroupe les périphériques, le retour casque, les options tactiles et les mises à jour. La première configuration vérifie votre installation et vous permet de tester le son.
+
+![Vérifications de départ](docs/setup06.png)
+
+Le programme d’installation EXE ajoute un raccourci au menu Démarrer de votre compte. Il ne contient aucun pilote non signé. L’entrée virtuelle reste en attente du pilote PICHET DECK. L’installateur lui-même ne porte pas de signature Authenticode.
 
 ## V0.5 · Dix nouveaux widgets
 
@@ -71,27 +79,25 @@ Réglez le volume Windows par glissement, coupez le micro ou changez la sortie d
 
 ## Dans l’éditeur
 
-![Éditeur et grille automatique](docs/studio.png)
-
-*Aperçu de la grille introduite en V0.4.*
+Les catégories de l’inspecteur dépendent du widget sélectionné.
 
 | Geste | Résultat |
 | --- | --- |
 | Glisser sur un autre widget | Changer l’ordre de placement |
-| Colonnes et lignes | Ajuster la taille de 1 × 1 à 4 × 3 |
+| Colonnes et lignes | Ajuster la taille de 1 × 1 à 5 × 4 |
 | Grand balayage horizontal | Changer de page |
-| Passer en portrait | Recomposer la grille sur deux colonnes |
+| Passer en portrait | Conserver les cinq colonnes ou choisir deux colonnes dans Général |
 | Choisir un fond et un accent | Couleur, photo, voile et texte adaptés à chaque touche |
 | Choisir une animation | Pression, pulsation, lueur, rebond, onde ou aucune |
 
 
 ## Mises à jour
 
-La roue dentée permet de vérifier la dernière version stable sur GitHub puis de lancer sa mise à jour après confirmation. [Accès et fonctionnement](docs/guide.md#mises-à-jour).
+Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvelle version stable sur GitHub. Consultez les notes puis confirmez pour lancer l’installation. [Accès et fonctionnement](docs/guide.md#mises-à-jour).
 
 ## En trois étapes
 
-1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.5.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.0/PichetDeck-0.6.0-Setup.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 
@@ -105,6 +111,7 @@ Le serveur ASP.NET Core héberge le client React et TypeScript. NAudio lit les s
 
 ```powershell
 ./scripts/build.ps1 -Clean
+./scripts/installer.ps1 -SkipBuild
 dotnet run --project tests
 node tests/smoke.mjs
 ./scripts/run.ps1

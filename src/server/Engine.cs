@@ -18,6 +18,31 @@ class Engine(Disk disk, Player player, IControls controls)
     public readonly Launchers Apps = new(disk.Folder);
     public readonly Banners Notices = new();
     readonly Dictionary<string, Chrono> timers = [];
+    public Preferences Settings => Data.Settings ?? new Preferences();
+    bool attempted;
+    public void Configure(Preferences next)
+    {
+        next.Validate();
+        lock (Gate)
+        {
+            var old = Settings;
+            Save(Data with { Settings = next });
+            if (old.VirtualMic != next.VirtualMic || next.Source != old.Source || next.LocalPads != old.LocalPads)
+            {
+                if (player.Bridge.Route != null) Route(new("", "", false));
+                attempted = false;
+            }
+        }
+    }
+    void AutoRoute(AudioState? audio)
+    {
+        if (!Settings.VirtualMic || attempted || player.Bridge.Route != null || audio == null || !clients.Any(c => c.Admin)) return;
+        var sink = audio.Devices.FirstOrDefault(d => d.Pichet && !d.Input);
+        if (sink == null || !audio.Devices.Any(d => d.Pichet && d.Input)) return;
+        if (Settings.Source != "" && !audio.Devices.Any(d => d.Input && !d.Pichet && d.Id == Settings.Source)) return;
+        attempted = true;
+        try { Route(new(sink.Id, Settings.Source, Settings.LocalPads)); } catch { /* User can retry from settings. */ }
+    }
     public readonly Bridge Listen = new();
     public readonly Sharing Share = new();
     public IEnumerable<Pad> Active => Data.Deck is { } d ? d.Profiles[d.Active].Pages.SelectMany(p => p.Pads) : [];
@@ -43,7 +68,6 @@ class Engine(Disk disk, Player player, IControls controls)
         foreach (var id in timers.Keys.ToArray()) if (!pads.Any(p => p.Kind == "chrono" && p.Id == id)) timers.Remove(id);
         if (!Active.Any(p => p.Kind == "notifications")) Notices.Set(false);
         if (Share.Id != null && !Active.Any(p => p.Kind == "window" && p.Id == Share.Id)) Share.Set(null);
-        if (Listen.Route != null && !Active.Any(p => p.Kind == "apps")) Listen.Dispose();
     }
     public void Decide(Decision d)
     {
@@ -147,9 +171,10 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (Pair.Pending?.Until <= DateTime.UtcNow) Pair.Pending = null;
                     if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
                     if (Listen.Lost) Listen.Dispose();
-                    var channels = Encode(new { history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
+                    AutoRoute(audio);
+                    var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
-                    var adm = Encode(new { pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
+                    var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     foreach (var c in clients)
                     {
                         var role = c.Admin ? "editor" : Allowed(c.Key) ? "remote" : Pair.Pending?.Hash == c.Key ? "waiting" : "guest";
@@ -188,7 +213,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 clients.Remove(c);
                 if (c.Admin && !clients.Any(x => x.Admin))
                 {
-                    Listen.Dispose();
+                    attempted = false; Listen.Dispose();
                     Notices.Set(false); Share.Set(null);
                     if (player.Bridge.Route != null) Route(new Routing("", "", false));
                 }

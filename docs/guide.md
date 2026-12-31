@@ -1,13 +1,21 @@
-# PICHET DECK 0.5 · préversion
+# PICHET DECK 0.6 · préversion
 
 ## Première utilisation
 
-1. Extrayez tout le ZIP dans un dossier utilisateur. Conservez les fichiers ensemble. Lancez PichetDeck.exe sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Quittez toute ancienne instance avant de démarrer la V0.5. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.0-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
 5. Touchez ce pad sur le téléphone. Sur le PC, **Tester** rend l’aperçu interactif. **Modifier** revient à l’édition. Le bouton carré d’un pad actif arrête le son. **Tout arrêter** interrompt les sons du deck. Modifiez la sortie dans les paramètres au besoin.
 6. Fermer la fenêtre conserve le serveur. Dans la zone de notification, double-cliquez sur Pichet Deck pour rouvrir ou utilisez le menu **Quitter** pour arrêter le serveur. Le lancement automatique n’est pas activé.
+
+## Première configuration et préférences
+
+L’installation Windows x64 est destinée à votre compte. Le paquet EXE contient le MSI et le runtime .NET. L’installateur n’est pas signé, Windows peut afficher un avertissement. La désinstallation se fait dans Applications installées. Les données restent dans %LOCALAPPDATA%/PichetDeck pour une réinstallation.
+
+La liste Vérifications s’ouvre au premier lancement. Elle vérifie la connexion au serveur, la configuration, le réseau et les entrées et sorties détectées. Cliquez sur **Tester le son**, puis indiquez si le bref signal vous parvient. La détection d’un micro ne prouve pas qu’il capte votre voix. Pour le tester, utilisez un casque dans Audio. Associer affiche le QR code. Les contrôles facultatifs peuvent rester inactifs. **Terminer la configuration** mémorise la fin de l’assistant. Rouvrez-le depuis la roue dentée.
+
+Dans **Général**, vous pouvez désactiver les animations, les vibrations et la recherche automatique de mises à jour. Dans **Audio**, le changement de périphérique Windows concerne aussi les communications et les autres applications. La sortie des pads reste indépendante.
 
 ## Widgets 0.5
 
@@ -26,7 +34,7 @@ Ajoutez le widget dans la colonne de gauche, puis réglez-le dans l’inspecteur
 
 ## Studio
 
-Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.5 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
+Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.6 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
 
 Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droite, hors des curseurs et des boutons à maintien. Sur ordinateur, les flèches gauche et droite changent de page. Le point vert ouvre les options d’affichage disponibles.
 
@@ -36,15 +44,15 @@ Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droi
 
 ## Micro virtuel et Discord
 
-Le prototype du pilote maison n’est pas signé. Il n’est ni installé ni inclus dans le ZIP applicatif. **L’entrée Discord PICHET DECK Microphone reste indisponible sur une installation standard.** Pour conserver votre ancien routage, restez sur la 0.3 avec sa configuration.
+Le prototype du pilote maison n’est pas signé. Il n’est ni installé ni inclus dans l’installateur. **L’entrée Discord PICHET DECK Microphone reste indisponible sur une installation standard.** Pour conserver votre ancien routage, restez sur la 0.3 avec sa configuration.
 
-Une fois le pilote validé et installé en laboratoire, le panneau **Micro virtuel** vérifie les deux périphériques. Choisissez le micro physique ou les pads seuls. Le mix doit entrer dans PICHET DECK Mix et ressortir par PICHET DECK Microphone dans Discord. Gardez le casque comme sortie et l’éditeur ouvert. Vérifiez le seuil d’activation et la suppression du bruit dans Discord.
+Le mode automatique est activé par défaut avec les pads seuls. Il n’ouvre pas votre micro physique sans votre choix. Une fois le pilote validé et installé en laboratoire, le panneau **Micro virtuel** vérifie les deux périphériques. Choisissez le micro physique ou les pads seuls. Le mix doit entrer dans PICHET DECK Mix et ressortir par PICHET DECK Microphone dans Discord. Gardez le casque comme sortie et l’éditeur ouvert. Vérifiez le seuil d’activation et la suppression du bruit dans Discord.
 
 Les boutons Discord utilisent les raccourcis Windows Ctrl+Maj+M et Ctrl+Maj+D et tentent d’activer la fenêtre Discord. Le client Discord doit avoir une fenêtre ouverte. En cas de refus de focus, affichez-la manuellement. Aucun état muet Discord n’est déduit. [Raccourcis Discord](https://support.discord.com/hc/en-us/articles/225977308--Windows-Discord-Hotkeys).
 
 ## Retour casque et nouveaux widgets
 
-Sélectionnez **Mixeur d’apps** dans l’éditeur puis choisissez un micro et un casque dans l’inspecteur. **Écouter le micro** démarre à 15 %. Le canal Retour micro permet de régler et couper ce retour depuis le téléphone. **Arrêter le retour** libère le micro. Évitez les enceintes. Le retour est local et indépendant du pilote virtuel.
+Dans **Paramètres → Audio**, choisissez le micro à écouter et le casque. **Activer le retour** démarre à 15 %. Le canal Retour micro permet de régler et couper ce retour depuis le téléphone. **Arrêter le retour** libère le micro. Évitez les enceintes. Le retour est local et indépendant du pilote virtuel.
 
 **Performances** affiche une à quatre mesures à cocher dans l’inspecteur. Le processeur et la mémoire utilisent les compteurs Windows. La charge et la température du premier GPU NVIDIA utilisent nvidia-smi quand le pilote le fournit. N/D signifie qu’aucune valeur compatible n’est disponible.
 
@@ -54,28 +62,28 @@ Sélectionnez **Mixeur d’apps** dans l’éditeur puis choisissez un micro et 
 
 Le bouton **Vérifier la version** interroge le dépôt public GitHub depuis le PC, sans connexion à un compte. Seules les versions stables sont proposées. Le reste du logiciel fonctionne hors ligne.
 
-Si une version stable plus récente existe, **Mettre à jour** propose de la télécharger. Après confirmation, l’archive Windows x64 est comparée à l’empreinte SHA-256 fournie par GitHub et extraite dans %LOCALAPPDATA%/PichetDeck/versions. La version lancée précédemment reste à son emplacement. Rouvrez l’exécutable du nouveau dossier pour les lancements suivants. Les données utilisateur sont partagées entre versions. [Versions GitHub](https://github.com/Pichetdechiasso/PichetDeck/releases).
+Au démarrage de l’éditeur et sur demande, le logiciel compare sa version à la dernière version stable publiée sur GitHub. Si une version plus récente avec installateur est disponible, il affiche les notes de cette version. **Plus tard** ne télécharge rien. **Installer la mise à jour** télécharge l’EXE, contrôle sa version et son empreinte SHA-256 fournie par GitHub, ferme le serveur et ouvre l’assistant Windows. Gardez une copie de vos données avant toute mise à niveau. Les anciennes versions qui ne comprennent que les ZIP nécessitent une première installation manuelle.
 
 ## Commandes
 
-Déplacez un widget sur un autre dans l’aperçu ou utilisez Reculer et Avancer. Choisissez 1 à 4 colonnes et 1 à 3 lignes dans l’inspecteur. Le portrait limite la largeur à deux cases. La pochette reste visible en 1 × 1 si la session Windows la fournit. Le fond Studio animé est appliqué aux pages sans personnalisation. Le bouton Défaut le rétablit.
+Déplacez un widget sur un autre dans l’aperçu ou utilisez Reculer et Avancer. Choisissez 1 à 5 colonnes et 1 à 4 lignes dans l’inspecteur. L’option Touches larges en portrait regroupe les commandes sur deux colonnes. Les pages chargées restent défilables. Les widgets et réglages se déplient par catégorie. La recherche déplie les résultats. Sur les boutons, ouvrez Icône et choisissez un PNG ou GIF jusqu’à 4 Mo, 2048 pixels par côté, 300 images et 32 millions de pixels cumulés. Les GIF conservent leur animation. La pochette reste visible en 1 × 1 si la session Windows la fournit. Le fond Studio animé est appliqué aux pages sans personnalisation. Le bouton Défaut le rétablit.
 
 Choisissez un fond de page à gauche, puis un fond par bouton à droite. Les images JPEG, PNG et BMP de moins de 8 Mo sont converties localement en JPEG. Le voile assombrit les photos. Réglez l’accent, le texte et l’animation tactile. Cliquez sur Tester pour essayer les commandes. Les préférences de réduction des animations du navigateur sont respectées.
 
 Avec le profil Essential, l’accueil regroupe lecteur Windows, volume (glissement horizontal), micro, coupure audio, heure et arrêt des pads. Le lecteur nécessite une session média Windows compatible. La page Soundboard inclut le volume des pads. Le menu Profils en bas à gauche gère les copies et l’export JSON.
 
-Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v5. La prochaine sauvegarde utilise la v5. Utilisez un seul éditeur à la fois.
+Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v6. La prochaine sauvegarde utilise la v6. Utilisez un seul éditeur à la fois.
 
 ## Réseau et accès
 
-L’éditeur est sur http://127.0.0.1:8750. Le téléphone doit utiliser le QR ou le lien réseau et accepter les cookies. Les interfaces IPv5 privées actives sont détectées au démarrage. Après un changement de réseau, relancez le logiciel. Si la page reste inaccessible, vérifiez le réseau invité, l’isolation Wi-Fi et la règle entrante Windows associée à PichetDeck.exe pour votre réseau domestique. Ne désactivez pas le pare-feu. Aucun port de routeur à ouvrir. **Connecter** permet aussi de révoquer un appareil.
+L’éditeur est sur http://127.0.0.1:8750. Le téléphone doit utiliser le QR ou le lien réseau et accepter les cookies. Les interfaces IPv4 privées actives sont détectées au démarrage. Après un changement de réseau, relancez le logiciel. Si la page reste inaccessible, vérifiez le réseau invité, l’isolation Wi-Fi et la règle entrante Windows associée à PichetDeck.exe pour votre réseau domestique. Ne désactivez pas le pare-feu. Aucun port de routeur à ouvrir. **Connecter** permet aussi de révoquer un appareil.
 
 Le mode HTTP local transmet les données et le cookie sans chiffrement. Réservez-le à un réseau de confiance. Pour HTTPS, fournissez un certificat PFX valide pour l’adresse IP locale dont l’autorité est reconnue par le téléphone. L’éditeur de bouclage reste en HTTP. Certaines fonctions tactiles, veille et plein écran dépendent du navigateur. Sur iOS, utilisez la page classique si nécessaire.
 
 Variables d’environnement facultatives à définir avant lancement
 
 - PICHET_PORT choisit le port TCP, 8750 par défaut.
-- PICHET_IP limite l’écoute réseau à une IPv5 privée précise.
+- PICHET_IP limite l’écoute réseau à une IPv4 privée précise.
 - PICHET_PFX et PICHET_PASSWORD indiquent le certificat et son mot de passe.
 - PICHET_CACHE_MB règle le préchargement entre 0 et 256 Mo, 32 par défaut. Les sons décodés de 4 Mo maximum sont chargés en priorité dans l’ordre d’import.
 - PICHET_DATA change le dossier de données. Le journal de démarrage en cas d’erreur est error.log.
@@ -88,10 +96,11 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 
 ~~~powershell
 ./scripts/build.ps1 -Clean
+./scripts/installer.ps1 -SkipBuild
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.5.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.6.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests

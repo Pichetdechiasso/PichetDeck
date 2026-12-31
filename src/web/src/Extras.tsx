@@ -79,8 +79,6 @@ export function ExtraSettings({
 }) {
   const [windows, list] = useState<{ title: string; handle: number }[]>([]),
     [handle, pick] = useState(0);
-  const [input, mic] = useState(s.route?.mic ?? ""),
-    [output, sink] = useState("");
   const selected = p.metrics ?? keys;
   if (p.kind === "performance" || p.kind === "chart")
     return (
@@ -108,63 +106,13 @@ export function ExtraSettings({
     );
   if (p.kind === "apps")
     return (
-      <>
-        <h3>Retour micro</h3>
-        {s.monitor ? (
-          <button
-            className="danger"
-            onClick={() =>
-              post("/admin/monitor", {
-                mic: "",
-                destination: "",
-                local: false,
-              }).catch(() => warn("Arrêt impossible"))
-            }
-          >
-            Arrêter le retour
-          </button>
-        ) : (
-          <>
-            {[true, false].map((i) => (
-              <label key={String(i)}>
-                {i ? "Microphone" : "Casque"}
-                <select
-                  value={i ? input : output}
-                  onChange={(e) => (i ? mic : sink)(e.target.value)}
-                >
-                  <option value="">Choisir…</option>
-                  {s.audio?.devices
-                    .filter((d) => d.input === i && !d.pichet)
-                    .map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            ))}
-            <button
-              disabled={!input || !output}
-              onClick={() => {
-                if (
-                  confirm(
-                    "Activer le micro et écouter votre voix à 15 % ? Utilisez un casque pour éviter le larsen.",
-                  )
-                )
-                  post("/admin/monitor", {
-                    mic: input,
-                    destination: output,
-                    local: false,
-                  }).catch(() =>
-                    warn("Vérifiez les périphériques et l’accès au micro."),
-                  );
-              }}
-            >
-              Écouter le micro
-            </button>
-          </>
-        )}
-      </>
+      <button
+        onClick={() =>
+          window.dispatchEvent(new CustomEvent("settings", { detail: "Audio" }))
+        }
+      >
+        Retour micro · {s.monitor ? "Actif" : "Réglages"}
+      </button>
     );
   if (p.kind === "window")
     return (

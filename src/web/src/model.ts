@@ -120,6 +120,7 @@ export type Paint = {
   shade?: number;
 };
 export type Pad = {
+  customIcon?: string | null;
   source?: string | null;
   metrics?: string[] | null;
   wide?: Box;
@@ -150,7 +151,21 @@ export type Deck = {
 export type Clip = { id: string; name: string };
 type Level = { value: number; muted: boolean };
 type Device = { id: string; name: string; online: boolean };
+export type Preferences = {
+  configured: boolean;
+  largePortrait: boolean;
+  checkUpdates: boolean;
+  virtualMic: boolean;
+  animations: boolean;
+  haptics: boolean;
+  source: string;
+  localPads: boolean;
+};
 export type State = {
+  settings?: Preferences;
+  largePortrait?: boolean;
+  animations?: boolean;
+  haptics?: boolean;
   offset?: number;
   history?: Record<string, number | null>[];
   banners?: string[];
@@ -242,12 +257,13 @@ export function dashboard(): Profile {
         name: "Cockpit",
         paint,
         pads: [
-          make("player", 0),
-          { ...make("dial", 0), width: 1 },
-          make("clock", 6),
-          { ...make("discord", 5), width: 1 },
+          { ...make("player", 0), width: 3 },
+          { ...make("dial", 0), width: 2 },
+          { ...make("clock", 6), width: 2 },
+          make("discord", 5),
           make("mic", 2),
           make("mute", 1),
+          make("stop", 3),
           {
             ...make("nav", 4),
             name: "Mixeur",
@@ -266,8 +282,8 @@ export function dashboard(): Profile {
         name: "Mixeur",
         paint,
         pads: [
-          { ...make("apps", 2), width: 2, height: 3 },
-          { ...make("devices", 1), width: 2, height: 2 },
+          { ...make("apps", 2), width: 3, height: 4 },
+          { ...make("devices", 1), width: 2, height: 3 },
           make("master", 0),
         ],
       },
@@ -278,7 +294,7 @@ export function dashboard(): Profile {
 export function upgrade(deck: Deck | null) {
   if (!deck) return starter();
   if (deck.version >= 4)
-    return deck.version === 4 ? { ...deck, version: 5 } : deck;
+    return deck.version <= 5 ? { ...deck, version: 6 } : deck;
   const profiles = structuredClone(deck.profiles);
   for (const profile of profiles)
     for (const page of profile.pages) {
@@ -297,11 +313,11 @@ export function upgrade(deck: Deck | null) {
     }
   if (profiles.length < 32 && !profiles.some((p) => p.name === "Studio"))
     profiles.push(dashboard());
-  return { ...deck, profiles, version: 5 };
+  return { ...deck, profiles, version: 6 };
 }
 export function starter(): Deck {
   return {
-    version: 5,
+    version: 6,
     active: 4,
     page: 0,
     profiles: [

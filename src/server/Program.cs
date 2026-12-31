@@ -38,7 +38,7 @@ try
     var app = builder.Build();
     using var player = new Player(root);
     var previous = Path.Combine(root, "deck.json");
-    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.5") && new Disk(root).Load().Deck?.Version < 5) File.Copy(previous, previous + ".pre-0.5");
+    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.6") && new Disk(root).Load().Deck?.Version < 6) File.Copy(previous, previous + ".pre-0.6");
     var controls = new Controls(); var engine = new Engine(new Disk(root), player, controls);
     var library = engine.Data.Clips;
     _ = Task.Run(async () => { foreach (var clip in library) await player.Warm(clip); });
@@ -79,6 +79,30 @@ try
             return File.Exists(file) ? Results.File(file, "image/jpeg") : Results.NotFound();
         }
     });
+    app.MapPost("/admin/preferences", (Preferences settings) => engine.Configure(settings));
+    app.MapPost("/admin/devices", (string id, bool input) => { lock (engine.Gate) Mixer.Switch(id, input); });
+    app.MapPost("/admin/test-sound", () => SoundCheck.Play(engine.Data.Output));
+    app.MapPost("/admin/feedback", (int value) => { lock (engine.Gate) engine.Listen.Adjust(value, false); });
+    app.MapPost("/admin/icon", async (HttpContext c) =>
+    {
+        var file = (await c.Request.ReadFormAsync()).Files.Single();
+        if (file.Length > 4194304) return Results.BadRequest();
+        using var buffer = new MemoryStream(); await file.CopyToAsync(buffer);
+        buffer.Position = 0; var ext = KeyArt.Validate(buffer);
+        var id = Guid.NewGuid().ToString("N"); await File.WriteAllBytesAsync(Path.Combine(root, id + "." + ext), buffer.ToArray());
+        return Results.Ok(new { id });
+    });
+    app.MapGet("/key-icon/{id}", (string id, HttpContext c) =>
+    {
+        lock (engine.Gate) if (!Admin(c) && !engine.Allowed(Key(c))) return Results.StatusCode(403);
+        if (!Guid.TryParseExact(id, "N", out _)) return Results.NotFound();
+        foreach (var ext in new[] { "png", "gif" })
+        {
+            var path = Path.Combine(root, id + "." + ext);
+            if (File.Exists(path)) return Results.File(path, "image/" + ext);
+        }
+        return Results.NotFound();
+    });
     app.MapPost("/admin/background", async (HttpContext c) =>
     {
         var f = (await c.Request.ReadFormAsync()).Files.Single();
@@ -91,12 +115,12 @@ try
 
 
     app.MapPost("/admin/version", () => Updates.Check());
-    app.MapPost("/admin/update", async (string version, HttpContext c) =>
+    app.MapPost("/admin/update", async (string version, string digest, HttpContext c) =>
     {
-        var path = await Updates.Stage(version);
+        var path = await Updates.Stage(version, digest);
         c.Response.OnCompleted(() =>
         {
-            Process.Start(new ProcessStartInfo(path, "--after " + Environment.ProcessId) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! });
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! });
             app.Lifetime.StopApplication(); return Task.CompletedTask;
         });
         return Results.Ok(new { path });
@@ -138,7 +162,7 @@ try
     app.MapPost("/admin/save", async (HttpContext c) =>
     {
         if (c.Request.ContentLength is null or > 1048576) return Results.BadRequest();
-        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 5 };
+        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 6 };
         lock (engine.Gate)
         {
             if (engine.Data.Deck is { } old)
@@ -178,7 +202,6 @@ try
     {
         lock (engine.Gate)
         {
-            if (r.Destination != "" && !engine.Active.Any(p => p.Kind == "apps")) throw new InvalidDataException();
             engine.Listen.Start(r, true);
         }
     });
@@ -199,7 +222,7 @@ try
             return Results.Ok(engine.Share.Get(id));
         }
     });
-    app.MapPost("/admin/route", (Routing r) => { engine.Route(r); });
+    app.MapPost("/admin/route", (Routing r) => { lock (engine.Gate) { engine.Route(r); engine.Save(engine.Data with { Settings = engine.Settings with { VirtualMic = r.Destination != "", Source = r.Destination != "" ? r.Mic : engine.Settings.Source, LocalPads = r.Destination != "" ? r.Local : engine.Settings.LocalPads } }); } });
     app.MapGet("/admin/audio/{id}", (string id) =>
     {
         lock (engine.Gate)

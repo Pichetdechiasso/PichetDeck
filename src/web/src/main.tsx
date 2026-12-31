@@ -1,10 +1,10 @@
-import { Update } from "./Studio";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import "./free.css";
 import "./studio.css";
+import "./settings.css";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
@@ -122,24 +122,6 @@ function Pair({ s, close }: { s: State; close: () => void }) {
             </button>
           </div>
         ))}
-        <h3>Sortie de la soundboard</h3>
-        <select
-          value={s.output}
-          onChange={(e) =>
-            post("/admin/output?id=" + e.target.value).catch(() =>
-              warn("Sortie indisponible"),
-            )
-          }
-        >
-          <option value="-1">Par défaut</option>
-          {info.outputs.map((n, i) => (
-            <option key={i} value={i}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <h3>Pichet Deck · 0.5.0</h3>
-        <Update />
       </section>
     </div>
   );

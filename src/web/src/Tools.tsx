@@ -215,7 +215,15 @@ export function Tool(props: Props) {
           disabled={!s.launchers?.[p.id]}
           onClick={() => fire(p.id)}
         >
-          <Icon />
+          {p.customIcon ? (
+            <img
+              className="customIcon"
+              alt=""
+              src={"/key-icon/" + p.customIcon}
+            />
+          ) : (
+            <Icon />
+          )}
           <b>
             {p.name === "Lanceur d’applications"
               ? (s.launchers?.[p.id] ?? "Choisir sur PC")
