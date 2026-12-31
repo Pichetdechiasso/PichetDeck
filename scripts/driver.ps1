@@ -18,6 +18,8 @@ New-Item -ItemType Directory -Force out/pkg | Out-Null
 if($LASTEXITCODE){throw 'Test compilation'}
 & ./out/queue_test.exe
 if($LASTEXITCODE){throw 'PCM queue'}
+& "$bin/cl.exe" /nologo /EHsc /O2 /MT /std:c++17 Install.cpp /Foout/Install.obj /Feout/PichetDevice.exe /link /subsystem:windows user32.lib
+if($LASTEXITCODE){throw 'Installer helper'}
 $src=Get-ChildItem Main,Filters,Utilities -Filter *.cpp
 $objects=$src | ForEach-Object {"out/$($_.BaseName).obj"}
 & "$bin/cl.exe" /nologo /c /kernel /O2 /W3 /Zl /Zp8 /GR- /GS /guard:cf /std:c++17 /Foout/ /IInc /IMain /IFilters /IUtilities "/I$inc/km" "/I$inc/km/crt" "/I$inc/shared" "/I$Kit/Include/wdf/kmdf/1.31" /D_AMD64_ /DAMD64 /D_WIN64 /D_WIN32 /DUNICODE /D_UNICODE /D_NEW_DELETE_OPERATORS_ /DPC_IMPLEMENTATION /DNTDDI_VERSION=0x0A00000B /D_WIN32_WINNT=0x0A00 /DWINVER=0x0A00 /DPOOL_NX_OPTIN=1 /DKMDF_VERSION_MAJOR=1 /DKMDF_VERSION_MINOR=31 /DNDEBUG /DDEBUG_LEVEL=DEBUGLVL_TERSE $src.FullName

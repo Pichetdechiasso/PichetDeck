@@ -38,6 +38,8 @@ int main() {
     bus.State(false,true);put();bus.State(true,true);check(false);
     put();check(true);check(false);
     put();tick+=1000001;check(false);
+    for (int i=0;i<12;i++) {tick+=100000;put();}
+    check(false);put();check(true);
     put();bus.Restrict(true);check(false);put();check(false);
     bus.Restrict(false);put();bus.State(false,false);check(false);
     bus.State(false,true);put();check(true);

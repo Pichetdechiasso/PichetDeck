@@ -44,7 +44,7 @@ La capture Studio utilise un profil de démonstration. Les courbes et le délai 
 
 ### Retour micro et Discord
 
-La V0.5 propose un **retour micro au casque**, réglable depuis le mixeur. Notre [pilote WaveRT](driver/README.md) est en développement. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
+La V0.5 propose un **retour micro au casque**, réglable depuis le mixeur. Le [pilote WaveRT 0.6.1](driver/README.md) et son intégration Windows sont en cours de validation. Le pilote reste absent de l’installateur public. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
 
 ### Nouveaux widgets
 

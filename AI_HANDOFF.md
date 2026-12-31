@@ -1,3 +1,7 @@
+# Pilote 0.6.1 en développement
+
+Voir driver/README.md. CAB local non signé. Essais noyau, signature Microsoft et validation du bundle complet en attente. Application publique inchangée.
+
 # Relais 0.6.0
 
 Schéma 6, préférences PC séparées, assistant et grille 5 × 4. Voir docs/guide.md. Générer avec ./scripts/installer.ps1 puis contrôler via ./tests/package.ps1. Conserver les deux UpgradeCode WiX pour les mises à niveau. GitHub latest ne distribue que les versions stables. Tester la migration EXE sur une VM et le pilote signé sur machine dédiée avant diffusion stable.

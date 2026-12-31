@@ -1,9 +1,20 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+<Wix xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util" xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
   <Bundle Name="PICHET DECK" Manufacturer="PICHET DECK" Version="$(var.Version)" UpgradeCode="9F8DDEAC-204D-46A0-836F-456161B1A8C6" IconSourceFile="src\desktop\PichetDeck.ico" Compressed="yes">
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication LogoFile="installer\logo.png" LocalizationFile="installer\fr.wxl" Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes" SuppressOptionsUI="yes" LaunchTarget="[LocalAppDataFolder]Programs\PichetDeck\PichetDeck.exe" />
     </BootstrapperApplication>
+    <?ifdef AudioPackage ?>
+    <util:RegistrySearch Id="AudioBuild" Variable="AudioWindowsBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Value="CurrentBuildNumber" Result="value" Bitness="always64" />
+    <util:RegistrySearch Id="AudioNode" Variable="AudioInstalled" Root="HKLM" Key="SYSTEM\CurrentControlSet\Enum\ROOT\PichetAudio\0000" Value="Driver" Result="exists" />
+    <?endif?>
     <Chain>
+      <?ifdef AudioPackage ?>
+      <ExePackage Id="AudioDevice" SourceFile="driver\out\PichetDevice.exe" PerMachine="yes" Vital="yes" DetectCondition="AudioInstalled" InstallCondition="VersionNT64 AND 22000 &lt;= AudioWindowsBuild" InstallArguments="/install" UninstallArguments="/remove">
+        <Payload SourceFile="$(var.AudioPackage)\PichetAudio.inf" />
+        <Payload SourceFile="$(var.AudioPackage)\PichetAudio.sys" />
+        <Payload SourceFile="$(var.AudioPackage)\PichetAudio.cat" />
+      </ExePackage>
+      <?endif?>
       <MsiPackage SourceFile="$(var.Msi)" Visible="no" Vital="yes"/>
     </Chain>
   </Bundle>

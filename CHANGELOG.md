@@ -1,3 +1,7 @@
+# En développement · pilote 0.6.1
+
+Purge audio après interruption de capture, utilitaire Windows natif et préparation de la chaîne de signature et d’installation conditionnelle. Pilote non distribué.
+
 # 0.6.0 · Préversion
 
 Grille 5 × 4, bibliothèque et inspecteur repliables, icônes PNG et GIF. Assistant initial, paramètres audio et généraux, retour micro en option. Activation automatique du mix virtuel si le pilote est disponible. Installation EXE par utilisateur et confirmation des mises à jour avec notes de version.

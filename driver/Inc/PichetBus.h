@@ -7,12 +7,12 @@ struct PichetBus {
     KSPIN_LOCK lock;
     PcmQueue queue;
     bool render, capture, restricted;
-    ULONGLONG updated;
+    ULONGLONG updated, lastPull;
 
     void Initialize() {
         KeInitializeSpinLock(&lock);
         render = capture = restricted = false;
-        updated = 0;
+        updated = lastPull = 0;
         queue.Reset();
     }
 
@@ -20,7 +20,7 @@ struct PichetBus {
         KIRQL irql;
         KeAcquireSpinLock(&lock, &irql);
         bool& flag = input ? capture : render;
-        if (flag != active) queue.Reset();
+        if (flag != active) { queue.Reset(); lastPull = 0; }
         flag = active;
         KeReleaseSpinLock(&lock, irql);
     }
@@ -39,7 +39,12 @@ struct PichetBus {
         const auto now = KeQueryInterruptTime();
         if (now - updated > 1000000ULL || restricted || !capture || !render)
             queue.Reset();
-        if (input) queue.Pull(data, count);
+        if (input) {
+            // Render may continue during a capture stall. Never replay that backlog.
+            if (lastPull && now - lastPull > 1000000ULL) queue.Reset();
+            lastPull = now;
+            queue.Pull(data, count);
+        }
         else if (capture && render && !restricted) {
             queue.Push(data, count);
             updated = now;
