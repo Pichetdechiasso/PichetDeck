@@ -21,13 +21,21 @@ class Standalone {
   bool test=args.Length>0;
   try{
    Directory.CreateDirectory(root);
-   string app=Path.Combine(root,"PichetDeck-0.6.3-Setup.exe");
+   string app=Path.Combine(root,"PichetDeck-APP_VERSION-Setup.exe");
    using(var file=File.Create(app))
    using(var payload=Assembly.GetExecutingAssembly().GetManifestResourceStream("setup"))payload.CopyTo(file);
    Check(app,"APP_DIGEST");
+   Application.EnableVisualStyles();
    bool installed=Installed();
-   if(!installed || (test && args[0]=="/check-download")){
-    if(!test && MessageBox.Show("Télécharger et lancer le programme officiel VB-CABLE de VB-Audio ? Après installation, redémarrez Windows. Annuler interrompt l’installation.","PICHET DECK",MessageBoxButtons.OKCancel)==DialogResult.Cancel)return 1;
+   bool cable = test && args[0]=="/check-download";
+   if (!test && !installed) {
+    using(var form = new Options("APP_VERSION")) {
+     if(form.ShowDialog()!=DialogResult.OK)return 1;
+     cable=form.Cable.Checked;
+    }
+   }
+   if(cable){
+    try{
     string cab=Path.Combine(root,"VB.zip");
     ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
     using(var web=new WebClient())web.DownloadFile("https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip",cab);
@@ -37,6 +45,10 @@ class Standalone {
     string vb=Path.Combine(folder,"VBCABLE_Setup_x64.exe");
     Check(vb,"734C35DFA6D98F48782A451633CEB471166EC70D60482FD89A1123D0EE3C4F41");
     if(!test)Process.Start(new ProcessStartInfo(vb){UseShellExecute=true,Verb="runas",WorkingDirectory=folder}).WaitForExit();
+    } catch (Exception) {
+     if(test)throw;
+     if(MessageBox.Show("Le téléchargement ou le lancement de VB-CABLE a échoué. Installer PICHET DECK seul ?", "PICHET DECK",MessageBoxButtons.YesNo, MessageBoxIcon.Warning)!=DialogResult.Yes)return 1;
+    }
    }
    if(test)return 0;
    using(var p=Process.Start(new ProcessStartInfo(app){UseShellExecute=false,WorkingDirectory=root})){p.WaitForExit();return p.ExitCode;}

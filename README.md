@@ -5,37 +5,43 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.6.3 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.6.4 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.4/PichetDeck-0.6.4-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-## V0.6.3 · Préversion
+## V0.6.4 · Version stable
 
-![Cockpit Studio et réglage de la case de départ](docs/editor063.png)
+![Cockpit Studio et réglage de la case de départ](docs/editor064.png)
 
-Glissez les widgets sur la grille 5 × 4. Le retour des sons se règle indépendamment du volume transmis à Discord. L’onde tactile passe sous les boutons.
+Placez une touche en la glissant ou sélectionnez sa case dans l’inspecteur. Le cadran gradué suit le volume du PC. Les curseurs du mixeur règlent chaque application et le retour casque indépendamment du son transmis à Discord.
 
 | Mixeur vertical | Mixeur horizontal |
 | --- | --- |
-| ![Pistes verticales](docs/mixer063.png) | ![Pistes horizontales](docs/rows063.png) |
+| ![Pistes verticales](docs/mixer064.png) | ![Pistes horizontales](docs/rows064.png) |
 
 *Les noms des applications et périphériques sont anonymisés.*
 
 ### Installation
 
-L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Annuler interrompt l’installation. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Setup.exe). Les deux fichiers sont non signés.
+L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.4/PichetDeck-0.6.4-Setup.exe). Les deux fichiers sont non signés.
 
 Après installation de VB-CABLE, redémarrez Windows. Dans **Micro virtuel**, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez **CABLE Output**.
 
-[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.6.3)
+[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.6.4)
+
+| Choix du routage dans Perso | Installation standard |
+| --- | --- |
+| ![Choix du pilote](docs/perso064.png) | ![Installation Windows](docs/install064.png) |
+
+[Revue de la version et limites connues](docs/audit-064.md)
 
 ## Personnalisation
 
 Réorganisez la grille sur cinq colonnes et quatre lignes. Importez vos icônes PNG ou GIF depuis l’inspecteur. La roue dentée regroupe les périphériques, le retour casque, les options tactiles et les mises à jour. La première configuration vérifie votre installation et vous permet de tester le son.
 
-![Vérifications de départ](docs/setup06.png)
+![Vérifications de départ](docs/setup064.png)
 
-Le programme d’installation EXE ajoute un raccourci au menu Démarrer de votre compte. Il ne contient aucun pilote non signé. L’entrée virtuelle reste en attente du pilote PICHET DECK. L’installateur lui-même ne porte pas de signature Authenticode.
+Le programme d’installation EXE ajoute un raccourci au menu Démarrer de votre compte. Il ne contient aucun pilote non signé. Le pilote expérimental PICHET DECK reste en développement. L’installateur lui-même ne porte pas de signature Authenticode.
 
 ## V0.5 · Dix nouveaux widgets
 
@@ -115,7 +121,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.3/PichetDeck-0.6.3-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.4/PichetDeck-0.6.4-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

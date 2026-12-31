@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.3/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.4/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,7 +48,7 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.3",
+        current: "0.6.4",
         latest: "0.7.0",
         notes: "Notes de test · audio",
         digest: "sha256:test",
@@ -257,6 +257,16 @@ try {
   await pc.getByTitle("Orientation", { exact: true }).click();
   await pc.getByTitle("Orientation", { exact: true }).click();
   const panel = pc.locator("aside").last();
+  const placement=panel.getByText("Placement et actions",{exact:true});
+  await placement.click();
+  const cells=panel.getByRole("group",{name:"Grille de placement"});
+  assert.equal(await cells.getByRole("button").count(),20);
+  await cells.getByRole("button",{name:"17",exact:true}).click();
+  await mobile.waitForFunction(()=>getComputedStyle(document.querySelector('[data-kind="player"]')).gridRowStart==="4");
+  assert.equal(player().cell,17);
+  await panel.getByLabel("Case de départ").selectOption("0");
+  await placement.click();
+  console.log("PASS inspector grid + phone sync");
   await panel.getByText("Style et animation").click();
   await panel.getByLabel("Animation tactile").selectOption("wave");
   await panel.getByLabel("Fond", { exact: true }).fill("#40253a");

@@ -220,7 +220,7 @@ function Virtual({
         checked={prefs.virtualMic}
         change={(v) => save({ virtualMic: v })}
       />
-      <div className="driver-status">
+      <div className="driver-status" data-on={!!s.route}>
         {[
           render?.name ?? "Sortie vers le mix",
           capture?.name ?? "Micro virtuel",
@@ -229,11 +229,11 @@ function Virtual({
             <AudioLines />
             {n}
             <span className="push" />
-            {(i ? capture : render) ? "Détecté" : "Absent"}
+            <small>{(i ? capture : render) ? "Détecté" : "Absent"}</small>
           </div>
         ))}
       </div>
-      <p>
+      <p className="routingInfo">
         {!render || !capture ? (
           <>
             Installez{" "}
@@ -253,6 +253,13 @@ function Virtual({
           "Mix arrêté"
         )}
       </p>
+      {s.route && (
+        <div className="routeMeter">
+          <b>{s.route.mic ? "Voix + sons" : "Sons seuls"}</b>
+          <span>→</span>
+          <strong>{capture?.name || "Micro virtuel"}</strong>
+        </div>
+      )}
       <Device
         label="Voix ajoutée au mix"
         value={prefs.source}
@@ -387,7 +394,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
     if (saving) return false;
     lock(true);
     try {
-      await post("/admin/preferences", { ...prefs, ...patch });
+      await post("/admin/preferences", patch);
       return true;
     } catch {
       warn("Réglage non enregistré");
@@ -452,7 +459,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
             aria-label="Paramètres"
           >
             <div className="pref-nav">
-              <small>PICHET DECK / 0.6</small>
+              <small>PICHET DECK / 0.6.4</small>
               {pages.map((name, i) => {
                 const Icon = glyphs[i];
                 return (
@@ -487,8 +494,13 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
                       ? "Vérifiez votre installation. Les éléments facultatifs peuvent être configurés plus tard."
                       : "Diagnostic local · vérifications en direct"}
                   </p>
+                  <div className="checkRack" aria-hidden="true">
+                    {checks.map(([name, ok]) => (
+                      <i key={name} data-ready={ok} />
+                    ))}
+                  </div>
                   {checks.map(([name, ok, description]) => (
-                    <div className="checkline" key={name}>
+                    <div className="checkline" data-ready={ok} key={name}>
                       {ok ? (
                         <Check color="#52e6a1" />
                       ) : (
@@ -563,7 +575,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               {page === pages[3] && <Virtual s={s} prefs={prefs} save={save} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.6.3</p>
+                  <p>Version installée · 0.6.4</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

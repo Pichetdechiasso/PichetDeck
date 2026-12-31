@@ -20,7 +20,17 @@ static class Updates
         if (!string.IsNullOrEmpty(token)) client.DefaultRequestHeaders.Authorization = new("Bearer", token);
         client.DefaultRequestHeaders.Accept.ParseAdd(accept);
         using var response = await client.GetAsync("https://api.github.com/repos/" + Repo + "/" + path, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        response.EnsureSuccessStatusCode(); await response.Content.CopyToAsync(output, timeout.Token);
+        response.EnsureSuccessStatusCode();
+        long limit = binary ? 256L * 1024 * 1024 : 2L * 1024 * 1024;
+        if (response.Content.Headers.ContentLength > limit) throw new InvalidDataException();
+        using var source = await response.Content.ReadAsStreamAsync(timeout.Token);
+        byte[] chunk = new byte[81920];
+        int n;
+        while ((n = await source.ReadAsync(chunk, timeout.Token)) > 0)
+        {
+            if ((limit -= n) < 0) throw new InvalidDataException();
+            await output.WriteAsync(chunk.AsMemory(0, n), timeout.Token);
+        }
     }
     public static ReleaseInfo Parse(JsonElement json)
     {

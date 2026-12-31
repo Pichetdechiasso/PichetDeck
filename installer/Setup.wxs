@@ -1,7 +1,7 @@
 <Wix xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util" xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
   <Bundle Name="PICHET DECK" Manufacturer="PICHET DECK" Version="$(var.Version)" UpgradeCode="9F8DDEAC-204D-46A0-836F-456161B1A8C6" IconSourceFile="src\desktop\PichetDeck.ico" Compressed="yes">
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication LogoFile="installer\logo.png" LocalizationFile="installer\fr.wxl" Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes" SuppressOptionsUI="yes" LaunchTarget="[LocalAppDataFolder]Programs\PichetDeck\PichetDeck.exe" />
+      <bal:WixStandardBootstrapperApplication ThemeFile="installer\Console.xml" LogoFile="installer\logo.png" LocalizationFile="installer\fr.wxl" Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes" SuppressOptionsUI="yes" LaunchTarget="[LocalAppDataFolder]Programs\PichetDeck\PichetDeck.exe" />
     </BootstrapperApplication>
     <?ifdef AudioPackage ?>
     <util:RegistrySearch Id="AudioBuild" Variable="AudioWindowsBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Value="CurrentBuildNumber" Result="value" Bitness="always64" />

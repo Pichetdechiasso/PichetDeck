@@ -3,8 +3,8 @@
   <String Id="Title" Value="[WixBundleName]"/>
   <String Id="CheckingForUpdatesLabel" Value="Recherche de mises à jour"/>
   <String Id="UpdateButton" Value="Mettre à jour vers [WixStdBAUpdateAvailable]"/>
-  <String Id="InstallHeader" Value="Bienvenue"/>
-  <String Id="InstallMessage" Value="Installez PICHET DECK pour votre compte Windows. Retrouvez le logiciel dans le menu Démarrer. Vos sons et profils existants seront conservés."/>
+  <String Id="InstallHeader" Value="Installer votre console de contrôle"/>
+  <String Id="InstallMessage" Value="Fermez PICHET DECK dans la zone de notification avant de continuer. Vos profils et vos sons seront conservés. Vous retrouverez la console dans le menu Démarrer de votre compte Windows."/>
   <String Id="InstallMessageOptions" Value="Choisissez vos options puis lancez l’installation."/>
   <String Id="InstallVersion" Value="Version [WixBundleVersion]"/>
   <String Id="ConfirmCancelMessage" Value="Annuler cette opération ?"/>

@@ -55,6 +55,10 @@ static class Checks
         Require(app.Settings.VirtualMic && app.Settings.CheckUpdates && !app.Settings.Configured);
         app.Configure(app.Settings with { Configured = true, VirtualMic = false });
         Require(disk.Load().Settings is { Configured: true, VirtualMic: false });
+        var changed = new PreferenceChanges(PadMuted:true,PadReturn:40).Apply(app.Settings);
+        var merged = new PreferenceChanges(Animations:false).Apply(changed);
+        Require(merged.Configured && !merged.Animations && merged.PadMuted && merged.PadReturn==40 && !merged.VirtualMic);
+        Refused(() => Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v8.1.0", assets = new[] { new { name = "PichetDeck-8.1.0-Setup.exe", digest = "missing", id = 1 } } })));
         var pair = app.Pair;
         pair.Issue(); pair.Until = DateTime.UtcNow.AddSeconds(-1);
         Refused(() => pair.Claim(pair.Code, "expiré"));

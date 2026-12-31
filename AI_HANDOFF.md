@@ -1,3 +1,7 @@
+# 0.6.4 · Stable
+
+Interface dans console.css, sélection 5 × 4 dans Editor, réglages partiels dans Preferences, reconnexion dans Engine, thème WiX Console.xml et choix du pilote dans Options.cs. Consulter docs/audit-064.md pour les vérifications et risques résiduels. Publier le Setup en conservant son nom pour les clients précédents. Générer Perso avec scripts/personal.ps1.
+
 # 0.6.3 · Personnelle
 
 Le profil Studio s’ouvre sur Cockpit à la première installation. Glissez un widget vers une case ou choisissez sa case de départ dans Placement et actions. En cas de chevauchement, le widget déplacé garde sa place et les autres repassent en placement automatique. Le redimensionnement réactive le placement automatique. Le mode portrait à deux colonnes ignore les positions fixes.

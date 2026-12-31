@@ -1,3 +1,7 @@
+# 0.6.4 · Stable
+
+Voir la [revue de version](audit-064.md). Les suites .NET et Chrome passent avec les contrôles du câble, de la fenêtre minimisée et des notifications synthétiques. Les deux installateurs ont été inspectés sans appliquer de mise à niveau sur le PC.
+
 # 0.6.3
 
 Tests locaux avec compte temporaire de navigateur et configuration isolée. Vérification du profil Studio initial, du déplacement vers la case 20, du retour arrière, du sens des curseurs et des deux gains indépendants. Signal de test détecté à 973 Hz via VB-CABLE. Le lanceur personnel contient le setup PICHET DECK et demande le téléchargement du paquet officiel uniquement en absence de VB-CABLE. Une installation physique complète sur PC vierge reste à tester.

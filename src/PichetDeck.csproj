@@ -7,7 +7,7 @@
 <Nullable>enable</Nullable>
 <ImplicitUsings>enable</ImplicitUsings>
 <DefaultItemExcludes>$(DefaultItemExcludes);web/**</DefaultItemExcludes>
-<Version>0.6.3</Version>
+<Version>0.6.4</Version>
 </PropertyGroup>
 <ItemGroup>
 <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />

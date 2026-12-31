@@ -1,4 +1,12 @@
-import { Plus, ImagePlus } from "lucide-react";
+import {
+  Plus,
+  ImagePlus,
+  AudioLines,
+  MonitorPlay,
+  Cpu,
+  Timer,
+  Command,
+} from "lucide-react";
 import {
   icons,
   registry,
@@ -44,13 +52,15 @@ export function Library({
   const q = query.toLocaleLowerCase().trim();
   return (
     <>
-      {Object.entries(groups).map(([title, kinds]) => {
+      {Object.entries(groups).map(([title, kinds], index) => {
+        const Symbol = [AudioLines, MonitorPlay, Cpu, Timer, Command][index];
         const keys = kinds.filter((k) =>
           registry[k][0].toLocaleLowerCase().includes(q),
         );
         return keys.length ? (
           <details key={title + !!q} open={!!q}>
-            <summary>
+            <summary className="groupTitle">
+              <Symbol />
               {title}
               <span>{keys.length}</span>
             </summary>

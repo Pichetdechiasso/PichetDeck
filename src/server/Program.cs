@@ -79,7 +79,7 @@ try
             return File.Exists(file) ? Results.File(file, "image/jpeg") : Results.NotFound();
         }
     });
-    app.MapPost("/admin/preferences", (Preferences settings) => engine.Configure(settings));
+    app.MapPost("/admin/preferences", (PreferenceChanges changes) => { lock (engine.Gate) engine.Configure(changes.Apply(engine.Settings)); });
     app.MapPost("/admin/devices", (string id, bool input) => { lock (engine.Gate) Mixer.Switch(id, input); });
     app.MapPost("/admin/test-sound", () => SoundCheck.Play(engine.Data.Output));
     app.MapPost("/admin/feedback", (int value) => { lock (engine.Gate) engine.Listen.Adjust(value, false); });

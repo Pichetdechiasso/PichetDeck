@@ -302,7 +302,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         </button>
         <div className="push" />
         <button
-          className={s.route ? "danger" : ""}
+          className={s.route ? "liveBus" : ""}
+          title={
+            s.route?.mic
+              ? "Voix et sons transmis au micro virtuel"
+              : s.route
+                ? "Sons seuls vers le micro virtuel"
+                : "Configurer le mixage"
+          }
           onClick={() =>
             window.dispatchEvent(
               new CustomEvent("settings", { detail: "Micro virtuel" }),
@@ -338,7 +345,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             className={"item " + (d.page === i ? "active" : "")}
             onClick={() => go(i)}
           >
-            <small>0{i + 1}</small>
+            <small>{String(i + 1).padStart(2, "0")}</small>
             {x.name}
           </button>
         ))}
@@ -434,7 +441,9 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       </aside>
       <main>
         <div className="bar">
+          <span className="sheetNo">{String(d.page + 1).padStart(2, "0")}</span>
           <h2>{page.name}</h2>
+          <span className="gridSize">5 × 4</span>
           <div className="push" />
           <button title="Orientation" onClick={() => rotate(!portrait)}>
             <RotateCw />
@@ -687,6 +696,35 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             )}
             <details>
               <summary>Placement et actions</summary>
+              <div
+                className="slotPicker"
+                role="group"
+                aria-label="Grille de placement"
+              >
+                {Array.from({ length: 20 }, (_, i) => {
+                  const start = (p.cell || 0) - 1;
+                  const disabled =
+                    (i % 5) + p.width > 5 || Math.floor(i / 5) + p.height > 4;
+                  const inside =
+                    start >= 0 &&
+                    i % 5 >= start % 5 &&
+                    i % 5 < (start % 5) + p.width &&
+                    Math.floor(i / 5) >= Math.floor(start / 5) &&
+                    Math.floor(i / 5) < Math.floor(start / 5) + p.height;
+                  return (
+                    <button
+                      key={i}
+                      title={`Colonne ${1 + (i % 5)}, ligne ${1 + Math.floor(i / 5)}`}
+                      disabled={disabled}
+                      aria-pressed={i === start}
+                      className={inside ? "filled" : ""}
+                      onClick={() => position(pads.indexOf(p), i + 1)}
+                    >
+                      {i + 1}
+                    </button>
+                  );
+                })}
+              </div>
               <label>
                 Case de départ
                 <select
@@ -756,7 +794,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.6 · Aperçu
+        widgets · v0.6.4
       </footer>
     </div>
   );

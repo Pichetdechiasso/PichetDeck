@@ -38,8 +38,12 @@ function Fader({ app, p }: { app: Channel; p: Pad }) {
     );
   }
   return (
-    <div className="fader">
+    <div
+      className="fader"
+      style={{ "--level": draft ?? app.volume } as React.CSSProperties}
+    >
       <button
+        aria-pressed={app.muted}
         className={app.muted ? "danger" : ""}
         aria-label={"Muet " + app.name}
         onClick={() => fire(p.id, "toggle", undefined, app.id)}

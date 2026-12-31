@@ -6,6 +6,7 @@ import "./style.css";
 import "./free.css";
 import "./studio.css";
 import "./settings.css";
+import "./console.css";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
@@ -132,7 +133,7 @@ function Guest({ waiting }: { waiting: boolean }) {
   const code = location.hash.slice(1);
   return (
     <div className="shade">
-      <section className="modal">
+      <section className="modal pairing">
         <Logo />
         <h2>
           {waiting
@@ -143,12 +144,16 @@ function Guest({ waiting }: { waiting: boolean }) {
         </h2>
         {!waiting && code && (
           <>
-            <input
-              value={name}
-              onChange={(e) => set(e.target.value)}
-              maxLength={48}
-            />
+            <label>
+              Nom affiché sur le PC
+              <input
+                value={name}
+                onChange={(e) => set(e.target.value)}
+                maxLength={48}
+              />
+            </label>
             <button
+              disabled={!name.trim()}
               className="orange"
               onClick={() =>
                 (expandDeck(), post("/pair", { name, code }))

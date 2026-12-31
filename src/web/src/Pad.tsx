@@ -5,6 +5,8 @@ import { AudioWidget } from "./Studio";
 import { background } from "./background";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  MicOff,
+  Volume2,
   SkipBack,
   SkipForward,
   Play,
@@ -56,11 +58,12 @@ function Level({ pad, value }: { pad: Pad; value?: number }) {
   return (
     <div
       className={dial ? "dial" : "slider"}
-      style={{ "--v": v } as CSSProperties}
+      style={{ "--v": v, "--level": v } as CSSProperties}
     >
       <small>{pad.name}</small>
       {dial ? (
         <div className="ring">
+          <span className="dialNeedle" aria-hidden="true" />
           <div>
             <strong>{value == null ? "—" : v + "%"}</strong>
           </div>
@@ -92,11 +95,19 @@ export function Tile({
   selected?: boolean;
   go: (i: number) => void;
 }) {
-  const I = Object.hasOwn(icons, p.icon) ? icons[p.icon] : icons.AudioLines;
+  const Custom = Object.hasOwn(icons, p.icon)
+    ? icons[p.icon]
+    : icons.AudioLines;
   const k = p.kind,
     playing = s.progress[p.id] != null;
   const muted =
     k === "mic" ? s.mic?.muted : k === "mute" ? s.main?.muted : undefined;
+  const I =
+    k === "mic" && p.icon === "Mic" && muted
+      ? MicOff
+      : k === "mute" && p.icon === "VolumeX" && muted === false
+        ? Volume2
+        : Custom;
   const hold = k === "sound" && p.mode === "hold";
   function tap(op = "") {
     if (edit) return;
@@ -170,6 +181,8 @@ export function Tile({
       <>
         <button
           className="key"
+          aria-pressed={muted}
+          disabled={(k === "mic" || k === "mute") && muted == null && !edit}
           onPointerDown={(e) => {
             if (hold) {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -229,6 +242,7 @@ export function Tile({
           "--tone": muted ? "#ff465c" : p.color,
         } as CSSProperties
       }
+      data-muted={muted}
       data-motion={p.paint?.motion ?? "press"}
       onPointerDown={(e) => {
         if (edit) return;

@@ -19,7 +19,7 @@ class Engine(Disk disk, Player player, IControls controls)
     public readonly Banners Notices = new();
     readonly Dictionary<string, Chrono> timers = [];
     public Preferences Settings => Data.Settings ?? new Preferences();
-    bool attempted;
+    long retryAfter;
     public void Configure(Preferences next)
     {
         next.Validate();
@@ -31,28 +31,29 @@ class Engine(Disk disk, Player player, IControls controls)
             if (old.VirtualMic != next.VirtualMic || next.Source != old.Source || next.LocalPads != old.LocalPads)
             {
                 if (player.Bridge.Route != null) Route(new("", "", false));
-                attempted = false;
+                retryAfter = 0;
             }
         }
     }
     void AutoRoute(AudioState? audio)
     {
-        if (!Settings.VirtualMic || attempted || player.Bridge.Route != null || audio == null || !clients.Any(c => c.Admin)) return;
+        if (!Settings.VirtualMic || Environment.TickCount64 < retryAfter || player.Bridge.Route != null || audio == null || !clients.Any(c => c.Admin)) return;
         var sink = audio.Devices.FirstOrDefault(d => d.Pichet && !d.Input);
         if (sink == null || !audio.Devices.Any(d => d.Pichet && d.Input)) return;
         if (Settings.Source != "" && !audio.Devices.Any(d => d.Input && !d.Pichet && d.Id == Settings.Source)) return;
-        attempted = true;
-        try { Route(new(sink.Id, Settings.Source, Settings.LocalPads)); } catch { /* User can retry from settings. */ }
+        retryAfter = Environment.TickCount64 + 8000;
+        try { Route(new(sink.Id, Settings.Source, Settings.LocalPads), audio.Devices); } catch { /* User can retry from settings. */ }
     }
     public readonly Bridge Listen = new();
     public readonly Sharing Share = new();
     public IEnumerable<Pad> Active => Data.Deck is { } d ? d.Profiles[d.Active].Pages.SelectMany(p => p.Pads) : [];
-    public void Route(Routing r)
+    public void Route(Routing r, Endpoint[]? endpoints = null)
     {
         lock (Gate)
         {
+            if (r.Destination != "") PichetAudio.Resolve(endpoints ??= Mixer.Devices(), r);
             player.Stop();
-            try { player.Bridge.Start(r); } finally { if (controls is Controls native) native.Source = player.Bridge.Route?.Mic; }
+            try { player.Bridge.Start(r, endpoints: endpoints); } finally { if (controls is Controls native) native.Source = player.Bridge.Route?.Mic; }
         }
     }
     public readonly object Gate = new();
@@ -175,7 +176,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 lock (Gate)
                 {
                     if (Pair.Pending?.Until <= DateTime.UtcNow) Pair.Pending = null;
-                    if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
+                    if (player.Bridge.Lost) { Route(new Routing("", "", false)); retryAfter = now + 2000; }
                     if (Listen.Lost) Listen.Dispose();
                     AutoRoute(audio);
                     var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
@@ -219,7 +220,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 clients.Remove(c);
                 if (c.Admin && !clients.Any(x => x.Admin))
                 {
-                    attempted = false; Listen.Dispose();
+                    retryAfter = 0; Listen.Dispose();
                     Notices.Set(false); Share.Set(null);
                     if (player.Bridge.Route != null) Route(new Routing("", "", false));
                 }

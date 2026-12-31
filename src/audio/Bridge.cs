@@ -30,11 +30,11 @@ class Bridge : IDisposable
         Feedback = Feedback with { Volume = value ?? Feedback.Volume, Muted = Feedback.Muted ^ toggle };
         volume.Volume = Feedback.Muted ? 0 : Feedback.Volume / 100f;
     }
-    public void Start(Routing request, bool listen = false)
+    public void Start(Routing request, bool listen = false, Endpoint[]? endpoints = null)
     {
         Dispose();
         if (request.Destination == "") return;
-        var devices = Mixer.Devices();
+        var devices = endpoints ?? Mixer.Devices();
         if (listen && request.Mic == "") throw new InvalidDataException();
         var sink = listen ? devices.Single(d => !d.Input && !d.Pichet && d.Id == request.Destination) : PichetAudio.Resolve(devices, request);
         using var enumerator = new MMDeviceEnumerator();

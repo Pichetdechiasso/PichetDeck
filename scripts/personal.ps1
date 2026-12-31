@@ -6,8 +6,8 @@ $sha=(Get-FileHash $setup).Hash
 $dest="dist\Personnel-$version"
 New-Item $dest -ItemType Directory -Force | Out-Null
 $template=Get-Content installer/personal/Standalone.cs -Raw -Encoding UTF8
-$template.Replace('APP_DIGEST',$sha).Replace('0.6.3',$version) | Set-Content dist/PersonalBuild.cs -Encoding UTF8
-& "$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /win32icon:src\desktop\PichetDeck.ico "/out:$dest\Installer.exe" "/resource:$setup,setup" /r:System.Management.dll /r:System.IO.Compression.FileSystem.dll dist\PersonalBuild.cs
+$template.Replace('APP_DIGEST',$sha).Replace('APP_VERSION',$version) | Set-Content dist/PersonalBuild.cs -Encoding UTF8
+& "$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /win32icon:src\desktop\PichetDeck.ico "/out:$dest\Installer.exe" "/resource:$setup,setup" /r:System.Drawing.dll /r:System.Management.dll /r:System.IO.Compression.FileSystem.dll dist\PersonalBuild.cs installer\personal\Options.cs
 if($LASTEXITCODE){throw 'Compilation du lanceur'}
 $p=Start-Process -FilePath "$dest\Installer.exe" -WorkingDirectory (Resolve-Path $dest) -WindowStyle Hidden -ArgumentList /check-download -Wait -PassThru
 if($p.ExitCode){throw 'Validation des paquets'}

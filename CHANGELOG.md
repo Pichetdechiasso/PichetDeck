@@ -1,3 +1,23 @@
+# 0.6.4 · Stable
+
+PICHET DECK 0.6.4 · Windows x64
+
+Nouveautés
+- Éditeur graphite, touches en relief, cadran gradué et curseurs horizontaux ou verticaux inspirés des consoles de mixage.
+- Dans Placement et actions, choisissez directement la case d’un widget sur la grille 5 × 4.
+- Le mix actif est repéré en vert. Le panneau Micro virtuel distingue la voix et les sons de la soundboard.
+- Au premier lancement, les vérifications s’affichent en direct. Le lanceur Perso permet de continuer sans télécharger VB-CABLE.
+
+Corrections
+- Le mix retente la connexion après la perte du périphérique, avec la source choisie.
+- Modifier un réglage depuis le PC préserve les autres réglages modifiés sur le téléphone.
+- Les téléchargements de mise à jour sont limités en taille et contrôlés par empreinte SHA-256.
+
+Installation
+Fermez PICHET DECK avant une installation manuelle. Setup fonctionne hors ligne et sert aux mises à jour intégrées. Perso propose le téléchargement officiel de VB-CABLE si nécessaire. Pour Discord, choisissez votre microphone physique dans Micro virtuel, puis CABLE Output comme entrée dans Discord.
+
+Les deux EXE sont non signés. Le pilote expérimental PICHET DECK reste exclu. Les tests ont été réalisés sur Windows et dans Chrome, sans téléphone physique ni installation complète sur un PC vierge.
+
 # 0.6.3 · Préversion
 
 ## Nouveautés
