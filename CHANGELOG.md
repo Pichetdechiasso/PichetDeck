@@ -1,3 +1,7 @@
+# 0.6.7 · Fonds vidéo
+
+Import MP4 et WebM par page, lecture muette en boucle, voile ajustable et accès authentifié avec requêtes partielles. Version publiée sans tests.
+
 # 0.6.6 · Stable
 
 Le retour des sons garde la sortie Windows par défaut ouverte lorsque le mix virtuel est actif. Les pads partagent un flux WASAPI et conservent un volume de retour indépendant. La sortie virtuelle demande un tampon de 10 ms avec repli à 20 ou 55 ms.

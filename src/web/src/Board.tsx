@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Touch } from "./Touch";
-import { background } from "./background";
+import { warn } from "./model";
+import { background, isVideo } from "./background";
 import { Tile } from "./Pad";
 import type { Sheet, State } from "./model";
 
@@ -32,6 +33,20 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
         ["--shade" as string]: (paint.shade ?? 45) / 100,
       }}
     >
+      {isVideo(paint.image) && (
+        <video
+          key={paint.image}
+          className="pageVideo"
+          src={"/art/" + paint.image}
+          aria-hidden="true"
+          muted
+          playsInline
+          autoPlay
+          loop
+          disablePictureInPicture
+          onError={() => edit && warn("Vidéo incompatible · Essayez un MP4 H.264")}
+        />
+      )}
       {s.role === "remote" && <Touch motion={s.animations !== false} />}{" "}
       {page.pads.map((p, j) => (
         <div

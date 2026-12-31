@@ -1,3 +1,7 @@
+# 0.6.7 · Fonds vidéo
+
+Import MP4 et WebM par page, lecture muette en boucle, voile ajustable et accès authentifié avec requêtes partielles. Version publiée sans tests.
+
 # 0.6.6 · Stable
 
 Bridge.RefreshReturn prépare le retour local par défaut. Les sorties numérotées utilisent WaveOut. Voir docs/validation.md pour poursuivre les mesures sous 100 ms sur VB-CABLE. Vérifier ensuite les changements de casque physique et le trajet téléphone vers Discord.

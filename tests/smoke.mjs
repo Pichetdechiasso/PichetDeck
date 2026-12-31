@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.6/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.7/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,7 +48,7 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.6",
+        current: "0.6.7",
         latest: "0.7.0",
         notes: "Notes de test · audio",
         digest: "sha256:test",

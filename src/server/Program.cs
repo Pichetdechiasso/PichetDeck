@@ -76,6 +76,12 @@ try
         lock (engine.Gate)
         {
             if (!Admin(c) && !engine.Allowed(Key(c))) return Results.StatusCode(403);
+            if (Paint.IsVideo(id))
+            {
+                var video = Path.Combine(root, id);
+                if (!File.Exists(video)) return Results.NotFound();
+                return Results.File(video, id.EndsWith(".mp4") ? "video/mp4" : "video/webm", enableRangeProcessing: true);
+            }
             if (controls.Cover is { } art && art.Id == id) return Results.Bytes(art.Bytes, "image/jpeg");
             if (!Guid.TryParseExact(id, "N", out _)) return Results.NotFound();
             var file = Path.Combine(root, id + ".jpg");
@@ -109,6 +115,27 @@ try
     app.MapPost("/admin/background", async (HttpContext c) =>
     {
         var f = (await c.Request.ReadFormAsync()).Files.Single();
+        var ext = Path.GetExtension(f.FileName).ToLowerInvariant();
+        if (ext is ".mp4" or ".webm")
+        {
+            if (f.Length is < 32 or > 33554432) return Results.BadRequest();
+            using var source = f.OpenReadStream();
+            var header = new byte[32];
+            await source.ReadExactlyAsync(header, c.RequestAborted);
+            if (ext == ".mp4" ? !header.AsSpan(4, 4).SequenceEqual("ftyp"u8)
+                : !header.AsSpan(0, 4).SequenceEqual(new byte[] { 0x1a, 0x45, 0xdf, 0xa3 }))
+                return Results.BadRequest();
+            var name = Guid.NewGuid().ToString("N") + ext;
+            var path = Path.Combine(root, name);
+            try
+            {
+                await using var target = File.Create(path);
+                await target.WriteAsync(header, c.RequestAborted);
+                await source.CopyToAsync(target, c.RequestAborted);
+            }
+            catch { File.Delete(path); throw; }
+            return Results.Ok(new { id = name });
+        }
         if (f.Length > 8388608) return Results.BadRequest();
         using var input = f.OpenReadStream(); var jpg = Artwork.Scale(input, 1920);
         var id = Guid.NewGuid().ToString("N"); await File.WriteAllBytesAsync(Path.Combine(root, id + ".jpg"), jpg);

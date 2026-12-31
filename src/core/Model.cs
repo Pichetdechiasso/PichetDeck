@@ -26,7 +26,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
             foreach (var s in p.Pages)
             {
                 if (s.Name.Length is < 1 or > 60 || s.Pads.Length > 80) throw new InvalidDataException();
-                s.Paint?.Validate(); foreach (var b in s.Pads)
+                s.Paint?.Validate(page: true); foreach (var b in s.Pads)
                 {
                     b.Wide?.Validate(); b.Tall?.Validate(); b.Paint?.Validate(); if (!ids.Add(b.Id) || b.Version != 1 || !Regex.IsMatch(b.Id, @"\A[a-zA-Z0-9-]{1,60}\z") ||
                     b.Metrics is { } keys && (keys.Length is < 1 or > 4 || keys.Distinct().Count() != keys.Length || keys.Any(k => k is not ("cpu" or "ram" or "gpu" or "temp"))) ||

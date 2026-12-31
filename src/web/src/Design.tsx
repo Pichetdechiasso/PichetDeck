@@ -12,13 +12,15 @@ export function Design({
   const set = (part: Paint) => update({ ...paint, ...part });
   async function upload(f?: File) {
     if (!f) return;
+    const video = page && /[.](mp4|webm)$/i.test(f.name);
+    if (video && f.size > 32 * 1024 * 1024) return warn("Vidéo trop grande · 32 Mo maximum");
     const data = new FormData();
     data.append("file", f);
     try {
       const { id } = await post("/admin/background", data);
       set({ image: id });
     } catch {
-      warn("Image illisible ou trop grande · 8 Mo maximum");
+      warn(video ? "Vidéo illisible · MP4 ou WebM" : "Image illisible ou trop grande · 8 Mo maximum");
     }
   }
   return (
@@ -60,11 +62,11 @@ export function Design({
         )}
         <label className="upload">
           <ImagePlus />
-          Image
+          {page ? "Image ou vidéo" : "Image"}
           <input
             hidden
             type="file"
-            accept="image/png,image/jpeg,image/bmp"
+            accept={page ? "image/png,image/jpeg,image/bmp,video/mp4,video/webm,.mp4,.webm" : "image/png,image/jpeg,image/bmp"}
             onChange={(e) => {
               upload(e.target.files?.[0]);
               e.target.value = "";
@@ -72,11 +74,12 @@ export function Design({
           />
         </label>
         {paint?.image && (
-          <button title="Retirer l’image" onClick={() => set({ image: "" })}>
+          <button title="Retirer le fond" onClick={() => set({ image: "" })}>
             <X />
           </button>
         )}
       </div>
+      {page && <small>MP4 ou WebM · 32 Mo max · Boucle sans son</small>}
       {paint?.image && (
         <label>
           Voile · {paint.shade ?? 45} %

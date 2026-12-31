@@ -8,9 +8,10 @@ record Box(double X, double Y, double W, double H)
 }
 record Paint(string Background = "", string Image = "", string Ink = "", string Motion = "press", int Speed = 220, int Shade = 45)
 {
-    public void Validate()
+    public static bool IsVideo(string id) => Regex.IsMatch(id, @"\A[a-f0-9]{32}\.(mp4|webm)\z");
+    public void Validate(bool page = false)
     {
         if (!Regex.IsMatch(Background, @"\A(#[0-9a-fA-F]{6})?\z") || !Regex.IsMatch(Ink, @"\A(#[0-9a-fA-F]{6})?\z") ||
-        (Image != "" && Image != "aurora" && !Guid.TryParseExact(Image, "N", out _)) || Motion is not ("none" or "press" or "pulse" or "glow" or "bounce" or "wave") || Speed is < 80 or > 1500 || Shade is < 0 or > 100) throw new InvalidDataException();
+        (Image != "" && Image != "aurora" && !Guid.TryParseExact(Image, "N", out _) && !(page && IsVideo(Image))) || Motion is not ("none" or "press" or "pulse" or "glow" or "bounce" or "wave") || Speed is < 80 or > 1500 || Shade is < 0 or > 100) throw new InvalidDataException();
     }
 }
