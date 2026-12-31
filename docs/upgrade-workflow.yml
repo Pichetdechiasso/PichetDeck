@@ -1,0 +1,53 @@
+name: Windows upgrade
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Candidate version
+        type: string
+        required: true
+      sha:
+        description: Expected Setup SHA-256
+        type: string
+        required: true
+permissions: {}
+jobs:
+  upgrade:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Install 0.6.4, upgrade, verify data, uninstall
+        shell: pwsh
+        env:
+          CANDIDATE: ${{ inputs.version }}
+          SETUP_HASH: ${{ inputs.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = $env:CANDIDATE
+          if ($v -notmatch '^\d+\.\d+\.\d+$' -or $env:SETUP_HASH -notmatch '^[a-f0-9]{64}$') { throw 'Invalid release' }
+          $exe = "$env:LOCALAPPDATA/Programs/PichetDeck/PichetDeck.exe"
+          $data = "$env:LOCALAPPDATA/PichetDeck"
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'PICHET DECK.lnk'
+          function Invoke-DeckSetup($version, $hash, $action) {
+            $name = "PichetDeck-$version-Setup.exe"
+            if (!(Test-Path $name)) {
+              Invoke-WebRequest "https://github.com/Pichetdechiasso/PichetDeck/releases/download/v$version/$name" -OutFile $name
+            }
+            if ((Get-FileHash $name).Hash -ne $hash) { throw 'Unexpected installer' }
+            $p = Start-Process -FilePath (Resolve-Path $name).Path -ArgumentList "/$action /quiet /norestart /log $version-$action.log" -PassThru -Wait
+            if ($p.ExitCode -ne 0) { Get-Content "$version-$action.log" -Tail 18; throw "Setup failed $($p.ExitCode)" }
+            if ($action -eq 'install') {
+              if ((Get-Item $exe).VersionInfo.ProductVersion.Split('+')[0] -ne $version -or !(Test-Path $shortcut)) { throw 'Missing or incorrect installation' }
+              Write-Host "Installed $version"
+            }
+          }
+          Invoke-DeckSetup '0.6.4' 'FF6D4161067271F08670E7029D5B0E8B3E1656FA754E7FFEFB5F93186D6D3EF5' install
+          New-Item -ItemType Directory -Force $data | Out-Null
+          '{"deck":null,"clips":[],"devices":[],"mix":37,"output":-1}' | Set-Content "$data/deck.json"
+          $before = (Get-FileHash "$data/deck.json").Hash
+          Invoke-DeckSetup $v $env:SETUP_HASH install
+          if ((Get-FileHash "$data/deck.json").Hash -ne $before) { throw 'Data changed during upgrade' }
+          Invoke-DeckSetup $v $env:SETUP_HASH uninstall
+          if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Get-FileHash "$data/deck.json").Hash -ne $before) { throw 'Uninstall failed' }
+          Write-Host 'PASS upgrade, shortcut, persistence, uninstall'
+
