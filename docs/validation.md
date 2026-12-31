@@ -1,3 +1,17 @@
+# 0.6.6 · Retour des sons activé
+
+| Durée en ms | Médiane | p95 | Maximum |
+|---|---:|---:|---:|
+| Commande 0.6.5 | 13,45 | 15,23 | — |
+| Commande 0.6.6 | 0,40 | 0,67 | — |
+| Première lecture locale 0.6.6 | 4,94 | 9,47 | 9,53 |
+| CABLE Output 0.6.5 | 115,16 | 127,23 | 127,82 |
+| CABLE Output 0.6.6 | 110,24 | 115,02 | 120,66 |
+
+Même protocole sur PC Windows, 20 impulsions après échauffement, retour à 15 %, sortie par défaut, micro physique désactivé. Lancer dotnet run --project tests -c Release avec PICHET_LATENCY=1 et PICHET_TEST_RETURN=1 sur un câble silencieux hors appel. Le son est audible localement. Chaque mesure commence avant Player.Play. La première lecture locale correspond au premier bloc lu par le moteur WASAPI et exclut le délai des enceintes. La détection virtuelle inclut la capture WASAPI à 48 kHz. Les mesures excluent le téléphone, le réseau et Discord.
+
+Les 100 ms ne sont pas atteintes sur le câble. Avec 20 ms de tampon demandé en 0.6.6, le p95 du câble était de 130,29 ms. Deux séries avec 10 ms ont donné 123,34 et 115,02 ms. La variabilité interdit de garantir ce gain. Les essais temporaires de VB-CABLE à 3 072 puis 6 144 échantillons ont causé des impulsions manquantes ou une latence supérieure. La valeur initiale de 7 168 a été rétablie avant les mesures 0.6.6. L’application ne modifie aucun réglage du pilote.
+
 # 0.6.5 · Audio et suivi de l’audit
 
 | Temps en ms | 0.6.4 médiane | 0.6.5 médiane | 0.6.4 p95 | 0.6.5 p95 |

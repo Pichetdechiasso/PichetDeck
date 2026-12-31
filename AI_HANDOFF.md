@@ -1,3 +1,7 @@
+# 0.6.6 · Stable
+
+Bridge.RefreshReturn prépare le retour local par défaut. Les sorties numérotées utilisent WaveOut. Voir docs/validation.md pour poursuivre les mesures sous 100 ms sur VB-CABLE. Vérifier ensuite les changements de casque physique et le trajet téléphone vers Discord.
+
 # 0.6.5 · Stable
 
 Voir docs/validation.md et docs/guide.md. Mesurer la latence avec PICHET_LATENCY=1 sur un câble dédié, puis effacer la variable avant la suite habituelle. Le scénario docs/upgrade-workflow.yml reste inactif faute de droit workflow sur GitHub. Les EXE restent non signés.

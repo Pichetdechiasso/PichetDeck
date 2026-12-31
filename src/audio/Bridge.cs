@@ -10,6 +10,42 @@ class Bridge : IDisposable
     WasapiOut? monitor;
     public MixingSampleProvider? Mix { get; private set; }
     public volatile bool Lost;
+    MMDevice? speakers;
+    WasapiOut? local;
+    string? selected;
+    public MixingSampleProvider? Returns { get; private set; }
+
+    public void RefreshReturn(Endpoint[] devices, bool useDefault)
+    {
+        if (Route?.Local != true) return;
+        var endpoint = useDefault ? devices.FirstOrDefault(d => !d.Input && d.Selected && !d.Pichet) : null;
+        if (selected == endpoint?.Id && local?.PlaybackState != PlaybackState.Stopped) return;
+        CloseReturn();
+        if (endpoint == null || endpoint.Id == Route.Destination) return;
+        selected = endpoint.Id;
+        try
+        {
+            using var e = new MMDeviceEnumerator();
+            speakers = e.GetDevice(endpoint.Id);
+            Returns = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)) { ReadFully = true };
+            local = new WasapiOut(speakers, AudioClientShareMode.Shared, true, 20);
+            local.Init(Returns);
+            local.Play();
+        }
+        catch (Exception ex)
+        {
+            // Keep the cable usable and fall back to individual waveOut streams.
+            CloseReturn();
+            selected = endpoint.Id;
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+    void CloseReturn()
+    {
+        local?.Dispose();
+        speakers?.Dispose();
+        selected = null; speakers = null; local = null; Returns = null;
+    }
     public static ISampleProvider Stereo(ISampleProvider source)
     {
         if (source.WaveFormat.Channels == 1) source = new MonoToStereoSampleProvider(source);
@@ -30,7 +66,7 @@ class Bridge : IDisposable
         Feedback = Feedback with { Volume = value ?? Feedback.Volume, Muted = Feedback.Muted ^ toggle };
         volume.Volume = Feedback.Muted ? 0 : Feedback.Volume / 100f;
     }
-    public void Start(Routing request, bool listen = false, Endpoint[]? endpoints = null)
+    public void Start(Routing request, bool listen = false, Endpoint[]? endpoints = null, bool useDefault = true)
     {
         Dispose();
         if (request.Destination == "") return;
@@ -62,16 +98,22 @@ class Bridge : IDisposable
                 catch { sinkPlayer.Dispose(); throw; }
             }
             WasapiOut sinkPlayer;
-            try { sinkPlayer = Open(20); }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException) { sinkPlayer = Open(55); }
+            try { sinkPlayer = Open(listen ? 20 : 10); }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException)
+            {
+                try { sinkPlayer = Open(20); }
+                catch (Exception retry) when (retry is System.Runtime.InteropServices.COMException or ArgumentException) { sinkPlayer = Open(55); }
+            }
             monitor = sinkPlayer;
             sinkPlayer.PlaybackStopped += (_, _) => { if (monitor == sinkPlayer) Lost = true; };
             monitor.Play(); capture?.StartRecording(); Route = request;
+            if (!listen) RefreshReturn(devices, useDefault);
         }
         catch { Dispose(); throw; }
     }
     public void Dispose()
     {
+        CloseReturn();
         var old = capture; capture = null;
         var player = monitor; monitor = null;
         old?.Dispose(); player?.Dispose(); Mix = null;
@@ -81,7 +123,7 @@ class Bridge : IDisposable
 }
 class SendTrack : IDisposable, ISampleProvider
 {
-    readonly MixingSampleProvider mix;
+    MixingSampleProvider mix;
     readonly WaveStream reader;
     ISampleProvider? stream;
     public readonly VolumeSampleProvider Samples;
@@ -90,19 +132,23 @@ class SendTrack : IDisposable, ISampleProvider
         this.mix = mix; this.reader = reader;
         Samples = new(reader.ToSampleProvider());
     }
+    public bool Uses(MixingSampleProvider? bus) => bus == mix;
     public volatile bool Finished;
+    public long FirstRead { get; private set; }
     public WaveFormat WaveFormat => stream!.WaveFormat;
     public int Read(float[] buffer, int offset, int count)
     {
         var n = stream!.Read(buffer, offset, count);
+        if (n > 0 && FirstRead == 0) FirstRead = System.Diagnostics.Stopwatch.GetTimestamp();
         if (n < count) Finished = true;
         return n;
     }
-    public void Start()
+    public void Start(MixingSampleProvider? next = null)
     {
         if (stream != null) mix.RemoveMixerInput(this);
+        if (next != null) mix = next;
         reader.Position = 0;
-        Finished = false; stream = Bridge.Stereo(Samples); mix.AddMixerInput(this);
+        FirstRead = 0; Finished = false; stream = Bridge.Stereo(Samples); mix.AddMixerInput(this);
     }
     public void Dispose() { if (stream != null) mix.RemoveMixerInput(this); reader.Dispose(); }
 }

@@ -1,3 +1,11 @@
+# 0.6.6 · Stable
+
+Le retour des sons garde la sortie Windows par défaut ouverte lorsque le mix virtuel est actif. Les pads partagent un flux WASAPI et conservent un volume de retour indépendant. La sortie virtuelle demande un tampon de 10 ms avec repli à 20 ou 55 ms.
+
+Sur 20 déclenchements préchargés avec retour activé, la durée médiane de la commande passe de 13,45 à 0,40 ms. Première lecture du retour local par le moteur en 4,94 ms en médiane. Sur CABLE Output, la médiane passe de 115,16 à 110,24 ms et le 95ᵉ percentile de 127,23 à 115,02 ms. La cible de 100 ms reste à atteindre sur le câble. Mesures hors Wi-Fi, casque physique et Discord.
+
+Choisissez la sortie par défaut et activez le retour des sons pour utiliser le nouveau mixeur. L’EXE Perso propose le téléchargement officiel de VB-CABLE si nécessaire. Setup sert également aux mises à jour intégrées. Les deux installateurs Windows x64 sont non signés.
+
 # 0.6.5 · Stable
 
 PICHET DECK 0.6.5 · Windows x64

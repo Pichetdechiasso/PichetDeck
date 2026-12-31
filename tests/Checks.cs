@@ -72,10 +72,18 @@ static class Checks
         using (var voice = new Voice(pad, new RawSourceWaveStream(new MemoryStream(new byte[64]), WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)), "test"))
         {
             voice.Send = new SendTrack(bus, new RawSourceWaveStream(new MemoryStream(new byte[64]), WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)));
+            var local = new MixingSampleProvider(bus.WaveFormat);
+            voice.Monitor = new SendTrack(local, voice.Reader);
             voice.Gain(100, new Preferences(PadReturn: 25));
+            Require(voice.Monitor.Samples.Volume == .2f);
+            voice.Monitor.Start();
+            Require(local.Read(new float[32], 0, 32) == 16 && voice.Monitor.Finished);
+            var replacement = new MixingSampleProvider(bus.WaveFormat);
+            voice.Monitor.Start(replacement);
+            Require(!voice.Monitor.Finished && replacement.Read(new float[32], 0, 32) == 16);
             Require(voice.Samples.Volume == .2f && voice.Send.Samples.Volume == .8f);
             voice.Gain(100, new Preferences(PadMuted: true));
-            Require(voice.Samples.Volume == 0 && voice.Send.Samples.Volume == .8f);
+            Require(voice.Monitor.Samples.Volume == 0 && voice.Samples.Volume == 0 && voice.Send.Samples.Volume == .8f);
             Console.WriteLine("PASS independent monitor and virtual output gains");
         }
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);

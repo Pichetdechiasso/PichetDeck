@@ -8,14 +8,16 @@ class Voice : IDisposable
     public readonly string Owner;
     public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
     public SendTrack? Send;
+    public SendTrack? Monitor;
     public bool Silent;
     public void Gain(int mix, Preferences prefs)
     {
         var gain = Pad.Gain * mix / 10000f;
         Samples.Volume = Silent ? 0 : Send == null ? gain : prefs.PadMuted ? 0 : gain * prefs.PadReturn / 100f;
+        if (Monitor != null) Monitor.Samples.Volume = Samples.Volume;
         if (Send != null) Send.Samples.Volume = gain;
     }
-    public void Dispose() { Send?.Dispose(); Output.Dispose(); if (!Silent || Send == null) Reader.Dispose(); }
+    public void Dispose() { Send?.Dispose(); Output.Dispose(); Monitor?.Dispose(); if (Monitor == null && (!Silent || Send == null)) Reader.Dispose(); }
 }
 class Player(string root) : IDisposable
 {
@@ -66,7 +68,8 @@ class Player(string root) : IDisposable
                 voices.Remove(key); v.Dispose();
             }
     }
-    public void Volume(int mix, Preferences prefs) { foreach (var v in voices.Values) v.Gain(mix,prefs); }
+    public void Volume(int mix, Preferences prefs) { foreach (var v in voices.Values) v.Gain(mix, prefs); }
+    public SendTrack? ReturnTrack(string id) => voices.GetValueOrDefault(id)?.Monitor;
     public void Play(Pad pad, Store state, string owner)
     {
         if (voices.ContainsKey(pad.Id)) { Stop(pad.Id); if (pad.Mode != "once") return; }
@@ -77,12 +80,15 @@ class Player(string root) : IDisposable
         {
             if (Bridge.Mix is { } mix && Bridge.Route is { } route)
             {
-                voice.Silent = !route.Local || (state.Output < 0 ? Mixer.IsDefaultOutput(route.Destination) : WaveOut.GetCapabilities(state.Output).ProductName is var label && (label.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase) || label.StartsWith("CABLE Input (VB-Audio", StringComparison.OrdinalIgnoreCase)));
+                if (state.Output < 0 && route.Local && Bridge.Returns is { } bus)
+                    voice.Monitor = new SendTrack(bus, voice.Reader);
+                else voice.Silent = !route.Local || (state.Output < 0 ? Mixer.IsDefaultOutput(route.Destination) : WaveOut.GetCapabilities(state.Output).ProductName is var label && (label.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase) || label.StartsWith("CABLE Input (VB-Audio", StringComparison.OrdinalIgnoreCase)));
                 voice.Send = new SendTrack(mix, voice.Silent ? voice.Reader : Open(c));
             }
             voice.Gain(state.Mix, state.Settings ?? new());
             voice.Send?.Start();
-            if (!voice.Silent)
+            if (voice.Monitor != null) voice.Monitor.Start();
+            else if (!voice.Silent)
             {
                 voice.Output.DeviceNumber = state.Output;
                 voice.Output.Init(voice.Samples);
@@ -97,10 +103,22 @@ class Player(string root) : IDisposable
         Dictionary<string, double> result = [];
         foreach (var (id, v) in voices.ToArray())
         {
-            if ((v.Silent || v.Output.PlaybackState == PlaybackState.Stopped) && v.Send?.Finished != false)
+            bool returned = v.Monitor is { } track
+                ? track.Finished || !track.Uses(Bridge.Returns)
+                : v.Silent || v.Output.PlaybackState == PlaybackState.Stopped;
+            if (returned && v.Send?.Finished != false)
             {
-                if (v.Pad.Mode == "loop") { try { v.Send?.Start(); if (!v.Silent) { v.Reader.Position = 0; v.Output.Play(); } } catch { Stop(id); continue; } }
-                else { Stop(id); continue; }
+                if (v.Pad.Mode != "loop") { Stop(id); continue; }
+                try
+                {
+                    v.Send?.Start();
+                    if (v.Monitor != null)
+                    {
+                        if (Bridge.Returns is { } bus) v.Monitor.Start(bus);
+                    }
+                    else if (!v.Silent) { v.Reader.Position = 0; v.Output.Play(); }
+                }
+                catch { Stop(id); continue; }
             }
             result[id] = Math.Round(v.Reader.Position / (double)Math.Max(1, v.Reader.Length), 3);
         }

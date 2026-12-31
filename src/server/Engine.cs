@@ -53,7 +53,7 @@ class Engine(Disk disk, Player player, IControls controls)
         {
             if (r.Destination != "") PichetAudio.Resolve(endpoints ??= Mixer.Devices(), r);
             player.Stop();
-            try { player.Bridge.Start(r, endpoints: endpoints); } finally { if (controls is Controls native) native.Source = player.Bridge.Route?.Mic; }
+            try { player.Bridge.Start(r, endpoints: endpoints, useDefault: Data.Output < 0); } finally { if (controls is Controls native) native.Source = player.Bridge.Route?.Mic; }
         }
     }
     public readonly object Gate = new();
@@ -180,6 +180,7 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (player.Bridge.Lost) { Route(new Routing("", "", false)); retryAfter = now + 2000; }
                     if (Listen.Lost) Listen.Dispose();
                     AutoRoute(audio);
+                    if (audio != null) player.Bridge.RefreshReturn(audio.Devices, Data.Output < 0);
                     var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
