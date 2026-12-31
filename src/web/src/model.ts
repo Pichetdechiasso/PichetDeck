@@ -118,6 +118,7 @@ export type Paint = {
   motion?: string;
   speed?: number;
   shade?: number;
+  widgetOpacity?: number;
 };
 export type Pad = {
   customIcon?: string | null;

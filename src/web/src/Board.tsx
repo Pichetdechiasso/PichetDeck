@@ -30,6 +30,7 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
       }
       style={{
         ...background(paint),
+        ["--widget-opacity" as string]: (page.paint?.widgetOpacity ?? 100) / 100,
         ["--shade" as string]: (paint.shade ?? 45) / 100,
       }}
     >

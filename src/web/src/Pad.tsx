@@ -233,7 +233,7 @@ export function Tile({
       }
       style={
         {
-          ...background(p.paint),
+          "--widget-fill": background(p.paint).background || undefined,
           "--ink": p.paint?.ink || "#f2f3f5",
           "--text": p.paint?.ink || p.color,
           "--speed": (p.paint?.speed ?? 220) + "ms",

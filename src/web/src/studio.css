@@ -449,3 +449,22 @@
   pointer-events: none;
   z-index: -1;
 }
+
+.board .slot > .tile {
+  isolation: isolate;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+.board .slot > .tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--widget-fill, linear-gradient(155deg, #292c32, #191b20 80%));
+  opacity: var(--widget-opacity, 1);
+}
+.board.aurora .slot > .tile::before {
+  background: var(--widget-fill, linear-gradient(158deg, #262a33dd, #101319e8 90%));
+  backdrop-filter: blur(8px);
+}

@@ -1,3 +1,7 @@
+# 0.6.8 · Opacité des widgets
+
+Dans **Fond de page**, réglez **Opacité du fond des widgets** de 0 à 100 % sans atténuer les textes et icônes. Réglage enregistré par page. Version sans tests.
+
 # 0.6.7 · Fonds vidéo
 
 Import MP4 et WebM par page, lecture muette en boucle, voile ajustable et accès authentifié avec requêtes partielles. Version publiée sans tests.

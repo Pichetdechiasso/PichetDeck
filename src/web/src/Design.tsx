@@ -79,6 +79,13 @@ export function Design({
           </button>
         )}
       </div>
+      {page && (
+        <label>
+          Opacité du fond des widgets · {paint?.widgetOpacity ?? 100} %
+          <input type="range" min={0} max={100} value={paint?.widgetOpacity ?? 100}
+            onChange={(event) => update({ ...(paint ?? { image: "aurora", background: "#172035" }), widgetOpacity: +event.target.value })} />
+        </label>
+      )}
       {page && <small>MP4 ou WebM · 32 Mo max · Boucle sans son</small>}
       {paint?.image && (
         <label>
