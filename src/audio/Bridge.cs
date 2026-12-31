@@ -16,12 +16,27 @@ class Bridge : IDisposable
         if (source.WaveFormat.Channels != 2) throw new InvalidDataException();
         return source.WaveFormat.SampleRate == 48000 ? source : new WdlResamplingSampleProvider(source, 48000);
     }
-    public void Start(Routing request)
+    VolumeSampleProvider? volume;
+    public ChannelInfo? Feedback { get; private set; }
+    internal ISampleProvider MonitorVoice(ISampleProvider voice)
+    {
+        volume = new VolumeSampleProvider(voice) { Volume = .15f };
+        Feedback = new("@monitor", "Retour micro", 15, false);
+        return volume;
+    }
+    public void Adjust(int? value, bool toggle)
+    {
+        if (Feedback == null || volume == null || value is < 0 or > 100) throw new InvalidDataException();
+        Feedback = Feedback with { Volume = value ?? Feedback.Volume, Muted = Feedback.Muted ^ toggle };
+        volume.Volume = Feedback.Muted ? 0 : Feedback.Volume / 100f;
+    }
+    public void Start(Routing request, bool listen = false)
     {
         Dispose();
         if (request.Destination == "") return;
         var devices = Mixer.Devices();
-        var sink = devices.Single(d => !d.Input && d.Id == request.Destination && d.Name.StartsWith("CABLE Input", StringComparison.OrdinalIgnoreCase));
+        if (listen && request.Mic == "") throw new InvalidDataException();
+        var sink = listen ? devices.Single(d => !d.Input && !d.Pichet && d.Id == request.Destination) : PichetAudio.Resolve(devices, request);
         using var enumerator = new MMDeviceEnumerator();
         try
         {
@@ -29,13 +44,15 @@ class Bridge : IDisposable
             Mix = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)) { ReadFully = true };
             if (request.Mic != "")
             {
-                var source = devices.Single(d => d.Input && d.Id == request.Mic && !d.Name.Contains("CABLE", StringComparison.OrdinalIgnoreCase));
+                var source = devices.Single(d => d.Input && d.Id == request.Mic && !d.Pichet);
                 input = enumerator.GetDevice(source.Id);
                 var cap = capture = new WasapiCapture(input);
                 var buffer = new BufferedWaveProvider(cap.WaveFormat) { BufferDuration = TimeSpan.FromMilliseconds(300), DiscardOnBufferOverflow = true };
                 cap.DataAvailable += (_, a) => buffer.AddSamples(a.Buffer, 0, a.BytesRecorded);
                 cap.RecordingStopped += (_, _) => { if (capture == cap) Lost = true; };
-                Mix.AddMixerInput(Stereo(buffer.ToSampleProvider()));
+                var voice = Stereo(buffer.ToSampleProvider());
+                if (listen) voice = MonitorVoice(voice);
+                Mix.AddMixerInput(voice);
             }
             var sinkPlayer = monitor = new WasapiOut(output, AudioClientShareMode.Shared, true, 55);
             sinkPlayer.PlaybackStopped += (_, _) => { if (monitor == sinkPlayer) Lost = true; };
@@ -49,7 +66,7 @@ class Bridge : IDisposable
         var player = monitor; monitor = null;
         old?.Dispose(); player?.Dispose(); Mix = null;
         input?.Dispose(); output?.Dispose(); input = output = null;
-        Route = null; Lost = false;
+        Feedback = null; volume = null; Route = null; Lost = false;
     }
 }
 class SendTrack : IDisposable

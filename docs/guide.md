@@ -1,4 +1,4 @@
-# PICHET DECK 0.3
+# PICHET DECK 0.4 · préversion
 
 ## Première utilisation
 
@@ -11,7 +11,9 @@
 
 ## Studio
 
-Studio est le profil par défaut sur une installation neuve. Après une mise à niveau, choisissez Studio en haut à gauche. Le profil actif précédent est conservé. Une copie deck.json.pre-0.3 est créée avant migration. Pour le placement, les bords et les centres s’alignent à cinq pixels près. Alt suspend cette aide. Maj choisit une grille de 5 %.
+Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.4 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
+
+Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droite, hors des curseurs et des boutons à maintien. Sur ordinateur, les flèches gauche et droite changent de page. Le point vert ouvre les options d’affichage disponibles.
 
 **Mixeur** regroupe les sessions Windows par nom de processus sur les sorties actives. Une action règle toutes les sessions portant ce nom. Lorsqu’elles diffèrent, le premier niveau détecté est affiché. La page permet de changer le périphérique Windows par défaut pour les rôles console, multimédia et communications. Une application avec sa propre sélection peut conserver son choix. Les pads possèdent aussi leur propre sortie via la roue dentée. Sélectionnez Tester pour agir sur les widgets depuis le PC.
 
@@ -19,33 +21,35 @@ Studio est le profil par défaut sur une installation neuve. Après une mise à 
 
 ## Micro virtuel et Discord
 
-1. Dans l’éditeur PC, cliquez sur **Micro virtuel**. Le pilote Windows VB-CABLE standard est fourni dans l’archive. Si le pilote manque, le bouton d’installation ouvre son installateur x64 avec la demande d’élévation Windows. Redémarrez si demandé. Aucun téléchargement supplémentaire pour le pilote.
-2. Choisissez un vrai micro dans PICHET DECK. Pour envoyer uniquement les sons, choisissez Pads seuls. La case de retour local sert à écouter également les pads sur le casque. Dans les réglages, laissez la sortie locale des pads sur vos écouteurs, pas sur le câble.
-3. Cliquez sur **Activer le mix**. PICHET DECK réunit la voix et les pads à 48 kHz stéréo, puis écrit le mix dans CABLE Input. Dans Discord, sous Voix et vidéo, choisissez **CABLE Output (VB-Audio Virtual Cable)** comme entrée, et votre casque comme sortie. Cette entrée est partagée avec les autres logiciels utilisant le même câble. Évitez de régler toute la sortie Windows sur le câble.
-4. Vérifiez le niveau dans le test micro Discord. Si des effets disparaissent, vérifiez la suppression de bruit, le seuil d’activation et le mode appuyer pour parler. **Micro** sur le tableau contrôle le micro physique choisi quand le mix voix est actif. La commande Micro du bloc Discord bascule le micro dans Discord et coupe aussi les pads pour cet appel.
-5. Pour changer de source, arrêtez le mix puis activez-le de nouveau. Gardez l’éditeur ouvert. La fermeture du dernier éditeur ou l’arrêt du serveur désactive le mix. Le choix du micro reste local au navigateur et l’activation n’est jamais automatique. Après arrêt, resélectionnez votre micro physique dans Discord si nécessaire.
+Le prototype du pilote maison n’est pas signé. Il n’est ni installé ni inclus dans le ZIP applicatif. **L’entrée Discord PICHET DECK Microphone reste indisponible sur une installation standard.** Pour conserver votre ancien routage, restez sur la 0.3 avec sa configuration.
+
+Une fois le pilote validé et installé en laboratoire, le panneau **Micro virtuel** vérifie les deux périphériques. Choisissez le micro physique ou les pads seuls. Le mix doit entrer dans PICHET DECK Mix et ressortir par PICHET DECK Microphone dans Discord. Gardez le casque comme sortie et l’éditeur ouvert. Vérifiez le seuil d’activation et la suppression du bruit dans Discord.
 
 Les boutons Discord utilisent les raccourcis Windows Ctrl+Maj+M et Ctrl+Maj+D et tentent d’activer la fenêtre Discord. Le client Discord doit avoir une fenêtre ouverte. En cas de refus de focus, affichez-la manuellement. Aucun état muet Discord n’est déduit. [Raccourcis Discord](https://support.discord.com/hc/en-us/articles/225977308--Windows-Discord-Hotkeys).
 
-Le pilote standard [VB-CABLE de VB-Audio](https://www.vb-cable.com/) est inclus sans modification. VB-CABLE est un donationware, toutes les participations sont bienvenues. [Soutenir le projet ou acheter une licence](https://shop.vb-audio.com/en/win-apps/11-vb-cable.html). Pour un déploiement professionnel, consulter les [conditions de distribution](https://vb-audio.com/Services/licensing.htm).
+## Retour casque et nouveaux widgets
+
+Sélectionnez **Mixeur d’apps** dans l’éditeur puis choisissez un micro et un casque dans l’inspecteur. **Écouter le micro** démarre à 15 %. Le canal Retour micro permet de régler et couper ce retour depuis le téléphone. **Arrêter le retour** libère le micro. Évitez les enceintes. Le retour est local et indépendant du pilote virtuel.
+
+**Performances** affiche une à quatre mesures à cocher dans l’inspecteur. Le processeur et la mémoire utilisent les compteurs Windows. La charge et la température du premier GPU NVIDIA utilisent nvidia-smi quand le pilote le fournit. N/D signifie qu’aucune valeur compatible n’est disponible.
+
+**Fenêtre** partage une seule application à la fois, en lecture seule. Cliquez sur **Lister les fenêtres**, choisissez la source puis **Partager**. Tous les appareils autorisés pourront voir son contenu, y compris les informations confidentielles affichées ensuite. Réservez cette fonction à un réseau sûr. Gardez l’éditeur ouvert et utilisez **Arrêter le partage** dès que possible. L’image est actualisée environ une fois par seconde. Certaines fenêtres réduites, protégées ou accélérées peuvent rester noires ou figées. Ouvrez la fenêtre avant réduction pour conserver la dernière image disponible.
 
 ## Mises à jour
 
-Dans la roue dentée, cliquez sur **Vérifier la version**. Cette action est réservée au PC et nécessite Internet et un accès au dépôt GitHub privé. Le serveur utilise la variable d’environnement PICHET_GITHUB_TOKEN si elle existe (jeton finement limité à la lecture du contenu de ce seul dépôt), sinon une session GitHub CLI locale déjà authentifiée. Ne mettez aucun jeton dans un profil ou dans le dépôt. Le reste du logiciel fonctionne hors ligne.
+Le bouton **Vérifier la version** interroge le dépôt public GitHub depuis le PC, sans connexion à un compte. Seules les versions stables sont proposées. Le reste du logiciel fonctionne hors ligne.
 
-Si une version stable plus récente existe, **Mettre à jour** propose de la télécharger. Après confirmation, l’archive Windows x64 est comparée à l’empreinte SHA-256 fournie par GitHub et extraite dans %LOCALAPPDATA%/PichetDeck/versions. La version lancée précédemment reste à son emplacement. Rouvrez l’exécutable du nouveau dossier pour les lancements suivants. Les données utilisateur sont partagées entre versions. [Versions privées](https://github.com/Pichetdechiasso/PichetDeck/releases).
+Si une version stable plus récente existe, **Mettre à jour** propose de la télécharger. Après confirmation, l’archive Windows x64 est comparée à l’empreinte SHA-256 fournie par GitHub et extraite dans %LOCALAPPDATA%/PichetDeck/versions. La version lancée précédemment reste à son emplacement. Rouvrez l’exécutable du nouveau dossier pour les lancements suivants. Les données utilisateur sont partagées entre versions. [Versions GitHub](https://github.com/Pichetdechiasso/PichetDeck/releases).
 
 ## Commandes
 
-Déplacez un widget directement dans l’aperçu. Tirez un coin pour le redimensionner. Maintenez Maj pour aligner les positions par pas de 5 %. Les champs X, Y, largeur et hauteur acceptent des pourcentages. Auto remet toute la page en disposition automatique pour l’orientation active. Le bouton Portrait ou Paysage change l’orientation à modifier. Les deux dispositions sont indépendantes.
-
-Un widget masqué reste accessible dans la liste de l’inspecteur. Arrière et Avant modifient l’ordre de superposition. Vérifiez la lisibilité et la taille tactile sur votre appareil, en particulier si vous superposez les boutons. Les commandes de transport remplacent les informations de lecture dans les petits formats.
+Déplacez un widget sur un autre dans l’aperçu ou utilisez Reculer et Avancer. Choisissez 1 à 4 colonnes et 1 à 3 lignes dans l’inspecteur. Le portrait limite la largeur à deux cases. La pochette reste visible en 1 × 1 si la session Windows la fournit. Le fond Studio animé est appliqué aux pages sans personnalisation. Le bouton Défaut le rétablit.
 
 Choisissez un fond de page à gauche, puis un fond par bouton à droite. Les images JPEG, PNG et BMP de moins de 8 Mo sont converties localement en JPEG. Le voile assombrit les photos. Réglez l’accent, le texte et l’animation tactile. Cliquez sur Tester pour essayer les commandes. Les préférences de réduction des animations du navigateur sont respectées.
 
 Avec le profil Essential, l’accueil regroupe lecteur Windows, volume (glissement horizontal), micro, coupure audio, heure et arrêt des pads. Le lecteur nécessite une session média Windows compatible. La page Soundboard inclut le volume des pads. Le menu Profils en bas à gauche gère les copies et l’export JSON.
 
-Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v3. La prochaine sauvegarde utilise la v3. Utilisez un seul éditeur à la fois.
+Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v4. La prochaine sauvegarde utilise la v4. Utilisez un seul éditeur à la fois.
 
 ## Réseau et accès
 
@@ -72,7 +76,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests

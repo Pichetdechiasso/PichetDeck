@@ -1,3 +1,7 @@
+# 0.4.0 · Préversion
+
+Retour à la grille, migration avec copie de sécurité, pochette en 1 × 1, fond Studio animé, balayage et icône Windows. Retour micro local, Performances, partage de fenêtre et accès GitHub public. Suppression du composant VB-CABLE dans cette version. Pilote propre en développement, non signé et non installé.
+
 # 0.3.0 · 30 décembre 2026
 
 Profil Studio, alignement doux, mixeur par application, sélection des endpoints audio, interface Discord, mix voix et pads via VB-CABLE fourni, découpe WAV, onglet Sons et mises à jour privées à la demande.

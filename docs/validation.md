@@ -1,3 +1,11 @@
+# V0.4 · Préversion
+
+Windows x64, .NET 10 et Chrome avec port de test 18750. Les tests de domaine vérifient le mixage et le gain du retour micro sur des échantillons synthétiques, le schéma, les refus et les données persistées. Test de fenêtre WinForms dédiée ouverte puis réduite et retrait du partage. Observation sur ce PC de valeurs réelles CPU, RAM, GPU et 67 °C sur la première carte NVIDIA.
+
+Playwright a exécuté le parcours QR par lien, autorisation, grille 1 × 1, réorganisation et historique, styles, import et lecture WAV, découpe, mixeur et restauration du volume de session, refus d’accès, choix des capteurs, balayage synthétique, redémarrage, reconnexion, révocation et vérification GitHub. Les six tailles mobiles Essential ne débordent pas (360 × 800, 390 × 844, 430 × 932 et inverses). PC contrôlé en 1280 × 720 et 1920 × 1080. Une requête de pad a pris environ 22 ms en local, sans mesure du délai acoustique.
+
+Pilote compilé, tests PCM et outils WDK passés. Restent à valider le chargement noyau, la signature, Discord, l’écoute réelle au casque, les autres applications réduites et les téléphones physiques. Icône extraite du binaire, emplacement dans le menu des icônes cachées géré par Windows.
+
 # V0.3 · 30 décembre 2026
 
 Publication Windows autonome, tests .NET et scénario Chrome validés. Les contrôles automatisés vérifient le mélange mono vers stéréo avec deux entrées synthétiques, les versions de profils, l’interprétation d’une release future et les commandes refusées. Huit tailles contrôlées sur le profil Essential. Captures supplémentaires de Studio et du mixeur en paysage.

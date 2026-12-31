@@ -1,3 +1,11 @@
+# Relais 0.4.0
+
+Dépôt public confirmé par le propriétaire. Préversion Windows dans dist/release. Voir docs/validation.md pour les vérifications, docs/guide.md pour le déploiement, driver/README.md pour le WDK. Serveur au port 8750 et test isolé sur 18750. Le bouton GitHub regarde uniquement la dernière stable et fonctionne sans CLI.
+
+La grille v4 remplace le canevas libre. Sauvegarde deck.json.pre-0.4 avant migration. Les nouveaux widgets sont dans Extras.tsx, les sources dans Performance.cs et Sharing.cs. Le retour casque utilise une instance Bridge séparée et ne démarre que depuis le PC. Les pilotes tiers ne sont plus livrés. Le pilote WaveRT maison reste un prototype non signé à tester en laboratoire. Aucun résultat de conversation Discord ou d’écoute physique revendiqué. La priorité suivante est la validation noyau puis la distribution signée.
+
+## Historique antérieur
+
 # Relais V0.3
 
 Lire docs/guide.md et docs/validation.md. Le dépôt privé conserve le code et publie le ZIP Windows autonome. Ne pas inclure les données locales. Le script de build vérifie et incorpore le paquet standard VB-CABLE sans modification, avec les mentions de donationware. Aucun mode Discord Web. La fenêtre Discord Windows doit être ouverte pour les raccourcis.

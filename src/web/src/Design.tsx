@@ -1,50 +1,5 @@
 import { ImagePlus, X } from "lucide-react";
-import { post, warn, type Paint, type Box } from "./model";
-import { constrain } from "./Board";
-export function Position({
-  box,
-  save,
-  reset,
-}: {
-  box: Box;
-  save: (b: Box) => void;
-  reset: () => void;
-}) {
-  return (
-    <>
-      <h3>
-        Position · %{" "}
-        <button
-          title="Réorganiser toute la page pour cette orientation"
-          onClick={reset}
-        >
-          Auto
-        </button>
-      </h3>
-      <div className="coords">
-        {(["x", "y", "w", "h"] as const).map((k, i) => (
-          <label key={k}>
-            {["X", "Y", "Larg.", "Haut."][i]}
-            <input
-              type="number"
-              step="any"
-              key={box[k]}
-              defaultValue={box[k]}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-              onBlur={(e) => {
-                const value = e.currentTarget.valueAsNumber;
-                if (Number.isFinite(value) && value !== box[k])
-                  save(constrain({ ...box, [k]: value }));
-              }}
-            />
-          </label>
-        ))}
-      </div>
-    </>
-  );
-}
+import { post, warn, type Paint } from "./model";
 export function Design({
   paint,
   update,
@@ -70,7 +25,12 @@ export function Design({
     <div className="design">
       <h3>
         {page ? "Fond de page" : "Apparence"}
-        <button title="Réinitialiser le style" onClick={() => update({})}>
+        <button
+          title="Réinitialiser le style"
+          onClick={() =>
+            update(page ? { background: "#172035", image: "aurora" } : {})
+          }
+        >
           Défaut
         </button>
       </h3>
@@ -80,7 +40,12 @@ export function Design({
           <input
             type="color"
             value={paint?.background || "#202329"}
-            onChange={(e) => set({ background: e.target.value })}
+            onChange={(e) =>
+              set({
+                background: e.target.value,
+                ...(page && paint?.image === "aurora" ? { image: "" } : {}),
+              })
+            }
           />
         </label>
         {!page && (

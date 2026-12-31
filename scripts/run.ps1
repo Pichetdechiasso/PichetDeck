@@ -1,3 +1,3 @@
 Set-Location "$PSScriptRoot/.."
-if(!(Test-Path release/PichetDeck.exe)){& ./scripts/build.ps1}
-& ./release/PichetDeck.exe
+if(!(Test-Path dist/release/PichetDeck.exe)){& ./scripts/build.ps1}
+& ./dist/release/PichetDeck.exe

@@ -70,7 +70,7 @@ class Player(string root) : IDisposable
         {
             if (Bridge.Mix is { } mix && Bridge.Route is { } route)
             {
-                voice.Send = new SendTrack(mix, Open(c)); voice.Silent = !route.Local || (state.Output < 0 ? Mixer.Devices().Any(d => d.Id == route.Destination && d.Selected) : WaveOut.GetCapabilities(state.Output).ProductName.StartsWith("CABLE Input", StringComparison.OrdinalIgnoreCase));
+                voice.Send = new SendTrack(mix, Open(c)); voice.Silent = !route.Local || (state.Output < 0 ? Mixer.Devices().Any(d => d.Id == route.Destination && d.Selected) : WaveOut.GetCapabilities(state.Output).ProductName.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase));
             }
             voice.Gain(state.Mix); voice.Output.DeviceNumber = state.Output;
             voice.Output.Init(voice.Samples); voice.Send?.Start(); voice.Output.Play(); voices.Add(pad.Id, voice);

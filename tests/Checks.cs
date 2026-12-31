@@ -18,8 +18,32 @@ static class Checks
         a.AddSamples(BitConverter.GetBytes(0.25f), 0, 4); b.AddSamples(BitConverter.GetBytes(0.125f), 0, 4);
         bus.AddMixerInput(Bridge.Stereo(a.ToSampleProvider())); bus.AddMixerInput(Bridge.Stereo(b.ToSampleProvider()));
         float[] result = new float[2]; bus.Read(result, 0, 2); Require(result[0] == 0.375f && result[1] == 0.375f);
-        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.4.0", assets = new[] { new { name = "PichetDeck-0.4-win-x64.zip", digest = "sha256:" + new string('a', 64), id = 1 } } }));
+        using (var listen = new Bridge())
+        {
+            var monitor = listen.MonitorVoice(a.ToSampleProvider());
+            foreach (var (level, toggle, expected) in new[] { (15, false, .15f), (40, false, .4f), (40, true, 0f), (40, true, .4f) })
+            {
+                listen.Adjust(level, toggle); a.AddSamples(BitConverter.GetBytes(1f), 0, 4); monitor.Read(result, 0, 1);
+                Require(Math.Abs(result[0] - expected) < .00001);
+            }
+            Refused(() => listen.Adjust(101, false));
+        }
+        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.5.0", assets = new[] { new { name = "PichetDeck-0.5-win-x64.zip", digest = "sha256:" + new string('a', 64), id = 1 } } }));
         Require(next.Available);
+        var render = new Endpoint("r", "PICHET DECK Mix", false, false, true);
+        var capture = new Endpoint("c", "PICHET DECK Microphone", true, false, true);
+        var physical = new Endpoint("s", "Mic", true, true);
+        var route = new Routing("r", "s", false);
+        Require(PichetAudio.Resolve([render, capture, physical], route) == render);
+        Refused(() => PichetAudio.Resolve([render, physical], route));
+        Refused(() => PichetAudio.Resolve([render, capture, physical], route with { Mic = "c" }));
+        Refused(() => PichetAudio.Resolve([render, capture, physical], route with { Destination = "s" }));
+        Require(!PichetAudio.Identifies("Unrelated", "Mic", true));
+        Require(PichetAudio.Identifies("PICHET DECK Audio", "Microphone (PICHET DECK Audio)", true));
+        var meter = new Performance(); meter.Read(true); await Task.Delay(1300); var readings = meter.Read(true);
+        Require(readings.Ram is >= 0 and <= 100 && readings.Cpu is >= 0 and <= 100);
+        Console.WriteLine(readings);
+        WindowCheck.Run();
         var folder = Directory.CreateTempSubdirectory().FullName;
         var disk = new Disk(folder);
         using var player = new Player(folder);
@@ -35,13 +59,15 @@ static class Checks
         var pad = new Pad("a", "player", "Player", "#ffffff", "Disc3", 2, 2);
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);
         deck.Validate();
+        var badMetric = pad with { Kind = "performance", Metrics = ["invalid"] };
+        Refused(() => new Deck(4, 0, 0, [new Profile("Test", [new Sheet("A", [badMetric])])]).Validate());
         Refused(() => new Box(50, 0, 60, 35).Validate());
         Refused(() => new Paint(Motion: "invalid").Validate());
         Refused(() => new Paint(Image: "../x").Validate());
         var styled = pad with { Wide = new Box(1, 2, 70, 30), Paint = new Paint("#123456", Motion: "wave") };
         var v2 = new Deck(2, 0, 0, [new Profile("Test", [new Sheet("A", [styled])])]); v2.Validate();
         disk.Save(app.Data with { Deck = v2 }); Require(disk.Load().Deck!.Current().Pads.Single() == styled);
-        Refused(() => (deck with { Version = 4 }).Validate());
+        Refused(() => (deck with { Version = 5 }).Validate());
         app.Save(app.Data with { Deck = deck });
         Require(disk.Load().Deck!.Current().Pads.Single() == pad);
         foreach (var op in new[] { "prev", "play", "next" })

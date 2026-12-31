@@ -15,29 +15,13 @@ static class Updates
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         var token = Environment.GetEnvironmentVariable("PICHET_GITHUB_TOKEN");
         var accept = binary ? "application/octet-stream" : "application/vnd.github+json";
-        if (!string.IsNullOrEmpty(token))
-        {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("PichetDeck/" + Current);
-            client.DefaultRequestHeaders.Authorization = new("Bearer", token);
-            client.DefaultRequestHeaders.Accept.ParseAdd(accept);
-            using var response = await client.GetAsync("https://api.github.com/repos/" + Repo + "/" + path, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-            response.EnsureSuccessStatusCode(); await response.Content.CopyToAsync(output, timeout.Token);
-            return;
-        }
-        // Optional authenticated CLI fallback. No token is requested from the CLI.
-        var exe = new[]{
- Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"GitHub CLI","gh.exe"),
- Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","GitHubCLI","bin","gh.exe"),
- Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".pichet-gh","bin","gh.exe")}.First(File.Exists);
-        var start = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.Environment["GH_PROMPT_DISABLED"] = "1";
-        foreach (var a in new[] { "api", "--hostname", "github.com", "-H", "Accept: " + accept, "repos/" + Repo + "/" + path }) start.ArgumentList.Add(a);
-        using var process = Process.Start(start)!;
-        var errors = process.StandardError.ReadToEndAsync();
-        try { await process.StandardOutput.BaseStream.CopyToAsync(output, timeout.Token); await process.WaitForExitAsync(timeout.Token); await errors; }
-        finally { if (!process.HasExited) process.Kill(); }
-        if (process.ExitCode != 0) throw new InvalidOperationException();
+
+        using var client = new HttpClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("PichetDeck/" + Current);
+        if (!string.IsNullOrEmpty(token)) client.DefaultRequestHeaders.Authorization = new("Bearer", token);
+        client.DefaultRequestHeaders.Accept.ParseAdd(accept);
+        using var response = await client.GetAsync("https://api.github.com/repos/" + Repo + "/" + path, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        response.EnsureSuccessStatusCode(); await response.Content.CopyToAsync(output, timeout.Token);
     }
     public static ReleaseInfo Parse(JsonElement json)
     {

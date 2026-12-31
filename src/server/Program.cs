@@ -42,7 +42,7 @@ try
     var app = builder.Build();
     using var player = new Player(root);
     var previous = Path.Combine(root, "deck.json");
-    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.3") && new Disk(root).Load().Deck?.Version < 3) File.Copy(previous, previous + ".pre-0.3");
+    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.4") && new Disk(root).Load().Deck?.Version < 4) File.Copy(previous, previous + ".pre-0.4");
     var controls = new Controls(); var engine = new Engine(new Disk(root), player, controls);
     var library = engine.Data.Clips;
     _ = Task.Run(async () => { foreach (var clip in library) await player.Warm(clip); });
@@ -93,7 +93,7 @@ try
     });
     app.MapGet("/admin/info", () => new { urls, outputs = Player.Outputs() });
 
-    app.MapPost("/admin/install-cable", () => CableInstaller.Open());
+
     app.MapPost("/admin/version", () => Updates.Check());
     app.MapPost("/admin/update", async (string version, HttpContext c) =>
     {
@@ -142,7 +142,7 @@ try
     app.MapPost("/admin/save", async (HttpContext c) =>
     {
         if (c.Request.ContentLength is null or > 1048576) return Results.BadRequest();
-        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 3 };
+        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 4 };
         lock (engine.Gate)
         {
             if (engine.Data.Deck is { } old)
@@ -155,6 +155,31 @@ try
         return Results.Ok();
     });
 
+    app.MapPost("/admin/monitor", (Routing r) =>
+    {
+        lock (engine.Gate)
+        {
+            if (r.Destination != "" && !engine.Active.Any(p => p.Kind == "apps")) throw new InvalidDataException();
+            engine.Listen.Start(r, true);
+        }
+    });
+    app.MapGet("/admin/windows", () => Sharing.List());
+    app.MapPost("/admin/window", (ShareRequest request) =>
+    {
+        lock (engine.Gate)
+        {
+            if (!engine.Active.Any(p => p.Id == request.Id && p.Kind == "window")) throw new InvalidDataException();
+            engine.Share.Set(request);
+        }
+    });
+    app.MapGet("/frame/{id}", (string id, HttpContext c) =>
+    {
+        lock (engine.Gate)
+        {
+            if (!Admin(c) && !engine.Allowed(Key(c))) return Results.StatusCode(403);
+            return Results.Ok(engine.Share.Get(id));
+        }
+    });
     app.MapPost("/admin/route", (Routing r) => { engine.Route(r); });
     app.MapGet("/admin/audio/{id}", (string id) =>
     {
@@ -186,6 +211,7 @@ try
     _ = Task.Run(() => engine.Tick(app.Lifetime.ApplicationStopping));
     if (!service) Tray.Start(Open, app.Lifetime.StopApplication);
     await app.WaitForShutdownAsync();
+    engine.Listen.Dispose();
 }
 catch (Exception ex) { File.WriteAllText(Path.Combine(root, "error.log"), ex.ToString()); if (!service) System.Windows.Forms.MessageBox.Show(ex.Message, "Pichet Deck"); Environment.ExitCode = 1; }
 static bool Private(IPAddress ip) => ip.GetAddressBytes() is [10, _, _, _] or [192, 168, _, _] or [172, >= 16 and <= 31, _, _];

@@ -15,6 +15,9 @@ class Client(string key, bool admin)
 }
 class Engine(Disk disk, Player player, IControls controls)
 {
+    public readonly Bridge Listen = new();
+    public readonly Sharing Share = new();
+    public IEnumerable<Pad> Active => Data.Deck is { } d ? d.Profiles[d.Active].Pages.SelectMany(p => p.Pads) : [];
     public void Route(Routing r)
     {
         lock (Gate)
@@ -28,7 +31,13 @@ class Engine(Disk disk, Player player, IControls controls)
     public Pairing Pair = new();
     readonly List<Client> clients = [];
     int version;
-    public void Save(Store data) { Data = disk.Save(data); version++; }
+    public void Save(Store data)
+    {
+        Data = disk.Save(data);
+        version++;
+        if (Share.Id != null && !Active.Any(p => p.Kind == "window" && p.Id == Share.Id)) Share.Set(null);
+        if (Listen.Route != null && !Active.Any(p => p.Kind == "apps")) Listen.Dispose();
+    }
     public void Decide(Decision d)
     {
         var t = Pair.Pending;
@@ -50,6 +59,7 @@ class Engine(Disk disk, Player player, IControls controls)
             {
                 case "apps":
                     if (c.Op is not ("level" or "toggle") || c.Op == "level" && c.Value == null) throw new InvalidDataException();
+                    if (c.Target == "@monitor") { Listen.Adjust(c.Op == "level" ? c.Value : null, c.Op == "toggle"); break; }
                     Mixer.Sessions(c.Target, c.Op == "level" ? c.Value : null, c.Op == "toggle"); break;
                 case "devices":
                     if (c.Op is not ("input" or "output")) throw new InvalidDataException();
@@ -81,6 +91,7 @@ class Engine(Disk disk, Player player, IControls controls)
     }
     public async Task Tick(CancellationToken ct)
     {
+        var performance = new Performance(); Measures? stats = null;
         AudioState? audio = null; string lastAudio = ""; int n = 0; Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
         while (!ct.IsCancellationRequested)
         {
@@ -88,6 +99,12 @@ class Engine(Disk disk, Player player, IControls controls)
             try
             {
                 lock (Gate) { if (clients.Count == 0) { player.Stop(); continue; } }
+                if (n % 20 == 0)
+                {
+                    Pad[] widgets;
+                    lock (Gate) widgets = Active.Where(p => p.Kind == "performance").ToArray();
+                    stats = widgets.Length == 0 ? null : performance.Read(widgets.Any(p => p.Metrics == null || p.Metrics.Any(k => k is "gpu" or "temp")));
+                }
                 if (n % 8 == 0) { try { audio = Mixer.Snapshot(); } catch { audio = null; } }
                 if (n % 10 == 0) track = await controls.Read().WaitAsync(TimeSpan.FromSeconds(2));
                 if (n++ % 3 == 0) { main = controls.Get(false); mic = controls.Get(true); }
@@ -95,7 +112,8 @@ class Engine(Disk disk, Player player, IControls controls)
                 {
                     if (Pair.Pending?.Until <= DateTime.UtcNow) Pair.Pending = null;
                     if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
-                    var channels = Encode(new { audio, route = player.Bridge.Route });
+                    if (Listen.Lost) Listen.Dispose();
+                    var channels = Encode(new { sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     foreach (var c in clients)
@@ -128,7 +146,21 @@ class Engine(Disk disk, Player player, IControls controls)
                 await ws.SendAsync(System.Text.Encoding.UTF8.GetBytes(msg), WebSocketMessageType.Text, true, end.Token);
         }
         try { await Task.WhenAny(Send(), ws.ReceiveAsync(new ArraySegment<byte>(new byte[128]), end.Token)); }
-        finally { end.Cancel(); lock (Gate) { clients.Remove(c); if (c.Admin && !clients.Any(x => x.Admin) && player.Bridge.Route != null) { Route(new Routing("", "", false)); } player.Stop(null, key); } }
+        finally
+        {
+            end.Cancel();
+            lock (Gate)
+            {
+                clients.Remove(c);
+                if (c.Admin && !clients.Any(x => x.Admin))
+                {
+                    Listen.Dispose();
+                    Share.Set(null);
+                    if (player.Bridge.Route != null) Route(new Routing("", "", false));
+                }
+                player.Stop(null, key);
+            }
+        }
     }
 }
 

@@ -5,7 +5,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import "./free.css";
 import "./studio.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
 import { post, warn, type State } from "./model";
@@ -138,7 +138,7 @@ function Pair({ s, close }: { s: State; close: () => void }) {
             </option>
           ))}
         </select>
-        <h3>Pichet Deck · 0.3.0</h3>
+        <h3>Pichet Deck · 0.4.0</h3>
         <Update />
       </section>
     </div>
@@ -203,43 +203,89 @@ function Remote({ s }: { s: State }) {
       lock?.release();
     };
   }, [awake]);
+  const origin = useRef<React.Touch | null>(null),
+    block = useRef(0);
+  const [tools, show] = useState(false);
+  function turn(delta: number) {
+    set((pages.indexOf(page) + delta + pages.length) % pages.length);
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest("input,select"))
+        return;
+      if (e.key === "ArrowLeft") turn(-1);
+      if (e.key === "ArrowRight") turn(1);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
   return (
-    <div className="remote">
-      <nav>
-        <span className="led" />
-        {pages.map((p, i) => (
-          <button
-            className={p === page ? "active" : ""}
-            key={i}
-            onClick={() => set(i)}
-          >
-            {p.name}
+    <div
+      className="remote"
+      onTouchStartCapture={(e) => {
+        origin.current =
+          e.touches.length === 1 &&
+          !(e.target as HTMLElement).closest(
+            'input,select,.ring,[data-hold="true"]',
+          )
+            ? e.touches[0]
+            : null;
+      }}
+      onTouchEndCapture={(e) => {
+        const a = origin.current;
+        origin.current = null;
+        if (!a) return;
+        const b = e.changedTouches[0],
+          x = b.clientX - a.clientX,
+          y = b.clientY - a.clientY;
+        if (
+          Math.abs(x) > Math.max(80, innerWidth * 0.2) &&
+          Math.abs(x) > 1.7 * Math.abs(y)
+        ) {
+          block.current = Date.now() + 320;
+          turn(x < 0 ? 1 : -1);
+        }
+      }}
+      onClickCapture={(e) => {
+        if (Date.now() < block.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      {(!!navigator.wakeLock || document.fullscreenEnabled) && (
+        <div className="quick">
+          <button aria-label="Options d’affichage" onClick={() => show(!tools)}>
+            <span className="led" />
           </button>
-        ))}
-        <div className="push" />
-        {navigator.wakeLock && (
-          <button
-            aria-label="Garder allumé"
-            className={awake ? "active" : ""}
-            onClick={() => change(!awake)}
-          >
-            <Sun />
-          </button>
-        )}
-        {document.fullscreenEnabled && (
-          <button
-            aria-label="Plein écran"
-            onClick={() =>
-              document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen()
-            }
-          >
-            <Maximize />
-          </button>
-        )}
-      </nav>
-      <Board page={page} s={s} go={set} />
+          {tools && (
+            <>
+              {navigator.wakeLock && (
+                <button
+                  aria-label="Garder allumé"
+                  className={awake ? "active" : ""}
+                  onClick={() => change(!awake)}
+                >
+                  <Sun />
+                </button>
+              )}
+              {document.fullscreenEnabled && (
+                <button
+                  aria-label="Plein écran"
+                  onClick={() =>
+                    document.fullscreenElement
+                      ? document.exitFullscreen()
+                      : document.documentElement.requestFullscreen()
+                  }
+                >
+                  <Maximize />
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      <Board key={pages.indexOf(page)} page={page} s={s} go={set} />
     </div>
   );
 }

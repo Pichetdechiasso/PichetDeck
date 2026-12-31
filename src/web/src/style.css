@@ -526,7 +526,7 @@ main {
     max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
     max(8px, env(safe-area-inset-left));
   display: grid;
-  grid-template-rows: 48px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 3px;
 }
 nav {

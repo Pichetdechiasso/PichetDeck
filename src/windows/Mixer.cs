@@ -1,7 +1,7 @@
 using NAudio.CoreAudioApi;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-record Endpoint(string Id, string Name, bool Input, bool Selected);
+record Endpoint(string Id, string Name, bool Input, bool Selected, bool Pichet = false);
 record ChannelInfo(string Id, string Name, int Volume, bool Muted);
 record AudioState(Endpoint[] Devices, ChannelInfo[] Apps, bool Discord);
 static class Mixer
@@ -16,7 +16,7 @@ static class Mixer
             try { using var device = e.GetDefaultAudioEndpoint(flow, Role.Multimedia); selected = device.ID; } catch { }
             foreach (var device in e.EnumerateAudioEndPoints(flow, DeviceState.Active))
             {
-                using (device) list.Add(new(device.ID, device.FriendlyName, flow == DataFlow.Capture, device.ID == selected));
+                using (device) list.Add(new(device.ID, device.FriendlyName, flow == DataFlow.Capture, device.ID == selected, PichetAudio.Identifies(device.DeviceFriendlyName, device.FriendlyName, flow == DataFlow.Capture)));
             }
         }
         return list.ToArray();

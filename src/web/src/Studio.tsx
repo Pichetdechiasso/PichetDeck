@@ -15,6 +15,7 @@ export type Endpoint = {
   name: string;
   input: boolean;
   selected: boolean;
+  pichet: boolean;
 };
 export type Channel = {
   id: string;
@@ -75,10 +76,13 @@ export function AudioWidget({ p, s }: { p: Pad; s: State }) {
         <small>
           {p.name} · {audio?.apps.length ?? 0}
         </small>
+        {s.monitor && <Fader app={s.monitor} p={p} />}
         {audio?.apps.map((a) => (
           <Fader key={a.id} app={a} p={p} />
         ))}
-        {!audio?.apps.length && <p>Lancez une application audio</p>}
+        {!s.monitor && !audio?.apps.length && (
+          <p>Lancez une application audio</p>
+        )}
       </div>
     );
   if (p.kind === "devices")
@@ -144,8 +148,10 @@ export function AudioWidget({ p, s }: { p: Pad; s: State }) {
 }
 export function Routing({ s, close }: { s: State; close: () => void }) {
   const devices = s.audio?.devices ?? [];
-  const cable = devices.find((d) => !d.input && /^CABLE Input/i.test(d.name));
-  const sources = devices.filter((d) => d.input && !/CABLE/i.test(d.name));
+  const render = devices.find((d) => !d.input && d.pichet);
+  const capture = devices.find((d) => d.input && d.pichet);
+  const ready = !!render && !!capture;
+  const sources = devices.filter((d) => d.input && !d.pichet);
   const [mic, pick] = useState(
     s.route?.mic ??
       sources.find((d) => d.id === localStorage.getItem("studio-mic"))?.id ??
@@ -164,7 +170,7 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
       !active &&
       mic &&
       !confirm(
-        "Activer le micro choisi et envoyer sa voix avec les pads vers CABLE Output ?",
+        "Activer le micro choisi et envoyer sa voix avec les pads vers PICHET DECK Microphone ?",
       )
     )
       return;
@@ -178,7 +184,7 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
         "/admin/route",
         active
           ? { destination: "", mic: "", local: false }
-          : { destination: cable?.id, mic, local },
+          : { destination: render?.id, mic, local },
       );
     } catch {
       warn("Vérifiez la sortie virtuelle et les autorisations du microphone.");
@@ -192,9 +198,27 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
         <button className="close" onClick={close}>
           <X />
         </button>
-        <small>STUDIO / 48 kHz</small>
+        <small>STUDIO / 48 kHz · PCM 16</small>
         <h2>Micro virtuel</h2>
-        {cable || active ? (
+        <div className="driver-status">
+          {[
+            [render, "PICHET DECK Mix"],
+            [capture, "PICHET DECK Microphone"],
+          ].map(([device, label], i) => (
+            <div className="row" key={i}>
+              <AudioLines />
+              <div>
+                <b>{String(label)}</b>
+                <div>{i ? "Entrée pour Discord" : "Sortie du mixeur"}</div>
+              </div>
+              <div className="push" />
+              <span className={device ? "ready" : ""}>
+                {device ? "Détecté" : "Absent"}
+              </span>
+            </div>
+          ))}
+        </div>
+        {ready || active ? (
           <>
             <label>
               Micro de PICHET DECK
@@ -219,7 +243,7 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
               <span>
                 <AudioLines /> Pads
               </span>{" "}
-              → <b>CABLE Output</b>
+              → <b>PICHET DECK Microphone</b>
             </div>
             <label className="listen">
               <input
@@ -231,9 +255,8 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
               Écouter aussi les pads sur le PC
             </label>
             <p>
-              Dans Discord, choisissez{" "}
-              <b>CABLE Output (VB-Audio Virtual Cable)</b> en entrée et votre
-              casque en sortie. Gardez cet éditeur ouvert.
+              Dans Discord, choisissez <b>PICHET DECK Microphone</b> en entrée
+              et votre casque en sortie. Gardez cet éditeur ouvert.
             </p>
             <button
               disabled={busy}
@@ -256,28 +279,22 @@ export function Routing({ s, close }: { s: State; close: () => void }) {
         ) : (
           <>
             <p>
-              Le pilote virtuel est fourni dans l’archive. Autorisez son
-              installation Windows puis redémarrez si demandé.
+              Le pilote PICHET DECK doit exposer les deux périphériques pour
+              activer le mix.
             </p>
-            <button
-              className="orange"
-              onClick={() =>
-                post("/admin/install-cable").catch(() =>
-                  warn("Installation annulée ou indisponible"),
-                )
-              }
+            <p>
+              Préversion 0.4 · Le pilote de développement est non signé. La
+              lecture locale et le mixeur Windows restent disponibles.
+            </p>
+            <a
+              href="https://github.com/Pichetdechiasso/PichetDeck/tree/main/driver"
+              target="_blank"
+              rel="noreferrer"
             >
-              Installer VB-CABLE
-            </button>
+              Suivre le développement du pilote ↗
+            </a>
           </>
         )}
-        <p>
-          VB-CABLE est un donationware de{" "}
-          <a href="https://www.vb-cable.com/" target="_blank" rel="noreferrer">
-            VB-Audio
-          </a>
-          . Toutes les participations sont bienvenues.
-        </p>
       </section>
     </div>
   );
@@ -308,7 +325,7 @@ export function Update() {
         );
       }
     } catch {
-      say("Vérifiez Internet et l’accès au dépôt privé. Voir le guide.");
+      say("Vérifiez Internet et l’accès à GitHub. Voir le guide.");
     } finally {
       wait(false);
     }

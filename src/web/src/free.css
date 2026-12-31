@@ -1,7 +1,6 @@
 .grid.board {
-  display: block;
   position: relative;
-  padding: 0;
+  padding: 4px;
   min-height: 0;
   overflow: auto;
   overflow-x: hidden;
@@ -9,8 +8,9 @@
   isolation: isolate;
 }
 .slot {
-  position: absolute;
-  padding: 4px;
+  position: relative;
+  grid-column: span var(--w);
+  min-height: 0;
   box-sizing: border-box;
   min-width: 0;
 }
@@ -28,40 +28,6 @@
 }
 .slot.chosen {
   z-index: 5;
-}
-.handle {
-  position: absolute;
-  background: var(--hot);
-  border: 2px solid #131519;
-  width: 13px;
-  height: 13px;
-  border-radius: 5px;
-  cursor: nwse-resize;
-}
-.handle::before {
-  content: "";
-  position: absolute;
-  inset: -5px;
-}
-.nw,
-.ne {
-  top: 0;
-}
-.sw,
-.se {
-  bottom: 0;
-}
-.nw,
-.sw {
-  left: 0;
-}
-.ne,
-.se {
-  right: 0;
-}
-.ne,
-.sw {
-  cursor: nesw-resize;
 }
 .coords {
   display: grid;
@@ -204,7 +170,7 @@
     display: none;
   }
 }
-@container (height < 132px) and (width > 210px) {
+@container (height < 132px) {
   .track:has(.artwork) {
     display: flex;
     height: 40%;

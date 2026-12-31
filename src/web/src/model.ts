@@ -58,6 +58,8 @@ export const colors = [
   "#f2f3f5",
 ];
 export const registry = {
+  performance: ["Performances", "Waves"],
+  window: ["Fenêtre", "Gamepad2"],
   apps: ["Mixeur d’apps", "SlidersHorizontal"],
   devices: ["Périphériques", "Headphones"],
   discord: ["Discord", "Gamepad2"],
@@ -87,6 +89,7 @@ export type Paint = {
   shade?: number;
 };
 export type Pad = {
+  metrics?: string[] | null;
   wide?: Box;
   tall?: Box;
   paint?: Paint;
@@ -116,6 +119,9 @@ export type Clip = { id: string; name: string };
 type Level = { value: number; muted: boolean };
 type Device = { id: string; name: string; online: boolean };
 export type State = {
+  sharing?: string | null;
+  stats?: Record<string, number | null>;
+  monitor?: import("./Studio").Channel | null;
   audio?: import("./Studio").StudioState;
   route?: { destination: string; mic: string; local: boolean } | null;
   deck: Deck | null | undefined;
@@ -141,12 +147,28 @@ export function make(kind: Kind, color = 0): Pad {
     color: colors[color],
     width: ["apps", "devices", "discord"].includes(kind)
       ? 3
-      : ["player", "transport", "master", "micLevel", "mix", "dial"].includes(
-            kind,
-          )
+      : [
+            "window",
+            "performance",
+            "player",
+            "transport",
+            "master",
+            "micLevel",
+            "mix",
+            "dial",
+          ].includes(kind)
         ? 2
         : 1,
-    height: ["apps", "devices", "player", "dial"].includes(kind) ? 2 : 1,
+    height: [
+      "apps",
+      "devices",
+      "player",
+      "dial",
+      "window",
+      "performance",
+    ].includes(kind)
+      ? 2
+      : 1,
     mode: "once",
     gain: 80,
     sound: "",
@@ -161,24 +183,6 @@ const board = (): Sheet => ({
 });
 export function dashboard(): Profile {
   const paint = { background: "#172035", image: "aurora" };
-  function tile(
-    kind: Kind,
-    color: number,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    tx: number,
-    ty: number,
-    tw: number,
-    th: number,
-  ) {
-    return {
-      ...make(kind, color),
-      wide: { x, y, w, h },
-      tall: { x: tx, y: ty, w: tw, h: th },
-    };
-  }
   return {
     name: "Studio",
     pages: [
@@ -186,34 +190,33 @@ export function dashboard(): Profile {
         name: "Cockpit",
         paint,
         pads: [
-          tile("player", 0, 1, 2, 43, 61, 2, 1, 96, 26),
-          tile("dial", 0, 44, 2, 26, 61, 2, 27, 48, 29),
-          tile("clock", 6, 70, 2, 29, 25, 50, 27, 48, 12),
-          tile("discord", 5, 70, 27, 29, 36, 50, 39, 48, 17),
-          tile("mic", 2, 1, 63, 17, 35, 2, 56, 31, 20),
-          tile("mute", 1, 18, 63, 17, 35, 33, 56, 33, 20),
+          make("player", 0),
+          { ...make("dial", 0), width: 1 },
+          make("clock", 6),
+          { ...make("discord", 5), width: 1 },
+          make("mic", 2),
+          make("mute", 1),
           {
-            ...tile("nav", 4, 35, 63, 24, 35, 2, 76, 48, 23),
+            ...make("nav", 4),
             name: "Mixeur",
             target: 1,
             icon: "SlidersHorizontal",
           },
           {
-            ...tile("nav", 5, 59, 63, 23, 35, 50, 76, 48, 23),
+            ...make("nav", 5),
             name: "Soundboard",
             target: 2,
             icon: "AudioLines",
           },
-          tile("stop", 3, 82, 63, 17, 35, 66, 56, 32, 20),
         ],
       },
       {
         name: "Mixeur",
         paint,
         pads: [
-          tile("apps", 2, 1, 2, 55, 96, 2, 1, 96, 51),
-          tile("devices", 1, 56, 2, 43, 64, 2, 52, 96, 29),
-          tile("master", 0, 56, 66, 43, 32, 2, 81, 96, 18),
+          { ...make("apps", 2), width: 2, height: 3 },
+          { ...make("devices", 1), width: 2, height: 2 },
+          make("master", 0),
         ],
       },
       { ...board(), paint },
@@ -222,15 +225,30 @@ export function dashboard(): Profile {
 }
 export function upgrade(deck: Deck | null) {
   if (!deck) return starter();
-  if (deck.version >= 3) return deck;
-  const profiles = deck.profiles.slice();
+  if (deck.version >= 4) return deck;
+  const profiles = structuredClone(deck.profiles);
+  for (const profile of profiles)
+    for (const page of profile.pages) {
+      if (page.pads.every((p) => p.wide))
+        page.pads.sort(
+          (a, b) => a.wide!.y - b.wide!.y || a.wide!.x - b.wide!.x,
+        );
+      for (const p of page.pads) {
+        if (p.wide) {
+          p.width = Math.max(1, Math.round(p.wide.w * 0.04));
+          p.height = Math.max(1, Math.round(p.wide.h * 0.03));
+        }
+        delete p.wide;
+        delete p.tall;
+      }
+    }
   if (profiles.length < 32 && !profiles.some((p) => p.name === "Studio"))
     profiles.push(dashboard());
-  return { ...deck, profiles, version: 3 };
+  return { ...deck, profiles, version: 4 };
 }
 export function starter(): Deck {
   return {
-    version: 3,
+    version: 4,
     active: 4,
     page: 0,
     profiles: [

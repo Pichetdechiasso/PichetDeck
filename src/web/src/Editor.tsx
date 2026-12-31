@@ -38,9 +38,9 @@ import {
   type Clip,
   type Kind,
 } from "./model";
-import { Board, axis, layout } from "./Board";
-import { Design, Position } from "./Design";
-import type { Box } from "./model";
+import { Board } from "./Board";
+import { Design } from "./Design";
+import { ExtraSettings } from "./Extras";
 import { Logo } from "./main";
 const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
 function shift<T>(a: T[], i: number, j: number) {
@@ -66,7 +66,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     pads = page.pads,
     p = pads.find((x) => x.id === id) ?? pads[0];
   function save(n: Deck) {
-    n.version = 3;
+    n.version = 4;
     current.current = n;
     set(n);
     status("Enregistrement…");
@@ -81,7 +81,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       });
   }
   useEffect(() => {
-    if (!s.deck || s.deck.version < 3) save(d);
+    if (!s.deck || s.deck.version < 4) save(d);
   }, []);
   useEffect(() => {
     document.querySelector(".chosen")?.scrollIntoView({ block: "nearest" });
@@ -101,13 +101,6 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         values,
       ),
     );
-  }
-  function commit(target: string, b: Box) {
-    change((_, list) => {
-      const boxes = layout(list, portrait);
-      for (const pad of list)
-        pad[axis(portrait)] = pad.id === target ? b : boxes[pad.id];
-    });
   }
   function add(o: Pad) {
     delete o.tall;
@@ -451,16 +444,15 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               s={s}
               edit={edit}
               selected={p?.id}
-              portrait={portrait}
               pick={pick}
-              commit={commit}
+              move={(i, j) => change((_, list) => shift(list, i, j))}
               go={go}
             />
           </div>
         </div>
         <div className="hint">
           {edit
-            ? "Aimantation douce · Alt pour désactiver · Maj pour aligner à 5 %"
+            ? "Glissez une touche sur une autre pour modifier l’ordre"
             : "Test en direct sur ce PC"}
         </div>
       </main>
@@ -509,15 +501,22 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 onChange={(e) => patch({ color: e.target.value })}
               />
             </div>
-            <Position
-              box={layout(pads, portrait)[p.id]}
-              save={(b) => commit(p.id, b)}
-              reset={() =>
-                change((_, list) =>
-                  list.forEach((item) => delete item[axis(portrait)]),
-                )
-              }
-            />
+            <div className="row">
+              {(["width", "height"] as const).map((k) => (
+                <label key={k}>
+                  {k === "width" ? "Colonnes" : "Lignes"}
+                  <select
+                    value={p[k]}
+                    onChange={(e) => patch({ [k]: +e.target.value })}
+                  >
+                    {[1, 2, 3, 4].slice(0, k === "width" ? 4 : 3).map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <ExtraSettings key={p.id} p={p} patch={patch} s={s} />
             <Design paint={p.paint} update={(paint) => patch({ paint })} />
             {p.kind === "sound" && (
               <>
@@ -605,20 +604,19 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 </div>
               </>
             )}
-            <h3>Calques</h3>
+            <h3>Placement</h3>
             <div className="row">
-              {["Arrière", "Avant"].map((name, i) => (
+              {["Reculer", "Avancer"].map((name, i) => (
                 <button
                   key={i}
                   onClick={() => {
                     pick(p.id);
                     change((_, list) => {
-                      for (const vert of [true, false]) {
-                        const boxes = layout(list, vert);
-                        for (const item of list)
-                          item[axis(vert)] = boxes[item.id];
-                      }
-                      shift(list, pads.indexOf(p), i ? list.length - 1 : 0);
+                      shift(
+                        list,
+                        pads.indexOf(p),
+                        pads.indexOf(p) + (i ? 1 : -1),
+                      );
                     });
                   }}
                 >
@@ -654,7 +652,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.3
+        widgets · v0.4 · Aperçu
       </footer>
     </div>
   );

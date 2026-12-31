@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -117,46 +117,39 @@ try {
   }
 
   const chosen = pc.locator(".chosen");
-  async function drag(locator, dx, dy) {
-    const box = await locator.boundingBox();
-    const x = box.x + box.width / 2,
-      y = box.y + box.height / 2;
-    await pc.mouse.move(x, y);
-    await pc.mouse.down();
-    await pc.mouse.move(x + dx, y + dy, { steps: 6 });
-    await pc.mouse.up();
-    await sleep(220);
+  const player = () =>
+    config().deck.profiles[0].pages[0].pads.find((p) => p.kind === "player");
+  await pc.getByLabel("Colonnes").selectOption("1");
+  await pc.getByLabel("Lignes").selectOption("1");
+  await sleep(350);
+  await mobile.waitForFunction(() => {
+    const el = document.querySelector('[data-kind="player"]');
+    return el && el.clientHeight < 150 && el.clientWidth < 260;
+  });
+  if (await mobile.locator(".artwork").count()) {
+    await mobile.locator(".artwork").waitFor();
+    assert(
+      await mobile
+        .locator(".artwork")
+        .evaluate((a) => a.naturalWidth > 0 && a.clientWidth > 18),
+    );
+    await mobile.screenshot({ path: tmpdir() + "/deckmini.png" });
   }
-  const player = () => config().deck.profiles[0].pages[0].pads[0];
-  await drag(chosen.locator(".se"), -55, -38);
-  assert(player().wide.w < 50 && player().wide.h < 66);
-  for (const [corner, x, y] of [
-    ["nw", 7, 7],
-    ["ne", -5, 6],
-    ["sw", 6, -5],
-  ]) {
-    const prev = player().wide;
-    await drag(chosen.locator("." + corner), x, y);
-    assert(player().wide.w < prev.w && player().wide.h < prev.h);
-  }
-  const zone = await pc.locator(".board").boundingBox();
-  await drag(chosen, 3 - (player().wide.x * zone.width) / 100, 0);
-  assert.equal(player().wide.x, 0);
-  const beforeMove = player().wide;
-  await drag(chosen, 18, 14);
-  assert(player().wide.x > beforeMove.x && player().wide.y > beforeMove.y);
-  const wide = player().wide;
-  await pc.getByTitle("Orientation", { exact: true }).click();
-  await drag(chosen.locator(".se"), -23, -16);
-  assert.deepEqual(player().wide, wide);
-  assert(player().tall.w < 100);
-  await pc.getByTitle("Orientation", { exact: true }).click();
+  assert.equal(player().width, 1);
+  assert.equal(player().height, 1);
+  await chosen.dragTo(pc.locator(".slot").nth(1));
+  await sleep(250);
+  assert.equal(config().deck.profiles[0].pages[0].pads[1].id, player().id);
   await pc.getByTitle("Annuler").click();
-  await sleep(200);
-  assert(!player().tall);
+  await sleep(250);
+  assert.equal(config().deck.profiles[0].pages[0].pads[0].id, player().id);
   await pc.getByTitle("Rétablir").click();
-  await sleep(200);
-  assert(player().tall);
+  await sleep(250);
+  assert.equal(config().deck.profiles[0].pages[0].pads[1].id, player().id);
+  await pc.getByTitle("Annuler").click();
+  await sleep(300);
+  await pc.getByTitle("Orientation", { exact: true }).click();
+  await pc.getByTitle("Orientation", { exact: true }).click();
   const panel = pc.locator("aside").last();
   await panel.getByLabel("Animation tactile").selectOption("wave");
   await panel.getByLabel("Fond", { exact: true }).fill("#40253a");
@@ -258,10 +251,13 @@ try {
     }),
     403,
   );
+  assert.equal(await post(mobile, "/admin/monitor", {}), 403);
+  assert.equal(await post(mobile, "/admin/window", {}), 403);
+  assert.equal((await fetch(lan + "/frame/x")).status, 403);
   assert.equal(await post(mobile, "/admin/update?version=99.0.0", {}), 403);
   console.log("PASS trim", clips.length);
   await pc.getByLabel("Profil", { exact: true }).selectOption("4");
-  await mobile.getByText("Cockpit", { exact: true }).waitFor();
+  await mobile.locator('[data-page="Cockpit"]').waitFor();
   await sleep(700);
   await mobile.screenshot({ path: tmpdir() + "/deckcockpit.png" });
   await mobile.locator(".key").filter({ hasText: "Mixeur" }).click();
@@ -283,11 +279,16 @@ try {
     const level = await deckFader.inputValue();
     try {
       await deckFader.fill(level === "86" ? "87" : "86");
-      await sleep(1450);
+      await sleep(1800);
       assert.notEqual(await deckFader.inputValue(), level);
     } finally {
       await deckFader.fill(level);
       await sleep(1150);
+      await mobile.waitForFunction(
+        (v) =>
+          document.querySelector('input[aria-label="PichetDeck"]')?.value === v,
+        level,
+      );
     }
     assert.equal(await deckFader.inputValue(), level);
     console.log("PASS application volume restored");
@@ -295,18 +296,29 @@ try {
   console.log("PASS apps", await mobile.locator(".fader").count());
   await pc.getByText("Micro virtuel", { exact: true }).click();
   await pc.locator(".routing").waitFor();
-  if (process.env.PICHET_TEST_CABLE === "1") {
+  await pc
+    .locator(".routing")
+    .screenshot({ path: tmpdir() + "/deckdriver.png" });
+  assert.equal(
+    await post(pc, "/admin/route", {
+      destination: "missing",
+      mic: "",
+      local: false,
+    }),
+    400,
+  );
+  if (process.env.PICHET_TEST_DRIVER === "1") {
     await pc.locator(".routing select").selectOption("");
     await pc.getByText("Activer le mix").click();
     await pc.getByText("Arrêter le mix").waitFor();
     await sleep(800);
     await pc.getByText("Arrêter le mix").click();
     await pc.getByText("Activer le mix").waitFor();
-    console.log("PASS cable silence");
+    console.log("PASS native driver silence");
   }
   await pc.locator(".routing .close").click();
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
-  await mobile.getByText("Accueil", { exact: true }).waitFor();
+  await mobile.locator('[data-page="Accueil"]').waitFor();
   await sleep(350);
   const master = mobile.locator(".dial input");
   const mic = mobile.locator(".key").filter({ hasText: "Micro" });
@@ -342,8 +354,46 @@ try {
   }
   assert.equal(await post(mobile, "/run", { id: dial, value: 120 }), 400);
 
+  await pc.getByLabel("Profil", { exact: true }).selectOption("3");
+  await pc.getByText("Widgets", { exact: true }).click();
+  await pc.locator("button.item").filter({ hasText: "Performances" }).click();
+  await mobile.locator(".metrics").waitFor();
+  await mobile.waitForFunction(() =>
+    document.querySelector(".metrics")?.textContent.includes("%"),
+  );
+  await pc.getByLabel("Temp. GPU").uncheck();
+  await mobile.waitForFunction(
+    () => document.querySelectorAll(".metrics b").length === 3,
+  );
+  assert.equal(await mobile.locator(".metrics b").count(), 3);
+  await pc.locator("button.item").filter({ hasText: "Fenêtre" }).click();
+  await mobile.getByText("Partage arrêté").waitFor();
+  await pc.getByLabel("Profil", { exact: true }).selectOption("0");
+  await mobile.locator('[data-page="Accueil"]').waitFor();
+  await sleep(500);
   const before = config();
-  await mobile.getByText("Soundboard", { exact: true }).click();
+  await mobile.evaluate(() => {
+    const board = document.querySelector(".board");
+    for (const [type, clientX] of [
+      ["touchstart", 600],
+      ["touchend", 130],
+    ]) {
+      const t = new Touch({
+        identifier: 1,
+        target: board,
+        clientX,
+        clientY: 120,
+      });
+      board.dispatchEvent(
+        new TouchEvent(type, {
+          bubbles: true,
+          touches: type === "touchstart" ? [t] : [],
+          changedTouches: [t],
+        }),
+      );
+    }
+  });
+  await mobile.locator('[data-page="Soundboard"]').waitFor();
   assert.equal(
     await post(mobile, "/run", { id: initial.profiles[0].pages[1].pads[2].id }),
     200,
@@ -352,7 +402,8 @@ try {
   await sleep(550);
   proc = start();
   await sleep(1800);
-  await mobile.getByText("Accueil", { exact: true }).click();
+  await mobile.keyboard.press("ArrowLeft");
+  await mobile.locator('[data-page="Accueil"]').waitFor();
   await mobile.getByText("Test pad", { exact: true }).waitFor();
   await sleep(2200);
   assert.deepEqual(config(), before);

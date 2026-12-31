@@ -252,3 +252,144 @@
 .remote .devices select {
   min-height: 40px;
 }
+
+.driver-status {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.driver-status .row {
+  padding: 16px 12px;
+  background: #1b1d22;
+  font-size: 12px;
+}
+.driver-status .row + .row {
+  border-top: 1px solid var(--line);
+}
+.driver-status svg {
+  color: #ff7740;
+  width: 21px;
+  height: 21px;
+}
+.driver-status b + div {
+  margin-top: 5px;
+  color: #a6afbc;
+}
+.driver-status span {
+  color: #ffab65;
+  font: 11px var(--mono);
+}
+.driver-status .ready {
+  color: #52e6a1;
+}
+.routing .flow {
+  flex-wrap: wrap;
+}
+
+.remote {
+  grid-template-rows: minmax(0, 1fr);
+  overscroll-behavior-x: none;
+}
+.quick {
+  position: fixed;
+  right: max(0px, env(safe-area-inset-right));
+  top: 0;
+  display: flex;
+  z-index: 10;
+  flex-direction: column;
+}
+.quick button:first-child {
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  min-height: 26px;
+  width: 28px;
+  box-shadow: none;
+}
+.quick .led {
+  margin: 0;
+}
+.portrait .slot {
+  grid-column: span min(2, var(--w));
+}
+@media (orientation: portrait) {
+  .remote .slot {
+    grid-column: span min(2, var(--w));
+  }
+}
+.aurora::before {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate(-5%, -4%);
+  }
+  to {
+    transform: translate(6%, 5%);
+    filter: blur(32px) hue-rotate(32deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before {
+    animation: none;
+  }
+}
+.tile:has(.artwork:not([hidden])) .face {
+  padding: 3px;
+  gap: 2px;
+}
+@container (height < 132px) {
+  .track:has(.artwork:not([hidden])) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 45%;
+    gap: 6px;
+  }
+  .track .artwork {
+    width: min(38cqh, 32cqw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .track:has(.artwork) b {
+    font-size: 12px;
+  }
+  .transport button {
+    height: min(45cqh, 44px);
+    min-height: 0;
+  }
+}
+.metrics {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  overflow: auto;
+}
+.metrics div {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  background: #08091166;
+  border-radius: 10px;
+  padding: 7px;
+}
+.metrics b {
+  font: 600 clamp(14px, 10cqw, 26px) "JetBrains Mono Variable";
+  color: var(--tone);
+}
+.previewFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #090a0c;
+}
+.frozen {
+  position: absolute;
+  bottom: 4px;
+  background: #090a0ce6;
+  padding: 4px;
+}

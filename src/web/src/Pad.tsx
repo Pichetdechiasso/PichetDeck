@@ -1,3 +1,4 @@
+import { ExtraTile } from "./Extras";
 import { AudioWidget } from "./Studio";
 import { background } from "./background";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -120,7 +121,8 @@ export function Tile({
     </div>
   );
   let inner;
-  if (["apps", "discord", "devices"].includes(k))
+  if (k === "window" || k === "performance") inner = <ExtraTile p={p} s={s} />;
+  else if (["apps", "discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
   else if (k === "clock") inner = <Clock />;
   else if (k === "text") inner = <strong>{p.name}</strong>;

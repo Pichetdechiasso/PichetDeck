@@ -5,15 +5,15 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Télécharger la V0.3 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.3.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Télécharger la préversion V0.4 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.4.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-![Télécommande en paysage avec la pochette de la session média Windows](docs/cockpit.png)
+![Télécommande en paysage du profil Studio](docs/cockpit.png)
 
 ## Le studio audio
 
-![Mixeur Windows et sélection des périphériques](docs/mixer.png)
+Les captures mobiles utilisent un profil de démonstration sans données personnelles. Changez de page par grand balayage horizontal.
 
 | Page | Commandes |
 | --- | --- |
@@ -21,9 +21,13 @@ Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le n
 | Mixeur | Niveau et sourdine par application, choix des périphériques Windows |
 | Soundboard | Pads, volume des sons et arrêt général |
 
-### Votre voix et vos sons dans la même entrée
+### Retour micro et Discord
 
-Choisissez **Micro virtuel** sur le PC, sélectionnez votre micro et activez le mix. Dans Discord, choisissez **CABLE Output** en entrée. Le pilote Windows standard [VB-CABLE de VB-Audio](https://www.vb-cable.com/) est fourni dans l’archive. VB-CABLE est un donationware, toutes les participations sont bienvenues. [Configurer le micro virtuel](docs/guide.md#micro-virtuel-et-discord).
+La V0.4 propose un **retour micro au casque**, réglable depuis le mixeur. Notre [pilote WaveRT](driver/README.md) est en développement. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
+
+### Nouveaux widgets
+
+Affichez la charge CPU, la RAM et les mesures de votre GPU NVIDIA dans **Performances**. Avec **Fenêtre**, choisissez sur le PC une application à partager avec vos appareils autorisés. Certaines applications réduites ne fournissent que leur dernière image. [Voir les 23 idées de widgets inspirées du XENEON EDGE](docs/xeneon.md).
 
 ### Découper un son
 
@@ -53,28 +57,25 @@ Réglez le volume Windows par glissement, coupez le micro ou changez la sortie d
 </table>
 
 ## Dans l’éditeur
-
-![Aperçu de l’éditeur Windows, de la bibliothèque et des poignées de taille](docs/studio.png)
+![Éditeur et grille automatique](docs/studio.png)
 
 | Geste | Résultat |
 | --- | --- |
-| Glisser le widget | Position libre sur la page |
-| Tirer un coin | Redimensionnement dans les deux axes |
-| Approcher un bord ou un centre | Alignement à 5 pixels près, désactivable avec Alt |
-| Maintenir **Maj** | Alignement par pas de 5 % |
-| Basculer entre portrait et paysage | Deux dispositions indépendantes |
+| Glisser sur un autre widget | Changer l’ordre de placement |
+| Colonnes et lignes | Ajuster la taille de 1 × 1 à 4 × 3 |
+| Grand balayage horizontal | Changer de page |
+| Passer en portrait | Recomposer la grille sur deux colonnes |
 | Choisir un fond et un accent | Couleur, photo, voile et texte adaptés à chaque touche |
 | Choisir une animation | Pression, pulsation, lueur, rebond, onde ou aucune |
 
-![Exemple de couleurs et de placement personnalisés](docs/styles.png)
 
 ## Mises à jour
 
-La roue dentée permet de vérifier la dernière version privée sur GitHub puis de lancer sa mise à jour après confirmation. [Accès et fonctionnement](docs/guide.md#mises-à-jour).
+La roue dentée permet de vérifier la dernière version stable sur GitHub puis de lancer sa mise à jour après confirmation. [Accès et fonctionnement](docs/guide.md#mises-à-jour).
 
 ## En trois étapes
 
-1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.3.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
+1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.4.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

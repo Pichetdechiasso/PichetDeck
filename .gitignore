@@ -9,3 +9,7 @@ release/
 preview/
 *.pfx
 deck.json*
+driver/out/
+release04/
+
+dist/
