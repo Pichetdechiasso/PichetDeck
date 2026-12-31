@@ -82,7 +82,7 @@ export function ExtraSettings({
   const [input, mic] = useState(s.route?.mic ?? ""),
     [output, sink] = useState("");
   const selected = p.metrics ?? keys;
-  if (p.kind === "performance")
+  if (p.kind === "performance" || p.kind === "chart")
     return (
       <>
         <h3>Mesures</h3>

@@ -1,3 +1,4 @@
+import { ToolSettings } from "./Tools";
 import { Routing } from "./Studio";
 import { Trim } from "./Trim";
 import { Scissors, Mic } from "lucide-react";
@@ -66,7 +67,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     pads = page.pads,
     p = pads.find((x) => x.id === id) ?? pads[0];
   function save(n: Deck) {
-    n.version = 4;
+    n.version = 5;
     current.current = n;
     set(n);
     status("Enregistrement…");
@@ -81,7 +82,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       });
   }
   useEffect(() => {
-    if (!s.deck || s.deck.version < 4) save(d);
+    if (!s.deck || s.deck.version < 5) save(d);
   }, []);
   useEffect(() => {
     document.querySelector(".chosen")?.scrollIntoView({ block: "nearest" });
@@ -516,6 +517,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 </label>
               ))}
             </div>
+            <ToolSettings key={"tool" + p.id} p={p} s={s} patch={patch} />
             <ExtraSettings key={p.id} p={p} patch={patch} s={s} />
             <Design paint={p.paint} update={(paint) => patch({ paint })} />
             {p.kind === "sound" && (
@@ -652,7 +654,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.4 · Aperçu
+        widgets · v0.5 · Aperçu
       </footer>
     </div>
   );

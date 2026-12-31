@@ -10,17 +10,13 @@ Directory.CreateDirectory(root);
 int port = int.Parse(Environment.GetEnvironmentVariable("PICHET_PORT") ?? "8750");
 string local = "http://127.0.0.1:" + port;
 bool service = args.Contains("--headless");
-void Open()
-{
-    var chrome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Google\Chrome\Application\chrome.exe");
-    Process.Start(File.Exists(chrome) ? new ProcessStartInfo(chrome, "--app=" + local) : new ProcessStartInfo(local) { UseShellExecute = true });
-}
+using var reopen = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\PichetDeckOpen" + port);
 if (args.Length == 2 && args[0] == "--after" && int.TryParse(args[1], out var pid))
 {
     try { using var prior = Process.GetProcessById(pid); prior.WaitForExit(15000); } catch (ArgumentException) { }
 }
 using var single = new Mutex(false, "Local\\PichetDeck" + port, out var created);
-if (!created) { if (!service) Open(); return; }
+if (!created) { if (!service) reopen.Set(); return; }
 try
 {
     var ips = NetworkInterface.GetAllNetworkInterfaces().Where(i => i.OperationalStatus == OperationalStatus.Up)
@@ -42,7 +38,7 @@ try
     var app = builder.Build();
     using var player = new Player(root);
     var previous = Path.Combine(root, "deck.json");
-    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.4") && new Disk(root).Load().Deck?.Version < 4) File.Copy(previous, previous + ".pre-0.4");
+    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.5") && new Disk(root).Load().Deck?.Version < 5) File.Copy(previous, previous + ".pre-0.5");
     var controls = new Controls(); var engine = new Engine(new Disk(root), player, controls);
     var library = engine.Data.Clips;
     _ = Task.Run(async () => { foreach (var clip in library) await player.Warm(clip); });
@@ -56,7 +52,7 @@ try
         (r.Method != "GET" || c.WebSockets.IsWebSocketRequest) && r.Headers.Origin.ToString() != origin ||
         r.Path.StartsWithSegments("/admin") && !Admin(c)) { c.Response.StatusCode = 403; return; }
         c.Response.Headers["Cache-Control"] = "no-store";
-        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'";
+        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; frame-src https:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
         try { await next(c); }
         catch (Exception e) when (!c.Response.HasStarted)
         {
@@ -142,7 +138,7 @@ try
     app.MapPost("/admin/save", async (HttpContext c) =>
     {
         if (c.Request.ContentLength is null or > 1048576) return Results.BadRequest();
-        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 4 };
+        var d = await c.Request.ReadFromJsonAsync<Deck>(); d!.Validate(); d = d with { Version = 5 };
         lock (engine.Gate)
         {
             if (engine.Data.Deck is { } old)
@@ -155,6 +151,29 @@ try
         return Results.Ok();
     });
 
+    app.MapGet("/ping", (HttpContext c) =>
+    {
+        lock (engine.Gate) return Admin(c) || engine.Allowed(Key(c)) ? Results.NoContent() : Results.StatusCode(403);
+    });
+    app.MapPost("/admin/notifications", (bool enabled) =>
+    {
+        lock (engine.Gate)
+        {
+            if (enabled && !engine.Active.Any(p => p.Kind == "notifications")) throw new InvalidDataException();
+            engine.Notices.Set(enabled);
+        }
+    });
+    app.MapPost("/admin/launcher", async (string id, bool clear, HttpContext c) =>
+    {
+        lock (engine.Gate) if (!engine.Active.Any(p => p.Id == id && p.Kind == "launcher")) throw new InvalidDataException();
+        var path = clear ? null : await engine.Apps.Pick();
+        c.RequestAborted.ThrowIfCancellationRequested();
+        lock (engine.Gate)
+        {
+            if (!engine.Active.Any(p => p.Id == id && p.Kind == "launcher")) throw new InvalidDataException();
+            if (clear || path != null) engine.Apps.Bind(id, path);
+        }
+    });
     app.MapPost("/admin/monitor", (Routing r) =>
     {
         lock (engine.Gate)
@@ -209,7 +228,7 @@ try
     app.MapPost("/run", (Command cmd, HttpContext c) => engine.Run(cmd, Key(c), Admin(c)));
     await app.StartAsync();
     _ = Task.Run(() => engine.Tick(app.Lifetime.ApplicationStopping));
-    if (!service) Tray.Start(Open, app.Lifetime.StopApplication);
+    if (!service) Tray.Start(local, root, reopen, app.Lifetime.StopApplication);
     await app.WaitForShutdownAsync();
     engine.Listen.Dispose();
 }

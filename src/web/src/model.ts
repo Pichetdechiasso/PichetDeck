@@ -22,6 +22,15 @@ import {
   Drum,
   KeyRound,
   Gamepad2,
+  ChartSpline,
+  Rocket,
+  Timer,
+  Video,
+  MessagesSquare,
+  Globe,
+  CloudSun,
+  CalendarDays,
+  Activity,
 } from "lucide-react";
 export const icons = {
   AudioLines,
@@ -47,6 +56,15 @@ export const icons = {
   Drum,
   KeyRound,
   Gamepad2,
+  ChartSpline,
+  Rocket,
+  Timer,
+  Video,
+  MessagesSquare,
+  Globe,
+  CloudSun,
+  CalendarDays,
+  Activity,
 };
 export const colors = [
   "#ff6321",
@@ -57,7 +75,20 @@ export const colors = [
   "#bc98ff",
   "#f2f3f5",
 ];
+export const additions = {
+  chart: ["Courbes de performance", "ChartSpline"],
+  notifications: ["Notifications Windows", "Bell"],
+  launcher: ["Lanceur d’applications", "Rocket"],
+  chrono: ["Chronomètre", "Timer"],
+  youtube: ["YouTube", "Video"],
+  twitch: ["Chat Twitch", "MessagesSquare"],
+  web: ["Page web", "Globe"],
+  weather: ["Météo", "CloudSun"],
+  calendar: ["Calendrier", "CalendarDays"],
+  ping: ["Ping réseau", "Activity"],
+} as const;
 export const registry = {
+  ...additions,
   performance: ["Performances", "Waves"],
   window: ["Fenêtre", "Gamepad2"],
   apps: ["Mixeur d’apps", "SlidersHorizontal"],
@@ -89,6 +120,7 @@ export type Paint = {
   shade?: number;
 };
 export type Pad = {
+  source?: string | null;
   metrics?: string[] | null;
   wide?: Box;
   tall?: Box;
@@ -119,6 +151,12 @@ export type Clip = { id: string; name: string };
 type Level = { value: number; muted: boolean };
 type Device = { id: string; name: string; online: boolean };
 export type State = {
+  offset?: number;
+  history?: Record<string, number | null>[];
+  banners?: string[];
+  listening?: boolean;
+  timers?: Record<string, { elapsed: number; started: number | null }>;
+  launchers?: Record<string, string>;
   sharing?: string | null;
   stats?: Record<string, number | null>;
   monitor?: import("./Studio").Channel | null;
@@ -145,10 +183,18 @@ export function make(kind: Kind, color = 0): Pad {
     name,
     icon,
     color: colors[color],
-    width: ["apps", "devices", "discord"].includes(kind)
+    width: ["web", "youtube", "twitch", "apps", "devices", "discord"].includes(
+      kind,
+    )
       ? 3
       : [
             "window",
+            "chart",
+            "notifications",
+            "chrono",
+            "weather",
+            "calendar",
+            "ping",
             "performance",
             "player",
             "transport",
@@ -160,6 +206,12 @@ export function make(kind: Kind, color = 0): Pad {
         ? 2
         : 1,
     height: [
+      "web",
+      "youtube",
+      "twitch",
+      "chart",
+      "notifications",
+      "calendar",
       "apps",
       "devices",
       "player",
@@ -225,7 +277,8 @@ export function dashboard(): Profile {
 }
 export function upgrade(deck: Deck | null) {
   if (!deck) return starter();
-  if (deck.version >= 4) return deck;
+  if (deck.version >= 4)
+    return deck.version === 4 ? { ...deck, version: 5 } : deck;
   const profiles = structuredClone(deck.profiles);
   for (const profile of profiles)
     for (const page of profile.pages) {
@@ -244,11 +297,11 @@ export function upgrade(deck: Deck | null) {
     }
   if (profiles.length < 32 && !profiles.some((p) => p.name === "Studio"))
     profiles.push(dashboard());
-  return { ...deck, profiles, version: 4 };
+  return { ...deck, profiles, version: 5 };
 }
 export function starter(): Deck {
   return {
-    version: 4,
+    version: 5,
     active: 4,
     page: 0,
     profiles: [

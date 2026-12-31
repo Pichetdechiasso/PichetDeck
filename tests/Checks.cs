@@ -28,7 +28,7 @@ static class Checks
             }
             Refused(() => listen.Adjust(101, false));
         }
-        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.5.0", assets = new[] { new { name = "PichetDeck-0.5-win-x64.zip", digest = "sha256:" + new string('a', 64), id = 1 } } }));
+        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.6.0", assets = new[] { new { name = "PichetDeck-0.6-win-x64.zip", digest = "sha256:" + new string('a', 64), id = 1 } } }));
         Require(next.Available);
         var render = new Endpoint("r", "PICHET DECK Mix", false, false, true);
         var capture = new Endpoint("c", "PICHET DECK Microphone", true, false, true);
@@ -59,6 +59,21 @@ static class Checks
         var pad = new Pad("a", "player", "Player", "#ffffff", "Disc3", 2, 2);
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);
         deck.Validate();
+        Require(new Chrono().Apply("start", 100).Apply("pause", 550).Elapsed == 450);
+        Refused(() => new Chrono().Apply("bad", 50));
+        foreach (var (kind, value) in new[] { ("web", "file:///test"), ("web", "https://127.0.0.1/"), ("launcher", "test.exe"), ("youtube", "invalid"), ("twitch", "a?b") })
+        {
+            var bad = pad with { Kind = kind, Source = value };
+            Refused(() => new Deck(5, 0, 0, [new Profile("Test", [new Sheet("A", [bad])])]).Validate());
+        }
+        var apps = new Launchers(folder);
+        Refused(() => apps.Bind("a", "relative.exe"));
+        apps.Bind("a", Environment.ProcessPath!);
+        Require(new Launchers(folder).Labels()["a"] == Path.GetFileName(Environment.ProcessPath));
+        Refused(() => apps.Launch(new Command("a", Target: "untrusted")));
+        apps.Bind("a", null);
+        Refused(() => apps.Launch(new Command("a")));
+        File.Delete(Path.Combine(folder, "applications.json"));
         var badMetric = pad with { Kind = "performance", Metrics = ["invalid"] };
         Refused(() => new Deck(4, 0, 0, [new Profile("Test", [new Sheet("A", [badMetric])])]).Validate());
         Refused(() => new Box(50, 0, 60, 35).Validate());
@@ -67,7 +82,7 @@ static class Checks
         var styled = pad with { Wide = new Box(1, 2, 70, 30), Paint = new Paint("#123456", Motion: "wave") };
         var v2 = new Deck(2, 0, 0, [new Profile("Test", [new Sheet("A", [styled])])]); v2.Validate();
         disk.Save(app.Data with { Deck = v2 }); Require(disk.Load().Deck!.Current().Pads.Single() == styled);
-        Refused(() => (deck with { Version = 5 }).Validate());
+        Refused(() => (deck with { Version = 6 }).Validate());
         app.Save(app.Data with { Deck = deck });
         Require(disk.Load().Deck!.Current().Pads.Single() == pad);
         foreach (var op in new[] { "prev", "play", "next" })

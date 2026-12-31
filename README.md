@@ -5,15 +5,28 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Télécharger la préversion V0.4 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.4.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Télécharger la préversion V0.5 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.5.0)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
 ![Télécommande en paysage du profil Studio](docs/cockpit.png)
 
+## V0.5 · Dix nouveaux widgets
+
+![Courbes de performance, calendrier, chrono et état de la connexion](docs/widgets05.png)
+
+| Usage | Widgets |
+| --- | --- |
+| Suivre le PC | Courbes CPU, RAM et GPU · Ping du téléphone vers le PC |
+| Gérer son bureau | Lanceur local · Bannières Windows expérimentales |
+| Organiser sa journée | Calendrier mensuel · Chronomètre synchronisé · Météo |
+| Regarder et lire | YouTube · Chat Twitch · Page web HTTPS |
+
+Le nouvel éditeur Windows utilise WebView2 et affiche le même logo que le fichier exécutable et la zone de notification. Le lanceur et le partage des notifications sont configurés sur le PC. Les widgets Internet sont facultatifs. [Configurer les dix widgets](docs/guide.md#widgets-05).
+
 ## Le studio audio
 
-Les captures mobiles utilisent un profil de démonstration sans données personnelles. Changez de page par grand balayage horizontal.
+La capture Studio utilise un profil de démonstration. Les courbes et le délai HTTP proviennent d’un essai local sur PC. Météo fournie par [Open-Meteo](https://open-meteo.com/). Changez de page par grand balayage horizontal.
 
 | Page | Commandes |
 | --- | --- |
@@ -23,7 +36,7 @@ Les captures mobiles utilisent un profil de démonstration sans données personn
 
 ### Retour micro et Discord
 
-La V0.4 propose un **retour micro au casque**, réglable depuis le mixeur. Notre [pilote WaveRT](driver/README.md) est en développement. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
+La V0.5 propose un **retour micro au casque**, réglable depuis le mixeur. Notre [pilote WaveRT](driver/README.md) est en développement. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
 
 ### Nouveaux widgets
 
@@ -57,7 +70,10 @@ Réglez le volume Windows par glissement, coupez le micro ou changez la sortie d
 </table>
 
 ## Dans l’éditeur
+
 ![Éditeur et grille automatique](docs/studio.png)
+
+*Aperçu de la grille introduite en V0.4.*
 
 | Geste | Résultat |
 | --- | --- |
@@ -75,7 +91,7 @@ La roue dentée permet de vérifier la dernière version stable sur GitHub puis 
 
 ## En trois étapes
 
-1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.4.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
+1. **PC** — Décompressez [l’archive Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.5.0) et ouvrez `PichetDeck.exe`. Gardez les fichiers du dossier ensemble.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

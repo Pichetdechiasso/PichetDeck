@@ -1,17 +1,32 @@
-# PICHET DECK 0.4 · préversion
+# PICHET DECK 0.5 · préversion
 
 ## Première utilisation
 
-1. Extrayez tout le ZIP dans un dossier utilisateur. Conservez les fichiers ensemble. Lancez PichetDeck.exe sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. Chrome ouvre une fenêtre dédiée si disponible, sinon utilisez le navigateur par défaut.
+1. Extrayez tout le ZIP dans un dossier utilisateur. Conservez les fichiers ensemble. Lancez PichetDeck.exe sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Quittez toute ancienne instance avant de démarrer la V0.5. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
 5. Touchez ce pad sur le téléphone. Sur le PC, **Tester** rend l’aperçu interactif. **Modifier** revient à l’édition. Le bouton carré d’un pad actif arrête le son. **Tout arrêter** interrompt les sons du deck. Modifiez la sortie dans les paramètres au besoin.
 6. Fermer la fenêtre conserve le serveur. Dans la zone de notification, double-cliquez sur Pichet Deck pour rouvrir ou utilisez le menu **Quitter** pour arrêter le serveur. Le lancement automatique n’est pas activé.
 
+## Widgets 0.5
+
+Ajoutez le widget dans la colonne de gauche, puis réglez-le dans l’inspecteur. **Tester** rend les commandes interactives sur PC.
+
+1. **Courbes de performance** garde jusqu’à 30 mesures espacées d’environ deux secondes. Cochez les séries à afficher. GPU et température nécessitent une carte NVIDIA compatible.
+2. **Notifications Windows** est expérimental. Autorisez le partage sur le PC uniquement sur un réseau de confiance. Les cinq dernières bannières visibles reconnues par UI Automation sont partagées avec tous les appareils autorisés. Cela peut inclure des codes privés. Le mode silencieux, la version de Windows ou une bannière trop brève peuvent empêcher la détection. Aucun accès à l’historique du centre de notifications. Arrêter et effacer ou fermer le dernier éditeur pour couper la diffusion.
+3. **Lanceur d’applications** ouvre le sélecteur Windows sur le PC. Choisissez un programme de confiance. Chaque appareil associé peut alors le démarrer sans arguments. Retirer annule ce droit. Les chemins restent dans applications.json sur le PC et ne sont pas inclus dans les profils.
+4. **Chronomètre** synchronise départ, pause et remise à zéro. Le temps survit aux changements de page, puis se réinitialise à l’arrêt du serveur.
+5. **YouTube** accepte un ID ou une URL de vidéo. Utilisez au moins 200 × 200 pixels pour le lecteur.
+6. **Chat Twitch** accepte un nom de chaîne ou son lien. L’intégration peut nécessiter un domaine HTTPS accepté par Twitch.
+7. **Page web** accepte une adresse HTTPS. Pour ces trois widgets, cliquez sur Appliquer, puis touchez la tuile. En cas de blocage par le site ou d’authentification requise, utilisez la flèche d’ouverture externe. Pour changer de page, balayez hors du contenu intégré.
+8. **Météo** envoie le nom de ville à [Open-Meteo](https://open-meteo.com/) depuis chaque navigateur affichant la tuile. Le premier résultat est retenu. La température et le pictogramme sont actualisés toutes les 15 minutes. Vérifiez les [conditions du service](https://open-meteo.com/en/terms) en cas d’usage commercial.
+9. **Calendrier** affiche le mois local. Les flèches changent le mois et le titre revient à aujourd’hui. Aucune synchronisation avec un agenda privé.
+10. **Ping réseau** mesure le temps aller-retour HTTP vers le PC toutes les trois secondes quand la page est visible. Il inclut le traitement du serveur. Aucun serveur de jeu ou site externe n’est interrogé.
+
 ## Studio
 
-Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.4 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
+Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.5 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
 
 Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droite, hors des curseurs et des boutons à maintien. Sur ordinateur, les flèches gauche et droite changent de page. Le point vert ouvre les options d’affichage disponibles.
 
@@ -49,18 +64,18 @@ Choisissez un fond de page à gauche, puis un fond par bouton à droite. Les ima
 
 Avec le profil Essential, l’accueil regroupe lecteur Windows, volume (glissement horizontal), micro, coupure audio, heure et arrêt des pads. Le lecteur nécessite une session média Windows compatible. La page Soundboard inclut le volume des pads. Le menu Profils en bas à gauche gère les copies et l’export JSON.
 
-Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v4. La prochaine sauvegarde utilise la v4. Utilisez un seul éditeur à la fois.
+Les fichiers restent dans %LOCALAPPDATA%\PichetDeck avec deck.json et les autorisations. L’export des profils ne contient ni fichiers son, ni images, ni autorisations. Sauvegardez le dossier complet après avoir quitté le serveur. L’import JSON remplace tous les profils et accepte les schémas v1 à v5. La prochaine sauvegarde utilise la v5. Utilisez un seul éditeur à la fois.
 
 ## Réseau et accès
 
-L’éditeur est sur http://127.0.0.1:8750. Le téléphone doit utiliser le QR ou le lien réseau et accepter les cookies. Les interfaces IPv4 privées actives sont détectées au démarrage. Après un changement de réseau, relancez le logiciel. Si la page reste inaccessible, vérifiez le réseau invité, l’isolation Wi-Fi et la règle entrante Windows associée à PichetDeck.exe pour votre réseau domestique. Ne désactivez pas le pare-feu. Aucun port de routeur à ouvrir. **Connecter** permet aussi de révoquer un appareil.
+L’éditeur est sur http://127.0.0.1:8750. Le téléphone doit utiliser le QR ou le lien réseau et accepter les cookies. Les interfaces IPv5 privées actives sont détectées au démarrage. Après un changement de réseau, relancez le logiciel. Si la page reste inaccessible, vérifiez le réseau invité, l’isolation Wi-Fi et la règle entrante Windows associée à PichetDeck.exe pour votre réseau domestique. Ne désactivez pas le pare-feu. Aucun port de routeur à ouvrir. **Connecter** permet aussi de révoquer un appareil.
 
 Le mode HTTP local transmet les données et le cookie sans chiffrement. Réservez-le à un réseau de confiance. Pour HTTPS, fournissez un certificat PFX valide pour l’adresse IP locale dont l’autorité est reconnue par le téléphone. L’éditeur de bouclage reste en HTTP. Certaines fonctions tactiles, veille et plein écran dépendent du navigateur. Sur iOS, utilisez la page classique si nécessaire.
 
 Variables d’environnement facultatives à définir avant lancement
 
 - PICHET_PORT choisit le port TCP, 8750 par défaut.
-- PICHET_IP limite l’écoute réseau à une IPv4 privée précise.
+- PICHET_IP limite l’écoute réseau à une IPv5 privée précise.
 - PICHET_PFX et PICHET_PASSWORD indiquent le certificat et son mot de passe.
 - PICHET_CACHE_MB règle le préchargement entre 0 et 256 Mo, 32 par défaut. Les sons décodés de 4 Mo maximum sont chargés en priorité dans l’ordre d’import.
 - PICHET_DATA change le dossier de données. Le journal de démarrage en cas d’erreur est error.log.
@@ -76,7 +91,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.5.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests

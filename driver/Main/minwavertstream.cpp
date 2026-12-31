@@ -5,6 +5,7 @@
 #include "minwavert.h"
 #include "minwavertstream.h"
 #include "PichetBus.h"
+#include "FrameClock.h"
 PichetBus g_Pichet{};
 #define MINWAVERTSTREAM_POOLTAG 'SRWM'
 
@@ -764,7 +765,8 @@ NTSTATUS CMiniportWaveRTStream::GetReadPacket
     ULONGLONG linearPositionOfAvailablePacket = packetCounter * (m_ulDmaBufferSize / m_ulNotificationsPerBuffer);
     // Need to divide by (1000 * 10000 because m_ulDmaMovementRate is average bytes per sec
     ULONGLONG carryForwardBytes = (hnsElapsedTimeCarryForward * m_ulDmaMovementRate) / 10000000;
-    ULONGLONG deltaLinearPosition = ullLinearPosition + carryForwardBytes - linearPositionOfAvailablePacket;
+    ULONGLONG deltaLinearPosition = (ullLinearPosition + carryForwardBytes > linearPositionOfAvailablePacket) ?
+        ullLinearPosition + carryForwardBytes - linearPositionOfAvailablePacket : 0;
     ULONGLONG deltaTimeInHns = deltaLinearPosition * 10000000 / m_ulDmaMovementRate;
     ULONGLONG timeOfAvailablePacketInHns = ullDmaTimeStamp - deltaTimeInHns;
     ULONGLONG timeOfAvailablePacketInQpc = timeOfAvailablePacketInHns * m_ullPerformanceCounterFrequency.QuadPart / 10000000;
@@ -1063,6 +1065,8 @@ NTSTATUS CMiniportWaveRTStream::SetState
                 // Acquire stream resources
             }
             KeAcquireSpinLock(&m_PositionSpinLock, &oldIrql);
+            m_byteDisplacementCarryForward = 0;
+            m_hnsElapsedTimeCarryForward = 0;
             // Reset DMA
             m_llPacketCounter = 0;
             m_ullPlayPosition = 0;
@@ -1180,25 +1184,12 @@ VOID CMiniportWaveRTStream::UpdatePosition
     // Convert ticks to 100ns units.
     LONGLONG  hnsCurrentTime = KSCONVERT_PERFORMANCE_TIME(m_ullPerformanceCounterFrequency.QuadPart, ilQPC);
 
-    // Calculate the time elapsed since the last call to GetPosition() or since the
-    // DMA engine started.  Note that the division by 10000 to convert to milliseconds
-    // may cause us to lose some of the time, so we will carry the remainder forward
-    // to the next GetPosition() call.
-    //
-    ULONG TimeElapsedInMS = (ULONG)(hnsCurrentTime - m_ullDmaTimeStamp + m_hnsElapsedTimeCarryForward)/10000;
-
-    // Carry forward the remainder of this division so we don't fall behind with our position too much.
-    //
-    m_hnsElapsedTimeCarryForward = (hnsCurrentTime - m_ullDmaTimeStamp + m_hnsElapsedTimeCarryForward) % 10000;
-
-    // Calculate how many bytes in the DMA buffer would have been processed in the elapsed
-    // time.  Note that the division by 1000 to convert to milliseconds may cause us to
-    // lose some bytes, so we will carry the remainder forward to the next GetPosition() call.
-    //
-    // need to divide by 1000 because m_ulDmaMovementRate is average bytes per sec.
-
-    ULONG ByteDisplacement = ((m_ulDmaMovementRate * TimeElapsedInMS) + m_byteDisplacementCarryForward) / 1000 ;
-    m_byteDisplacementCarryForward = ((m_ulDmaMovementRate * TimeElapsedInMS) + m_byteDisplacementCarryForward) % 1000;
+    if (hnsCurrentTime < 0 || static_cast<ULONGLONG>(hnsCurrentTime) < m_ullDmaTimeStamp) return;
+    const auto movement = FrameClock::Advance(hnsCurrentTime - m_ullDmaTimeStamp,
+        static_cast<unsigned>(m_byteDisplacementCarryForward));
+    ULONG ByteDisplacement = movement.bytes;
+    m_byteDisplacementCarryForward = movement.fraction;
+    m_hnsElapsedTimeCarryForward = movement.fraction / 48000;
 
     // Increment presentation position even after last buffer is rendered.
     m_ullPresentationPosition += ByteDisplacement;

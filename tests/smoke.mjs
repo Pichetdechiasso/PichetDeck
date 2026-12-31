@@ -1,3 +1,4 @@
+import { widgets } from "./widgets.mjs";
 import { chromium } from "../src/web/node_modules/playwright/index.mjs";
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
@@ -7,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.5.0/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -368,6 +369,7 @@ try {
   assert.equal(await mobile.locator(".metrics b").count(), 3);
   await pc.locator("button.item").filter({ hasText: "Fenêtre" }).click();
   await mobile.getByText("Partage arrêté").waitFor();
+  await widgets(pc, mobile, post);
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
   await mobile.locator('[data-page="Accueil"]').waitFor();
   await sleep(500);

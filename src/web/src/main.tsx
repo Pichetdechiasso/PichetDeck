@@ -138,7 +138,7 @@ function Pair({ s, close }: { s: State; close: () => void }) {
             </option>
           ))}
         </select>
-        <h3>Pichet Deck · 0.4.0</h3>
+        <h3>Pichet Deck · 0.5.0</h3>
         <Update />
       </section>
     </div>
@@ -317,11 +317,18 @@ function App() {
       );
       ws.onmessage = (e) => {
         const data = JSON.parse(e.data);
+        if (data.serverTime) data.offset = data.serverTime - Date.now();
         if (data.pending) show(true);
         set((old) => ({ ...old, ...data }));
         status(true);
       };
       ws.onclose = () => {
+        set((old) => ({
+          ...old,
+          listening: false,
+          banners: [],
+          sharing: null,
+        }));
         status(false);
         setTimeout(connect, 1200);
       };

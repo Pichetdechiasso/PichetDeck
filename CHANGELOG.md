@@ -1,3 +1,7 @@
+# 0.5.0 · Préversion
+
+Dix widgets supplémentaires, éditeur natif WebView2 avec icônes Windows et favicon, lectures audio asynchrones. Horloge du pilote WaveRT à la trame près. La capture des bannières reste expérimentale et le pilote non signé.
+
 # 0.4.0 · Préversion
 
 Retour à la grille, migration avec copie de sécurité, pochette en 1 × 1, fond Studio animé, balayage et icône Windows. Retour micro local, Performances, partage de fenêtre et accès GitHub public. Suppression du composant VB-CABLE dans cette version. Pilote propre en développement, non signé et non installé.

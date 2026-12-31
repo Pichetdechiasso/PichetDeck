@@ -15,6 +15,9 @@ class Client(string key, bool admin)
 }
 class Engine(Disk disk, Player player, IControls controls)
 {
+    public readonly Launchers Apps = new(disk.Folder);
+    public readonly Banners Notices = new();
+    readonly Dictionary<string, Chrono> timers = [];
     public readonly Bridge Listen = new();
     public readonly Sharing Share = new();
     public IEnumerable<Pad> Active => Data.Deck is { } d ? d.Profiles[d.Active].Pages.SelectMany(p => p.Pads) : [];
@@ -35,6 +38,10 @@ class Engine(Disk disk, Player player, IControls controls)
     {
         Data = disk.Save(data);
         version++;
+        var pads = Data.Deck?.Profiles.SelectMany(p => p.Pages).SelectMany(p => p.Pads).ToArray() ?? [];
+        foreach (var id in Apps.Labels().Keys) if (!pads.Any(p => p.Kind == "launcher" && p.Id == id)) Apps.Bind(id, null);
+        foreach (var id in timers.Keys.ToArray()) if (!pads.Any(p => p.Kind == "chrono" && p.Id == id)) timers.Remove(id);
+        if (!Active.Any(p => p.Kind == "notifications")) Notices.Set(false);
         if (Share.Id != null && !Active.Any(p => p.Kind == "window" && p.Id == Share.Id)) Share.Set(null);
         if (Listen.Route != null && !Active.Any(p => p.Kind == "apps")) Listen.Dispose();
     }
@@ -54,9 +61,11 @@ class Engine(Disk disk, Player player, IControls controls)
             if (!admin && !Allowed(key)) throw new UnauthorizedAccessException();
             var b = Data.Deck!.Profiles[Data.Deck.Active].Pages.SelectMany(page => page.Pads).Single(x => x.Id == c.Id);
             var kind = b.Kind switch { "action" => b.Action, "player" or "transport" when c.Op is "prev" or "play" or "next" => c.Op, _ => b.Kind };
-            if (kind != "sound" && b.Kind is not ("player" or "transport" or "apps" or "devices" or "discord") && c.Op != "") throw new InvalidDataException();
+            if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord") && c.Op != "") throw new InvalidDataException();
             switch (kind)
             {
+                case "launcher": Apps.Launch(c); break;
+                case "chrono": if (c.Target != "" || c.Value != null) throw new InvalidDataException(); timers[b.Id] = timers.GetValueOrDefault(b.Id, new Chrono()).Apply(c.Op, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); break;
                 case "apps":
                     if (c.Op is not ("level" or "toggle") || c.Op == "level" && c.Value == null) throw new InvalidDataException();
                     if (c.Target == "@monitor") { Listen.Adjust(c.Op == "level" ? c.Value : null, c.Op == "toggle"); break; }
@@ -91,36 +100,61 @@ class Engine(Disk disk, Player player, IControls controls)
     }
     public async Task Tick(CancellationToken ct)
     {
+        var history = new Queue<Measures>();
         var performance = new Performance(); Measures? stats = null;
-        AudioState? audio = null; string lastAudio = ""; int n = 0; Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
+        AudioState? audio = null; string lastAudio = ""; long sensorsAt = 0, audioAt = 0, mediaAt = 0, noticeAt = 0, levelsAt = 0;
+        Task<Track?>? mediaRead = null;
+        Task<AudioState>? audioRead = null;
+        Task<(Level?, Level?)>? levelsRead = null;
+        Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
         while (!ct.IsCancellationRequested)
         {
             await Task.Delay(100, ct);
             try
             {
                 lock (Gate) { if (clients.Count == 0) { player.Stop(); continue; } }
-                if (n % 20 == 0)
+                var now = Environment.TickCount64;
+                if (now >= sensorsAt)
                 {
                     Pad[] widgets;
-                    lock (Gate) widgets = Active.Where(p => p.Kind == "performance").ToArray();
+                    lock (Gate) widgets = Active.Where(p => p.Kind is "performance" or "chart").ToArray();
+                    sensorsAt = now + (widgets.Length == 0 ? 500 : 2000);
                     stats = widgets.Length == 0 ? null : performance.Read(widgets.Any(p => p.Metrics == null || p.Metrics.Any(k => k is "gpu" or "temp")));
+                    if (stats == null) history.Clear(); else { history.Enqueue(stats); if (history.Count > 30) history.Dequeue(); }
                 }
-                if (n % 8 == 0) { try { audio = Mixer.Snapshot(); } catch { audio = null; } }
-                if (n % 10 == 0) track = await controls.Read().WaitAsync(TimeSpan.FromSeconds(2));
-                if (n++ % 3 == 0) { main = controls.Get(false); mic = controls.Get(true); }
+                if (now >= noticeAt) { noticeAt = now + 1000; lock (Gate) Notices.Sample(); }
+                // Slow COM calls must not hold up WebSocket updates. At most one read per source.
+                if (audioRead is { IsCompleted: true })
+                {
+                    var job = audioRead; audioRead = null;
+                    try { audio = await job; } catch { audio = null; }
+                }
+                if (mediaRead is { IsCompleted: true })
+                {
+                    var job = mediaRead; mediaRead = null;
+                    try { track = await job; } catch { track = null; }
+                }
+                if (levelsRead is { IsCompleted: true })
+                {
+                    var job = levelsRead; levelsRead = null;
+                    try { (main, mic) = await job; } catch { main = mic = null; }
+                }
+                if (now >= audioAt && audioRead == null) { audioAt = now + 800; audioRead = Task.Run(() => Mixer.Snapshot()); }
+                if (now >= mediaAt && mediaRead == null) { mediaAt = now + 1000; mediaRead = Task.Run(() => controls.Read()); }
+                if (now >= levelsAt && levelsRead == null) { levelsAt = now + 300; levelsRead = Task.Run(() => (controls.Get(false), controls.Get(true))); }
                 lock (Gate)
                 {
                     if (Pair.Pending?.Until <= DateTime.UtcNow) Pair.Pending = null;
                     if (player.Bridge.Lost) { Route(new Routing("", "", false)); }
                     if (Listen.Lost) Listen.Dispose();
-                    var channels = Encode(new { sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
+                    var channels = Encode(new { history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     foreach (var c in clients)
                     {
                         var role = c.Admin ? "editor" : Allowed(c.Key) ? "remote" : Pair.Pending?.Hash == c.Key ? "waiting" : "guest";
                         bool fresh = c.Role != role;
-                        if (fresh) c.Push(Encode(new { role }));
+                        if (fresh) c.Push(Encode(new { role, serverTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }));
                         c.Role = role;
                         if (role is "guest" or "waiting") continue;
                         if (fresh || c.Version != version) c.Push(Encode(new { deck = Data.Deck, clips = c.Admin ? Data.Clips : null, output = Data.Output }));
@@ -131,7 +165,7 @@ class Engine(Disk disk, Player player, IControls controls)
                     lastAudio = channels; live = next; lastAdmin = adm;
                 }
             }
-            catch (Exception e) { n++; Console.Error.WriteLine(e.Message); }
+            catch (Exception e) { Console.Error.WriteLine(e.Message); }
         }
     }
     static string Encode(object value) => JsonSerializer.Serialize(value, Disk.Json);
@@ -155,7 +189,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 if (c.Admin && !clients.Any(x => x.Admin))
                 {
                     Listen.Dispose();
-                    Share.Set(null);
+                    Notices.Set(false); Share.Set(null);
                     if (player.Bridge.Route != null) Route(new Routing("", "", false));
                 }
                 player.Stop(null, key);

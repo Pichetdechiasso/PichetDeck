@@ -1,3 +1,11 @@
+# V0.5 · Préversion
+
+Le scénario Chrome sur le réseau local de test passe pour les huit tailles de référence et les dix nouveaux widgets. La suite teste les contrôles du chrono sur deux clients, la navigation dans les mois, la mesure HTTP, les refus de configuration depuis le téléphone et les URL générées. Les réponses aux requêtes externes sont simulées dans cette suite. Une capture indépendante avec Open-Meteo en direct montre les valeurs du PC et de la météo pour Paris, avec un navigateur sur le PC. Le délai HTTP n’est pas une mesure Wi-Fi réelle.
+
+Fenêtre WinForms lancée avec WebView2 et dossier temporaire. Les requêtes Windows WM_GETICON pour les deux tailles ont renvoyé le pixel orange #ff6321 du logo. Le profil de test est apparu sur disque. Le test de texte UI Automation fonctionne sur une fenêtre synthétique. Le shell de ce PC n’a pas affiché la bannière d’essai, la détection de vraies notifications reste à valider. Test d’association locale et refus d’arguments fourni, aucun programme utilisateur lancé par le test. YouTube, Twitch et les sites tiers restent à vérifier en conditions réelles sur téléphone.
+
+Le pilote passe les tests du bus, 20 000 transferts et 100 000 intervalles de l’horloge, la compilation x64, InfVerif et Inf2Cat. Il reste non signé et non chargé. Aucune mesure de latence audio du pilote ni conversation Discord validée.
+
 # V0.4 · Préversion
 
 Windows x64, .NET 10 et Chrome avec port de test 18750. Les tests de domaine vérifient le mixage et le gain du retour micro sur des échantillons synthétiques, le schéma, les refus et les données persistées. Test de fenêtre WinForms dédiée ouverte puis réduite et retrait du partage. Observation sur ce PC de valeurs réelles CPU, RAM, GPU et 67 °C sur la première carte NVIDIA.

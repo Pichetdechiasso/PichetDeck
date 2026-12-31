@@ -12,6 +12,7 @@ struct PichetBus {
     void Initialize() {
         KeInitializeSpinLock(&lock);
         render = capture = restricted = false;
+        updated = 0;
         queue.Reset();
     }
 

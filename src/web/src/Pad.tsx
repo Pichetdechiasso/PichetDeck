@@ -1,3 +1,5 @@
+import { Tool } from "./Tools";
+import { additions } from "./model";
 import { ExtraTile } from "./Extras";
 import { AudioWidget } from "./Studio";
 import { background } from "./background";
@@ -121,7 +123,9 @@ export function Tile({
     </div>
   );
   let inner;
-  if (k === "window" || k === "performance") inner = <ExtraTile p={p} s={s} />;
+  if (Object.hasOwn(additions, k)) inner = <Tool p={p} s={s} edit={edit} />;
+  else if (k === "window" || k === "performance")
+    inner = <ExtraTile p={p} s={s} />;
   else if (["apps", "discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
   else if (k === "clock") inner = <Clock />;

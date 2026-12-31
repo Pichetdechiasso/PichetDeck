@@ -1,3 +1,7 @@
+# Relais 0.5.0
+
+Version publique de test dans dist/0.5.0/release. Le profil passe au schéma 5 avec copie deck.json.pre-0.5. L’éditeur utilise WebView2 dans Tray.cs. Voir docs/guide.md et docs/validation.md. Le pilote reste un prototype de laboratoire. Priorités suivantes, vérifier les bannières sur des versions différentes de Windows, tester les lecteurs distants sur téléphone HTTPS et valider le pilote sur machine dédiée.
+
 # Relais 0.4.0
 
 Dépôt public confirmé par le propriétaire. Préversion Windows dans dist/release. Voir docs/validation.md pour les vérifications, docs/guide.md pour le déploiement, driver/README.md pour le WDK. Serveur au port 8750 et test isolé sur 18750. Le bouton GitHub regarde uniquement la dernière stable et fonctionne sans CLI.

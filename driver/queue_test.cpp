@@ -1,3 +1,4 @@
+#include "Inc/FrameClock.h"
 #include "Inc/PcmQueue.h"
 #include <cassert>
 #include <deque>
@@ -14,6 +15,18 @@ void KeReleaseSpinLock(int* n,int) { assert(*n); *n=0; }
 ULONGLONG KeQueryInterruptTime() {return tick;}
 #include "Inc/PichetBus.h"
 int main() {
+    unsigned carry = 0;
+    ULONGLONG total = 0, bytes = 0;
+    for (unsigned i = 0; i < 100000; ++i) {
+        const unsigned delta = (i * 3719) % 31007;
+        auto move = FrameClock::Advance(delta, carry);
+        total += delta; bytes += move.bytes; carry = move.fraction;
+        assert(bytes == total * 48000 / 10000000 * 4);
+        assert(move.bytes % 4 == 0);
+    }
+    assert(FrameClock::Advance(600000000ULL,0).bytes == 60*192000);
+    assert(FrameClock::Advance(~0ULL,0).bytes == 600*192000);
+    puts("PASS: 100000 sub-millisecond clock steps, 60s gap and suspension bound");
     PichetBus bus{};
     bus.Initialize();
     unsigned char frame[]={1,2,3,4}, out[4]={};
