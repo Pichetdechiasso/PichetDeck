@@ -1,8 +1,12 @@
 # PICHET DECK 0.6 · préversion
 
+## Gestes sur téléphone
+
+Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le navigateur peut refuser le plein écran. Utilisez alors le bouton dédié si disponible. L’onde respecte la réduction des animations.
+
 ## Première utilisation
 
-1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.0-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.2-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
@@ -44,9 +48,9 @@ Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droi
 
 ## Micro virtuel et Discord
 
-Le prototype du pilote maison n’est pas signé. Il n’est ni installé ni inclus dans l’installateur. **L’entrée Discord PICHET DECK Microphone reste indisponible sur une installation standard.** Pour conserver votre ancien routage, restez sur la 0.3 avec sa configuration.
+Avec VB-CABLE de VB-Audio installé, PICHET DECK détecte CABLE Input et CABLE Output. Le pilote maison reste exclu.
 
-Le mode automatique est activé par défaut avec les pads seuls. Il n’ouvre pas votre micro physique sans votre choix. Une fois le pilote validé et installé en laboratoire, le panneau **Micro virtuel** vérifie les deux périphériques. Choisissez le micro physique ou les pads seuls. Le mix doit entrer dans PICHET DECK Mix et ressortir par PICHET DECK Microphone dans Discord. Gardez le casque comme sortie et l’éditeur ouvert. Vérifiez le seuil d’activation et la suppression du bruit dans Discord.
+Le mode automatique est activé par défaut avec les pads seuls. Il n’ouvre pas votre micro physique sans votre choix. Le panneau **Micro virtuel** vérifie les deux périphériques. Choisissez le micro physique ou les pads seuls. Le mix doit entrer dans CABLE Input et ressortir par CABLE Output dans Discord. Gardez le casque comme sortie et l’éditeur ouvert. Vérifiez le seuil d’activation et la suppression du bruit dans Discord.
 
 Les boutons Discord utilisent les raccourcis Windows Ctrl+Maj+M et Ctrl+Maj+D et tentent d’activer la fenêtre Discord. Le client Discord doit avoir une fenêtre ouverte. En cas de refus de focus, affichez-la manuellement. Aucun état muet Discord n’est déduit. [Raccourcis Discord](https://support.discord.com/hc/en-us/articles/225977308--Windows-Discord-Hotkeys).
 
@@ -100,7 +104,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.6.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.6.2/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests

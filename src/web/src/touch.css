@@ -1,0 +1,85 @@
+.rippleDeck,
+.zoomDeck {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  left: 0;
+  top: 0;
+}
+.rippleDeck {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.rippleDeck.pressed {
+  opacity: 1;
+  transition: opacity 0.08s;
+}
+.rippleDeck:before,
+.rippleDeck:after {
+  content: "";
+  position: absolute;
+  inset: -115px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ff762521,
+    transparent 46%,
+    #ffb16b33 66%,
+    #ffd1aa77 69%,
+    transparent 71%
+  );
+  animation: deckwave 1.28s ease-out infinite;
+  animation-play-state: paused;
+}
+.rippleDeck:after {
+  animation-delay: -0.64s;
+}
+.rippleDeck.pressed:before,
+.rippleDeck.pressed:after {
+  animation-play-state: running;
+}
+@keyframes deckwave {
+  from {
+    transform: scale(0.12);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rippleDeck {
+    display: none;
+  }
+}
+.zoomDeck {
+  transform: translate(-50%, -50%);
+  background: #15171c;
+  border: 2px solid #ff792b;
+  box-shadow: 0 6px 26px #0009;
+  border-radius: 18px;
+  color: white;
+  font:
+    700 24px/52px "JetBrains Mono Variable",
+    monospace;
+  text-align: center;
+  width: 104px;
+}
+.zoomDeck:before {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: #ff792b;
+  transform: rotate(45deg);
+  z-index: -1;
+}
+.zoomDeck.below:before {
+  top: -7px;
+  bottom: auto;
+}

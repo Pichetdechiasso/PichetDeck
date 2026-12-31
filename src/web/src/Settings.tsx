@@ -221,7 +221,10 @@ function Virtual({
         change={(v) => save({ virtualMic: v })}
       />
       <div className="driver-status">
-        {["PICHET DECK Mix", "PICHET DECK Microphone"].map((n, i) => (
+        {[
+          render?.name ?? "Sortie vers le mix",
+          capture?.name ?? "Micro virtuel",
+        ].map((n, i) => (
           <div className="row" key={n}>
             <AudioLines />
             {n}
@@ -231,11 +234,24 @@ function Virtual({
         ))}
       </div>
       <p>
-        {!render || !capture
-          ? "En attente du pilote signé. Le prototype de développement n’est pas installé."
-          : s.route
-            ? "Mix actif · Dans Discord, sélectionnez PICHET DECK Microphone comme entrée."
-            : "Mix arrêté"}
+        {!render || !capture ? (
+          <>
+            Installez{" "}
+            <a
+              href="https://vb-audio.com/Cable/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              VB-CABLE de VB-Audio
+            </a>{" "}
+            séparément, puis redémarrez Windows. Gardez votre casque comme
+            sortie Windows.
+          </>
+        ) : s.route ? (
+          `Mix actif · Dans Discord, sélectionnez ${capture.name} comme entrée. ${prefs.source ? "Voix et sons" : "Sons seuls · Choisissez votre micro ci-dessous pour ajouter votre voix."}`
+        ) : (
+          "Mix arrêté"
+        )}
       </p>
       <Device
         label="Voix ajoutée au mix"
@@ -463,6 +479,9 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
                     </div>
                   ))}
                   <div className="row">
+                    <button onClick={() => go("Micro virtuel")}>
+                      Configurer Discord
+                    </button>
                     <button onClick={play}>
                       <Volume2 />
                       Tester le son
@@ -524,7 +543,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               {page === pages[3] && <Virtual s={s} prefs={prefs} save={save} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.6.0</p>
+                  <p>Version installée · 0.6.2</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

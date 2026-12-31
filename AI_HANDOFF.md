@@ -1,3 +1,7 @@
+# 0.6.2 · Préversion
+
+Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le pilote de laboratoire reste exclu de la distribution.
+
 # Pilote 0.6.1 en développement
 
 Voir driver/README.md. CAB local non signé. Essais noyau, signature Microsoft et validation du bundle complet en attente. Application publique inchangée.

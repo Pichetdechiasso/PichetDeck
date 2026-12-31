@@ -5,9 +5,13 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.6 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.0/PichetDeck-0.6.0-Setup.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.6 pour Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.2/PichetDeck-0.6.2-Setup.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
+
+## V0.6.2 · Mix Discord et gestes tactiles
+
+Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curseurs. Demande de plein écran au premier geste compatible. Dans Micro virtuel, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez CABLE Output. Le paquet public nécessite [VB-CABLE de VB-Audio](https://vb-audio.com/Cable/) installé séparément.
 
 ## V0.6 · 20 cases par écran
 
@@ -44,7 +48,7 @@ La capture Studio utilise un profil de démonstration. Les courbes et le délai 
 
 ### Retour micro et Discord
 
-La V0.5 propose un **retour micro au casque**, réglable depuis le mixeur. Le [pilote WaveRT 0.6.1](driver/README.md) et son intégration Windows sont en cours de validation. Le pilote reste absent de l’installateur public. La nouvelle entrée Discord nécessite un pilote signé et reste indisponible sur une installation standard. Si vous utilisez le routage de la V0.3, conservez cette version.
+La V0.5 propose un **retour micro au casque**, réglable depuis le mixeur. Le [pilote WaveRT 0.6.1](driver/README.md) et son intégration Windows sont en cours de validation. Le pilote reste absent de l’installateur public.
 
 ### Nouveaux widgets
 
@@ -97,7 +101,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.0/PichetDeck-0.6.0-Setup.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.2/PichetDeck-0.6.2-Setup.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

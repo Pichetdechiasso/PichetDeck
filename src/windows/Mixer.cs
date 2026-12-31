@@ -6,6 +6,12 @@ record ChannelInfo(string Id, string Name, int Volume, bool Muted);
 record AudioState(Endpoint[] Devices, ChannelInfo[] Apps, bool Discord);
 static class Mixer
 {
+    public static bool IsDefaultOutput(string id)
+    {
+        using var e = new MMDeviceEnumerator();
+        using var device = e.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+        return device.ID == id;
+    }
     public static Endpoint[] Devices()
     {
         using var e = new MMDeviceEnumerator();

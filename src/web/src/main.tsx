@@ -1,3 +1,4 @@
+import { Touch, expandDeck } from "./Touch";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
@@ -150,8 +151,11 @@ function Guest({ waiting }: { waiting: boolean }) {
             <button
               className="orange"
               onClick={() =>
-                post("/pair", { name, code })
-                  .then(() => location.replace("/"))
+                (expandDeck(), post("/pair", { name, code }))
+                  .then(() => {
+                    history.replaceState(null, "", "/");
+                    window.dispatchEvent(new Event("paired"));
+                  })
                   .catch(() =>
                     warn("Code invalide ou expiré. Régénérez-le sur le PC."),
                   )
@@ -291,12 +295,15 @@ function App() {
       clearTimeout(t);
       t = window.setTimeout(() => notify(""), 3600);
     });
+    let active: WebSocket;
+    window.addEventListener("paired", () => active?.close());
     function connect() {
       const ws = new WebSocket(
         (location.protocol === "https:" ? "wss://" : "ws://") +
           location.host +
           "/live",
       );
+      active = ws;
       ws.onmessage = (e) => {
         const data = JSON.parse(e.data);
         if (data.serverTime) data.offset = data.serverTime - Date.now();
@@ -325,7 +332,10 @@ function App() {
           {modal && <Pair s={s} close={() => show(false)} />}
         </>
       ) : s.role === "remote" && s.deck ? (
-        <Remote s={s} key={s.deck.active + "-" + s.deck.page} />
+        <>
+          <Touch motion={s.animations !== false} />
+          <Remote s={s} key={s.deck.active + "-" + s.deck.page} />
+        </>
       ) : s.role === "guest" || s.role === "waiting" ? (
         <Guest waiting={s.role === "waiting"} />
       ) : (

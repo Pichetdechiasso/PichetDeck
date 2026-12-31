@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.0/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.2/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,7 +48,7 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.0",
+        current: "0.6.2",
         latest: "0.7.0",
         notes: "Notes de test · audio",
         digest: "sha256:test",
@@ -138,6 +138,22 @@ try {
   await mobile.getByText("Demander l’accès").click();
   await pc.getByText("Autoriser", { exact: true }).click();
   await mobile.locator(".remote").waitFor();
+  console.log("Fullscreen after QR",await mobile.evaluate(()=>!!document.fullscreenElement));
+  await mobile.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
+  const zoomTest=await mobile.evaluate(()=>{
+    const input=document.querySelector('.remote input[type=range]:enabled');
+    if(!input)return false;
+    const bubble=document.querySelector('.zoomDeck');
+    function send(type,y){input.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,pointerId:321,clientX:160,clientY:y}))}
+    send('pointerdown',30);
+    const below=!bubble.hidden && bubble.getBoundingClientRect().top>30 && !!document.querySelector('.rippleDeck.pressed');
+    send('pointermove',240);
+    const above=bubble.getBoundingClientRect().bottom<240 && bubble.value===input.value+" %";
+    send('pointerup',240);
+    return below && above && bubble.hidden;
+  });
+  assert.equal(zoomTest,true);
+  console.log("PASS zoom + wave");
   assert.equal(await post(mobile, "/run", cmd), 200);
   assert.equal(await post(mobile, "/run", { id: "unknown" }), 400);
   assert.equal(
@@ -401,8 +417,9 @@ try {
     console.log("PASS application volume restored");
   }
   console.log("PASS apps", await mobile.locator(".fader").count());
-  await pc.getByText("Micro virtuel", { exact: true }).click();
+  await pc.getByRole("button", { name: /^(Micro virtuel|Mix actif)$/ }).click();
   await pc.locator(".routing").waitFor();
+  if (process.env.PICHET_TEST_DRIVER === "1") await pc.getByText(/Mix actif · Dans Discord/).waitFor();
   await pc
     .locator(".routing")
     .screenshot({ path: tmpdir() + "/deckdriver.png" });
@@ -414,8 +431,7 @@ try {
     }),
     400,
   );
-  if (process.env.PICHET_TEST_DRIVER === "1")
-    await pc.getByText(/Mix actif · Dans Discord/).waitFor();
+
   await pc.locator(".routing .close").click();
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
   await mobile.locator('[data-page="Accueil"]').waitFor();

@@ -11,6 +11,9 @@ static class Checks
     }
     public static async Task Main()
     {
+        Require(PichetAudio.Identifies("VB-Audio Virtual Cable", "CABLE Input (VB-Audio Virtual Cable)", false));
+        Require(!PichetAudio.Identifies("VB-Audio Virtual Cable", "CABLE In 16ch (VB-Audio Virtual Cable)", false));
+        if (Environment.GetEnvironmentVariable("PICHET_TEST_CABLE") == "1") await CableTest.Run();
         // Two independent synthetic inputs, no audio endpoint or microphone used.
         var bus = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2)) { ReadFully = true };
         var a = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 1));

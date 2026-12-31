@@ -1,3 +1,7 @@
+# 0.6.2
+
+PICHET_TEST_CABLE=1 active un essai du pont local par signal de 973 Hz sans ouvrir de micro physique. Vérifié sur VB-CABLE stéréo 48 kHz. PICHET_TEST_DRIVER=1 vérifie le mix actif dans Chrome. La suite teste les positions de la bulle et la présence de l’onde. Plein écran observé dans Chrome après appairage. Téléphones réels et Discord à vérifier.
+
 # V0.6 · Préversion
 
 Tests .NET et scénario Chrome sur PC avec données temporaires. Formats 360 × 800, 390 × 844 et 430 × 932 dans les deux orientations, puis 1280 × 720 et 1920 × 1080. Vérification du premier lancement, du retour après redémarrage, du contrôle des icônes PNG et GIF, du refus de lecture anonyme et du statut réel GitHub. Version supérieure simulée pour vérifier les notes, le report et la confirmation sans lancer de programme. La validation du son de test automatisée ne garantit pas son audibilité.
