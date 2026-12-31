@@ -1,0 +1,85 @@
+.swipeTip {
+  position: fixed;
+  left: 50%;
+  bottom: max(15px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  padding: 11px 6px 11px 16px;
+  gap: 12px;
+  width: max-content;
+  max-width: 95vw;
+  background: #13171bfa;
+  border: 1px solid #525962;
+  border-radius: 16px;
+  box-shadow: 0 12px 26px #000b;
+  pointer-events: none;
+  color: #cbd2d9;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.swipeTip b {
+  display: block;
+  color: white;
+  font: 650 16px var(--title);
+}
+.swipeTip div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ff8848;
+}
+.swipeTip div svg:nth-child(2) {
+  height: 24px;
+  width: 24px;
+  color: white;
+  animation: swipeHint 2.4s ease-in-out infinite;
+}
+.swipeTip button {
+  pointer-events: auto;
+  background: none;
+  border: none;
+  width: 44px;
+  height: 44px;
+}
+@keyframes swipeHint {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-15px) rotate(-12deg);
+  }
+  75% {
+    transform: translateX(15px) rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipeTip div svg:nth-child(2) {
+    animation: none;
+  }
+}
+.remote .quick button:first-child {
+  width: 36px;
+  height: 36px;
+}
+.remote .quick button:not(:first-child) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.remote .slot .key {
+  min-height: 44px;
+}
+@media (orientation: portrait) and (max-width: 450px) {
+  .remote .grid.board {
+    column-gap: 5px;
+  }
+  .remote .face .key b {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .remote .slot .tile {
+    border-radius: 11px;
+  }
+}

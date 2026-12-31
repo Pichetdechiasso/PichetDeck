@@ -1,3 +1,17 @@
+# 0.6.5 · Stable
+
+PICHET DECK 0.6.5 · Windows x64
+
+- Sur le téléphone, balayez vers la gauche ou la droite pour changer de page. Le tutoriel animé se ferme après le premier changement ou huit secondes. Pour le revoir, touchez le point vert puis la main.
+- Les sons préchargés démarrent plus vite sur la sortie virtuelle. Avec le retour local désactivé, le moteur évite une seconde lecture et l’ouverture de la sortie locale.
+- Envoi plus léger de la configuration aux téléphones associés. Les gestes sont adaptés aux petits écrans.
+- HTTPS local via certificat Windows ou PFX. Le QR indique le mode de connexion. HTTP reste réservé aux réseaux de confiance.
+
+Mesure sur ce PC avec 20 déclenchements préchargés sans retour local. La médiane de la commande à la détection sur VB-CABLE passe de 160 à 125 ms. Le réseau Wi-Fi et Discord ne sont pas inclus.
+
+Installation
+Setup installe PICHET DECK hors ligne et sert pour les mises à jour intégrées. Perso propose VB-CABLE si nécessaire. Les deux installateurs restent non signés. Les tests sur téléphone physique et sur Windows vierge restent à faire.
+
 # 0.6.4 · Stable
 
 PICHET DECK 0.6.4 · Windows x64

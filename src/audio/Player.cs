@@ -3,14 +3,19 @@ class Voice : IDisposable
 {
     public readonly WaveStream Reader;
     public readonly NAudio.Wave.SampleProviders.VolumeSampleProvider Samples;
-    public readonly WaveOutEvent Output = new() { DesiredLatency = 65, NumberOfBuffers = 3 };
+    public readonly WaveOutEvent Output = new() { DesiredLatency = 42, NumberOfBuffers = 3 };
     public readonly Pad Pad;
     public readonly string Owner;
     public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
     public SendTrack? Send;
     public bool Silent;
-    public void Gain(int mix, Preferences prefs) { var gain = Pad.Gain * mix / 10000f; Samples.Volume = Silent ? 0 : Send == null ? gain : prefs.PadMuted ? 0 : gain * prefs.PadReturn / 100f; if (Send != null) Send.Samples.Volume = gain; }
-    public void Dispose() { Send?.Dispose(); Output.Dispose(); Reader.Dispose(); }
+    public void Gain(int mix, Preferences prefs)
+    {
+        var gain = Pad.Gain * mix / 10000f;
+        Samples.Volume = Silent ? 0 : Send == null ? gain : prefs.PadMuted ? 0 : gain * prefs.PadReturn / 100f;
+        if (Send != null) Send.Samples.Volume = gain;
+    }
+    public void Dispose() { Send?.Dispose(); Output.Dispose(); if (!Silent || Send == null) Reader.Dispose(); }
 }
 class Player(string root) : IDisposable
 {
@@ -21,9 +26,11 @@ class Player(string root) : IDisposable
     public async Task Warm(Clip clip)
     {
         if (budget == 0) return;
+        lock (cache) if (cache.ContainsKey(clip.Id)) return;
         await decoding.WaitAsync();
         try
         {
+            lock (cache) if (cache.ContainsKey(clip.Id) || cache.Values.Sum(x => x.Data.Length) >= budget) return;
             using var reader = new AudioFileReader(Path.Combine(root, clip.Id + clip.Ext));
             if (reader.Length > Math.Min(budget, 4 * 1024 * 1024)) return;
             using var bytes = new MemoryStream();
@@ -70,10 +77,18 @@ class Player(string root) : IDisposable
         {
             if (Bridge.Mix is { } mix && Bridge.Route is { } route)
             {
-                voice.Send = new SendTrack(mix, Open(c)); voice.Silent = !route.Local || (state.Output < 0 ? Mixer.IsDefaultOutput(route.Destination) : WaveOut.GetCapabilities(state.Output).ProductName is var label && (label.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase) || label.StartsWith("CABLE Input (VB-Audio", StringComparison.OrdinalIgnoreCase)));
+                voice.Silent = !route.Local || (state.Output < 0 ? Mixer.IsDefaultOutput(route.Destination) : WaveOut.GetCapabilities(state.Output).ProductName is var label && (label.Contains("PICHET DECK", StringComparison.OrdinalIgnoreCase) || label.StartsWith("CABLE Input (VB-Audio", StringComparison.OrdinalIgnoreCase)));
+                voice.Send = new SendTrack(mix, voice.Silent ? voice.Reader : Open(c));
             }
-            voice.Gain(state.Mix,state.Settings ?? new()); voice.Output.DeviceNumber = state.Output;
-            voice.Output.Init(voice.Samples); voice.Send?.Start(); voice.Output.Play(); voices.Add(pad.Id, voice);
+            voice.Gain(state.Mix, state.Settings ?? new());
+            voice.Send?.Start();
+            if (!voice.Silent)
+            {
+                voice.Output.DeviceNumber = state.Output;
+                voice.Output.Init(voice.Samples);
+                voice.Output.Play();
+            }
+            voices.Add(pad.Id, voice);
         }
         catch { voice.Dispose(); throw; }
     }
@@ -82,9 +97,9 @@ class Player(string root) : IDisposable
         Dictionary<string, double> result = [];
         foreach (var (id, v) in voices.ToArray())
         {
-            if (v.Output.PlaybackState == PlaybackState.Stopped)
+            if ((v.Silent || v.Output.PlaybackState == PlaybackState.Stopped) && v.Send?.Finished != false)
             {
-                if (v.Pad.Mode == "loop") { try { v.Reader.Position = 0; v.Send?.Start(); v.Output.Play(); } catch { Stop(id); continue; } }
+                if (v.Pad.Mode == "loop") { try { v.Send?.Start(); if (!v.Silent) { v.Reader.Position = 0; v.Output.Play(); } } catch { Stop(id); continue; } }
                 else { Stop(id); continue; }
             }
             result[id] = Math.Round(v.Reader.Position / (double)Math.Max(1, v.Reader.Length), 3);

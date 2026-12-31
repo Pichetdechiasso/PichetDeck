@@ -46,7 +46,7 @@ class Bridge : IDisposable
             {
                 var source = devices.Single(d => d.Input && d.Id == request.Mic && !d.Pichet);
                 input = enumerator.GetDevice(source.Id);
-                var cap = capture = new WasapiCapture(input);
+                var cap = capture = new WasapiCapture(input, false, 40);
                 var buffer = new BufferedWaveProvider(cap.WaveFormat) { BufferDuration = TimeSpan.FromMilliseconds(300), DiscardOnBufferOverflow = true };
                 cap.DataAvailable += (_, a) => buffer.AddSamples(a.Buffer, 0, a.BytesRecorded);
                 cap.RecordingStopped += (_, _) => { if (capture == cap) Lost = true; };
@@ -54,9 +54,19 @@ class Bridge : IDisposable
                 if (listen) voice = MonitorVoice(voice);
                 Mix.AddMixerInput(voice);
             }
-            var sinkPlayer = monitor = new WasapiOut(output, AudioClientShareMode.Shared, true, 55);
+            // Prefer a short event-driven buffer. Keep the compatible period for drivers that reject it.
+            WasapiOut Open(int ms)
+            {
+                var sinkPlayer = new WasapiOut(output, AudioClientShareMode.Shared, true, ms);
+                try { sinkPlayer.Init(Mix); return sinkPlayer; }
+                catch { sinkPlayer.Dispose(); throw; }
+            }
+            WasapiOut sinkPlayer;
+            try { sinkPlayer = Open(20); }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException) { sinkPlayer = Open(55); }
+            monitor = sinkPlayer;
             sinkPlayer.PlaybackStopped += (_, _) => { if (monitor == sinkPlayer) Lost = true; };
-            monitor.Init(Mix); monitor.Play(); capture?.StartRecording(); Route = request;
+            monitor.Play(); capture?.StartRecording(); Route = request;
         }
         catch { Dispose(); throw; }
     }
@@ -69,7 +79,7 @@ class Bridge : IDisposable
         Feedback = null; volume = null; Route = null; Lost = false;
     }
 }
-class SendTrack : IDisposable
+class SendTrack : IDisposable, ISampleProvider
 {
     readonly MixingSampleProvider mix;
     readonly WaveStream reader;
@@ -80,11 +90,19 @@ class SendTrack : IDisposable
         this.mix = mix; this.reader = reader;
         Samples = new(reader.ToSampleProvider());
     }
+    public volatile bool Finished;
+    public WaveFormat WaveFormat => stream!.WaveFormat;
+    public int Read(float[] buffer, int offset, int count)
+    {
+        var n = stream!.Read(buffer, offset, count);
+        if (n < count) Finished = true;
+        return n;
+    }
     public void Start()
     {
-        if (stream != null) mix.RemoveMixerInput(stream);
+        if (stream != null) mix.RemoveMixerInput(this);
         reader.Position = 0;
-        stream = Bridge.Stereo(Samples); mix.AddMixerInput(stream);
+        Finished = false; stream = Bridge.Stereo(Samples); mix.AddMixerInput(this);
     }
-    public void Dispose() { if (stream != null) mix.RemoveMixerInput(stream); reader.Dispose(); }
+    public void Dispose() { if (stream != null) mix.RemoveMixerInput(this); reader.Dispose(); }
 }

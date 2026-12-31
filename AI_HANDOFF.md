@@ -1,3 +1,7 @@
+# 0.6.5 · Stable
+
+Voir docs/validation.md et docs/guide.md. Mesurer la latence avec PICHET_LATENCY=1 sur un câble dédié, puis effacer la variable avant la suite habituelle. Le scénario docs/upgrade-workflow.yml reste inactif faute de droit workflow sur GitHub. Les EXE restent non signés.
+
 # 0.6.4 · Stable
 
 Interface dans console.css, sélection 5 × 4 dans Editor, réglages partiels dans Preferences, reconnexion dans Engine, thème WiX Console.xml et choix du pilote dans Options.cs. Consulter docs/audit-064.md pour les vérifications et risques résiduels. Publier le Setup en conservant son nom pour les clients précédents. Générer Perso avec scripts/personal.ps1.

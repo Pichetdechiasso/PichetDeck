@@ -27,7 +27,11 @@ if(!(Test-Path $tool)){dotnet tool install wix --version 5.0.2 --tool-path "$HOM
 $bal="$HOME/.wix/extensions/WixToolset.Bal.wixext/5.0.2/wixext5/WixToolset.BootstrapperApplications.wixext.dll"
 if(!(Test-Path $bal)){& $tool extension add -g WixToolset.Bal.wixext/5.0.2}
 $msi="$out/PichetDeck.msi"
+& ./scripts/sign.ps1 "$payload/PichetDeck.exe"
 & $tool build installer/Product.wxs -arch x64 -d "Version=$version" -d "Payload=$payload" -o $msi
 if($LASTEXITCODE){throw 'MSI'}
+& ./scripts/sign.ps1 $msi
 & $tool build installer/Setup.wxs @extra -arch x64 -ext $bal -d "Version=$version" -d "Msi=$msi" -o "$out/PichetDeck-$version-Setup.exe"
 if($LASTEXITCODE){throw 'EXE'}
+
+& ./scripts/sign.ps1 "$out/PichetDeck-$version-Setup.exe"

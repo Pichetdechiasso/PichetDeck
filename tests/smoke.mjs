@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.4/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.6.5/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,7 +48,7 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.4",
+        current: "0.6.5",
         latest: "0.7.0",
         notes: "Notes de test · audio",
         digest: "sha256:test",
@@ -141,6 +141,24 @@ try {
   await mobile.getByText("Demander l’accès").click();
   await pc.getByText("Autoriser", { exact: true }).click();
   await mobile.locator(".remote").waitFor();
+  await mobile.getByText("Changer de page",{exact:true}).waitFor();
+  const swipe=async (from,to)=>mobile.evaluate(([from,to])=>{
+    const board=document.querySelector(".board");
+    const point=x=>new Touch({identifier:1,target:board,clientX:x,clientY:100});
+    board.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[point(from)]}));
+    board.dispatchEvent(new TouchEvent("touchend",{bubbles:true,changedTouches:[point(to)]}));
+  },[from,to]);
+  await swipe(600,60);
+  await mobile.locator('[data-page="Soundboard"]').waitFor();
+  await mobile.locator('.swipeTip').waitFor({state:'hidden'});
+  await swipe(60,600);
+  await mobile.locator('[data-page="Accueil"]').waitFor();
+  await sleep(350);
+  await mobile.getByLabel("Options d’affichage").click();
+  await mobile.getByLabel("Revoir le tutoriel").click();
+  await mobile.screenshot({path: tmpdir()+"/deckgesture.png"});
+  await mobile.getByLabel("Fermer le tutoriel").click();
+  console.log("PASS swipe tutorial, navigation and replay");
   console.log("Fullscreen after QR",await mobile.evaluate(()=>!!document.fullscreenElement));
   await mobile.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
   const zoomTest=await mobile.evaluate(()=>{

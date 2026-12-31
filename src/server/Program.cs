@@ -24,7 +24,8 @@ try
     .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && Private(a)).Distinct().ToList();
     var chosen = Environment.GetEnvironmentVariable("PICHET_IP");
     if (chosen != null) ips.RemoveAll(a => a.ToString() != chosen);
-    var cert = Environment.GetEnvironmentVariable("PICHET_PFX");
+    using var cert = LanTls.Load(Environment.GetEnvironmentVariable("PICHET_PFX"), Environment.GetEnvironmentVariable("PICHET_CERT_THUMBPRINT"));
+    if (cert != null) ips.RemoveAll(ip => !LanTls.Covers(cert, ip));
     string Url(IPAddress ip) => (cert == null ? "http" : "https") + "://" + ip + ":" + port;
     var urls = ips.Select(Url).ToArray();
     var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, Args = [] });
@@ -32,7 +33,7 @@ try
     {
         k.Limits.MaxRequestBodySize = 33 * 1024 * 1024;
         k.Listen(IPAddress.Loopback, port);
-        foreach (var ip in ips) k.Listen(ip, port, l => { if (cert != null) l.UseHttps(cert, Environment.GetEnvironmentVariable("PICHET_PASSWORD")); });
+        foreach (var ip in ips) k.Listen(ip, port, l => { if (cert != null) l.UseHttps(cert); });
     });
     builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.AddPolicy("pair", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress!, _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(1) })); });
     var app = builder.Build();
@@ -51,6 +52,8 @@ try
         if (!Admin(c) && (!urls.Contains(origin) || !Private(c.Connection.RemoteIpAddress!) || r.Host.Host != c.Connection.LocalIpAddress!.ToString()) ||
         (r.Method != "GET" || c.WebSockets.IsWebSocketRequest) && r.Headers.Origin.ToString() != origin ||
         r.Path.StartsWithSegments("/admin") && !Admin(c)) { c.Response.StatusCode = 403; return; }
+        c.Response.Headers["Referrer-Policy"] = "no-referrer";
+        c.Response.Headers["X-Content-Type-Options"] = "nosniff";
         c.Response.Headers["Cache-Control"] = "no-store";
         c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; frame-src https:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
         try { await next(c); }
@@ -111,7 +114,7 @@ try
         var id = Guid.NewGuid().ToString("N"); await File.WriteAllBytesAsync(Path.Combine(root, id + ".jpg"), jpg);
         return Results.Ok(new { id });
     });
-    app.MapGet("/admin/info", () => new { urls, outputs = Player.Outputs() });
+    app.MapGet("/admin/info", () => new { urls, tls = cert != null, expires = cert?.NotAfter, outputs = Player.Outputs() });
 
 
     app.MapPost("/admin/version", () => Updates.Check());

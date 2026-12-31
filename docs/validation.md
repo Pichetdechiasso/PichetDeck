@@ -1,3 +1,22 @@
+# 0.6.5 · Audio et suivi de l’audit
+
+| Temps en ms | 0.6.4 médiane | 0.6.5 médiane | 0.6.4 p95 | 0.6.5 p95 |
+|---|---:|---:|---:|---:|
+| Durée de l’appel Player.Play | 11,48 | 0,23 | 13,47 | 0,29 |
+| Commande à détection sur CABLE Output | 160,32 | 124,65 | 174,42 | 129,93 |
+
+Sur la même machine, 20 impulsions de 973 Hz à 48 kHz après échauffement, fichier préchargé, sans retour local ni micro physique. Temps mesuré jusqu’au premier bloc capturé dépassant le seuil, y compris les tampons du câble et de la capture. Essai isolé par version, sans Wi-Fi ni appel Discord. La cible de 100 ms n’est pas atteinte sur ce trajet. Le tampon retenu est de 20 ms. Avec 10 ms, le premier essai donnait un p95 de 127,86 ms contre 123,73 ms à 20 ms. Les résultats varient selon la charge.
+
+Pour reproduire, réserver VB-CABLE silencieux au test et lancer la suite .NET avec PICHET_LATENCY=1. Les tests émettent de faibles impulsions sur le câble. Fermer tout appel avant la mesure. Lancer séparément la suite courante avec PICHET_TEST_CABLE=1 et PICHET_TEST_WINDOW=1.
+
+### Suivi de la revue
+
+- Chrome sur PC, huit formats, tutoriel au premier affichage, balayage gauche et droite, fermeture et réouverture. Câble, gains indépendants, appairage, révocation, fenêtres réduites et notifications synthétiques contrôlés.
+- tests/https.ps1 utilise un certificat temporaire avec IP dans le SAN. Le client vérifie le certificat et le serveur refuse l’administration via le réseau. Aucun certificat ajouté au magasin. Le chemin PFX a été testé, le choix dans le magasin Windows reste à vérifier avec un certificat adapté.
+- La variable de compilation PICHET_SIGN_THUMBPRINT active SignTool pour l’application, le MSI, le bundle et Perso. Pas de certificat disponible pour cette publication. Les fichiers ne sont pas signés.
+- docs/upgrade-workflow.yml décrit une validation sur machine Windows jetable. Le jeton GitHub actuel ne permet pas de publier des workflows. Ce scénario n’a pas été exécuté.
+- À vérifier sur matériel réel : iOS, Android, Discord, veille, reconnexion USB et Wi-Fi congestionné. Le pilote expérimental reste exclu.
+
 # 0.6.4 · Stable
 
 Voir la [revue de version](audit-064.md). Les suites .NET et Chrome passent avec les contrôles du câble, de la fenêtre minimisée et des notifications synthétiques. Les deux installateurs ont été inspectés sans appliquer de mise à niveau sur le PC.

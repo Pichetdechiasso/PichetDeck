@@ -1,3 +1,4 @@
+import { SwipeTip } from "./SwipeTip";
 import { expandDeck } from "./Touch";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
@@ -9,7 +10,7 @@ import "./settings.css";
 import "./console.css";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
+import { Hand, Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
 import { post, warn, type State } from "./model";
 import { Board } from "./Board";
 import { Editor } from "./Editor";
@@ -96,8 +97,10 @@ function Pair({ s, close }: { s: State; close: () => void }) {
             <img width="184" src={qr.image} />
             <p>
               Scannez sur le même réseau avant{" "}
-              {new Date(qr.until).toLocaleTimeString("fr")}. Utilisez un réseau
-              de confiance.
+              {new Date(qr.until).toLocaleTimeString("fr")}.{" "}
+              {qr.link.startsWith("https:")
+                ? "HTTPS local."
+                : "Connexion HTTP non chiffrée. Utilisez un réseau de confiance."}
             </p>
             <input
               aria-label="Lien manuel"
@@ -196,6 +199,7 @@ function Remote({ s }: { s: State }) {
   }, [awake]);
   const origin = useRef<React.Touch | null>(null),
     block = useRef(0);
+  const [replay, tutorial] = useState(0);
   const [tools, show] = useState(false);
   function turn(delta: number) {
     set((pages.indexOf(page) + delta + pages.length) % pages.length);
@@ -230,7 +234,7 @@ function Remote({ s }: { s: State }) {
           x = b.clientX - a.clientX,
           y = b.clientY - a.clientY;
         if (
-          Math.abs(x) > Math.max(80, innerWidth * 0.2) &&
+          Math.abs(x) > Math.min(150, Math.max(68, innerWidth * 0.18)) &&
           Math.abs(x) > 1.7 * Math.abs(y)
         ) {
           block.current = Date.now() + 320;
@@ -244,13 +248,29 @@ function Remote({ s }: { s: State }) {
         }
       }}
     >
-      {(!!navigator.wakeLock || document.fullscreenEnabled) && (
+      {pages.length > 1 && (
+        <SwipeTip page={pages.indexOf(page)} replay={replay} />
+      )}
+      {(pages.length > 1 ||
+        !!navigator.wakeLock ||
+        document.fullscreenEnabled) && (
         <div className="quick">
           <button aria-label="Options d’affichage" onClick={() => show(!tools)}>
             <span className="led" />
           </button>
           {tools && (
             <>
+              {pages.length > 1 && (
+                <button
+                  aria-label="Revoir le tutoriel"
+                  onClick={() => {
+                    tutorial((x) => x + 1);
+                    show(false);
+                  }}
+                >
+                  <Hand />
+                </button>
+              )}
               {navigator.wakeLock && (
                 <button
                   aria-label="Garder allumé"

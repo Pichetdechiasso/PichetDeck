@@ -63,8 +63,9 @@ class Engine(Disk disk, Player player, IControls controls)
     int version;
     public void Save(Store data)
     {
+        var lastDeck = Data.Deck; var lastClips = Data.Clips; int lastOutput = Data.Output;
         Data = disk.Save(data);
-        version++;
+        if (!ReferenceEquals(data.Deck, lastDeck) || !ReferenceEquals(data.Clips, lastClips) || data.Output != lastOutput) version++;
         var pads = Data.Deck?.Profiles.SelectMany(p => p.Pages).SelectMany(p => p.Pads).ToArray() ?? [];
         foreach (var id in Apps.Labels().Keys) if (!pads.Any(p => p.Kind == "launcher" && p.Id == id)) Apps.Bind(id, null);
         foreach (var id in timers.Keys.ToArray()) if (!pads.Any(p => p.Kind == "chrono" && p.Id == id)) timers.Remove(id);
@@ -143,7 +144,7 @@ class Engine(Disk disk, Player player, IControls controls)
             await Task.Delay(100, ct);
             try
             {
-                lock (Gate) { if (clients.Count == 0) { player.Stop(); continue; } }
+                lock (Gate) { if (clients.Count == 0) continue; }
                 var now = Environment.TickCount64;
                 if (now >= sensorsAt)
                 {
@@ -182,6 +183,7 @@ class Engine(Disk disk, Player player, IControls controls)
                     var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
+                    string? adminDeck = null, remoteDeck = null;
                     foreach (var c in clients)
                     {
                         var role = c.Admin ? "editor" : Allowed(c.Key) ? "remote" : Pair.Pending?.Hash == c.Key ? "waiting" : "guest";
@@ -189,7 +191,7 @@ class Engine(Disk disk, Player player, IControls controls)
                         if (fresh) c.Push(Encode(new { role, serverTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }));
                         c.Role = role;
                         if (role is "guest" or "waiting") continue;
-                        if (fresh || c.Version != version) c.Push(Encode(new { deck = Data.Deck, clips = c.Admin ? Data.Clips : null, output = Data.Output }));
+                        if (fresh || c.Version != version) c.Push(c.Admin ? adminDeck ??= Encode(new { deck = Data.Deck, clips = Data.Clips, output = Data.Output }) : remoteDeck ??= Encode(new { deck = Data.Deck, output = Data.Output }));
                         if (fresh || channels != lastAudio) c.Push(channels); if (fresh || next != live) c.Push(next);
                         if (c.Admin && (fresh || adm != lastAdmin)) c.Push(adm);
                         c.Version = version;
@@ -218,6 +220,7 @@ class Engine(Disk disk, Player player, IControls controls)
             lock (Gate)
             {
                 clients.Remove(c);
+                if (clients.Count == 0) player.Stop();
                 if (c.Admin && !clients.Any(x => x.Admin))
                 {
                     retryAfter = 0; Listen.Dispose();
