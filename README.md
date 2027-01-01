@@ -5,7 +5,7 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.7.1 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.8.0 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.8.0/PichetDeck-0.8.0-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
@@ -21,7 +21,9 @@ Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le n
 
 *Captures du rendu Chrome avec des sources simulées. Les mesures réelles des essais se trouvent dans le [journal de validation](docs/validation.md).*
 
-## V0.7.1 · Régie OBS et Twitch
+**Agrandir une capture**　[Studio](docs/studio80.png) · [Streaming](docs/streaming80.png) · [Gaming](docs/gaming80.png) · [Soundboard](docs/soundboard80.png)
+
+## Régie OBS et Twitch
 
 Le **Mixeur OBS** affiche la crête et le gain de chaque source. Le chat Twitch s’ouvre sur fond sombre. Réduisez la fenêtre pour laisser le deck tourner dans la zone de notification.
 
@@ -29,7 +31,7 @@ Connectez OBS une fois après la mise à jour. Pour privilégier la fluidité, a
 
 ### Studio
 
-![PICHET DECK 0.7.0 · éditeur et régie](docs/studio70.png)
+![PICHET DECK 0.8.0 · éditeur et régie](docs/editeur80.png)
 
 ### Éditeur Industrial Pro
 
@@ -40,39 +42,39 @@ Connectez OBS une fois après la mise à jour. Pour privilégier la fluidité, a
 
 ### Vidéo et performances
 
-Le retour OBS propose un flux WebRTC local sans son depuis la caméra virtuelle OBS, jusqu’à 720p et 30 i/s selon le matériel et le réseau. Les captures JPEG restent disponibles en secours. Les fonds vidéo disposent d’une conversion locale facultative.
+Le retour OBS propose un flux WebRTC local sans son depuis la caméra virtuelle OBS, avec un mode automatique à 30 i/s et des modes expérimentaux à 60 i/s. La résolution peut atteindre 720p selon le matériel et le réseau. Les captures JPEG restent disponibles en secours. Les fonds vidéo disposent d’une conversion locale facultative.
 
 La synchronisation sépare les données audio, les médias, les capteurs et OBS. Le serveur réutilise les noms de périphériques Windows et surveille les branchements. Les diagnostics sont accessibles dans Paramètres → Avancé.
 
 Une copie de deck.json est créée avant migration. Les installateurs Windows x64 sont non signés. La version Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
 
-![Télécommande 0.7.0 avec retour de la régie](docs/remote70.png)
+![Télécommande 0.8.0 avec retour de la régie](docs/regie80.png)
 
 *Captures sur Chrome avec un signal vidéo synthétique et un serveur OBS simulé. Les voyants de diffusion sont ceux du scénario de démonstration.*
 
 ### Installation
 
-L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Setup.exe). Les deux fichiers sont non signés.
+L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.8.0/PichetDeck-0.8.0-Setup.exe). Les deux fichiers sont non signés.
 
 Après installation de VB-CABLE, redémarrez Windows. Dans **Micro virtuel**, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez **CABLE Output**.
 
-[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.7.1)
+[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.8.0)
 
 | Choix du routage dans Perso | Installation standard |
 | --- | --- |
 | ![Choix du pilote](docs/perso064.png) | ![Installation Windows](docs/install064.png) |
 
-[Revue de la version et limites connues](docs/audit-064.md)
+[Vérifications de la V0.8.0 et limites connues](docs/validation.md)
 
 ## Personnalisation
 
-Réorganisez la grille sur cinq colonnes et quatre lignes. Importez vos icônes PNG ou GIF depuis l’inspecteur. La roue dentée regroupe les périphériques, le retour casque, les options tactiles et les mises à jour. La première configuration vérifie votre installation et vous permet de tester le son.
+Ajustez la grille de chaque profil à partir du format initial de cinq colonnes et quatre lignes. Importez vos icônes PNG ou GIF depuis l’inspecteur. La roue dentée regroupe les périphériques, le retour casque, les options tactiles et les mises à jour. La première configuration vérifie votre installation et vous permet de tester le son.
 
 ![Vérifications de départ](docs/setup064.png)
 
 Le programme d’installation EXE ajoute un raccourci au menu Démarrer de votre compte. Il ne contient aucun pilote non signé. Le pilote expérimental PICHET DECK reste en développement. L’installateur lui-même ne porte pas de signature Authenticode.
 
-## V0.5 · Dix nouveaux widgets
+## Autres widgets
 
 ![Courbes de performance, calendrier, chrono et état de la connexion](docs/widgets05.png)
 
@@ -150,7 +152,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.8.0/PichetDeck-0.8.0-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

@@ -6,6 +6,8 @@
 - Style global, réglages par touche, onde tactile réglable, indicateurs actifs et progression lumineuse des pads. Le lecteur affiche la position et autorise le déplacement lorsque Windows le permet.
 - Mesures en direct dans les options du téléphone. Choix de la qualité du flux OBS sur le PC, adaptation par appareil et mode 60 i/s expérimental.
 
+[Notes de publication et installateurs Windows x64](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.8.0) · [Captures des quatre tableaux](docs/tableaux80.png)
+
 # PICHET DECK 0.7.1 · Twitch et régie OBS
 
 - Chat Twitch sombre en lecture seule avec reconnexion et lien pour écrire sur Twitch.

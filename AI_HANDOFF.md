@@ -1,6 +1,6 @@
 # 0.8.0 · Industrial Premium
 
-Version Windows x64 locale. Tests dans docs/validation.md. Le schéma 6 est conservé avec les champs facultatifs Style et Strips. Tester la personnalisation et la reconnexion avec PICHET_MIX_BINARY=dist/0.8.0/release/PichetDeck.exe et node tests/mixer.mjs. Les scénarios multi-pages doivent cibler la feuille visible. À valider sur téléphone physique, Wi-Fi et OBS avec caméra réelle. Ne pas remplacer les liens publics tant que la version correspondante n’est pas publiée.
+Version Windows x64 publiée sur GitHub sous v0.8.0. Les deux installateurs et SHA256SUMS.txt ont été vérifiés. Tests dans docs/validation.md. Le schéma 6 est conservé avec les champs facultatifs Style et Strips. Tester la personnalisation et la reconnexion avec PICHET_MIX_BINARY=dist/0.8.0/release/PichetDeck.exe et node tests/mixer.mjs. Les scénarios multi-pages doivent cibler la feuille visible. À valider sur téléphone physique, Wi-Fi et OBS avec caméra réelle.
 
 # 0.7.1 · Twitch et mixeur OBS
 
