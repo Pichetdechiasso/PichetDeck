@@ -1,3 +1,9 @@
+# 0.7.1 · Twitch et mixeur OBS
+
+OBS se reconnecte avec obs.dpapi, protégé par compte Windows. Le partage vidéo se réactive sur opt-in dans le navigateur hôte. Tester la réduction avec PICHET_TEST_TRAY=1 et le flux avec node tests/studio70.mjs. Le JPEG se limite à une requête toutes les 84 ms par tuile.
+
+Lancer dotnet build tests -c Release puis node tests/mixer.mjs. PICHET_LIVE_TWITCH=1 remplace le chat simulé par une connexion en lecture seule. La seconde connexion OBS écoute InputVolumeMeters lorsque le profil contient obsMixer. Les gains sont relus toutes les 1,5 s sur les 96 premières entrées. Pour le suivi matériel, mesurer OBS Studio réel, téléphone Wi-Fi et WebView2 réduit. Voir docs/validation.md.
+
 # 0.7.0 · Studio
 
 Lire docs/validation.md pour les benchmarks et les limites. La suite tests/studio70.mjs lance un serveur isolé, un simulateur OBS et une caméra synthétique. Le script utilise la DLL des tests compilée en Release. Ne pas publier de capture contenant une vraie session média. Les nouvelles captures docs/studio70.png et docs/remote70.png utilisent la mire générée.

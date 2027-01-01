@@ -11,6 +11,33 @@ static class Checks
     }
     public static async Task Main()
     {
+        if (Environment.GetEnvironmentVariable("PICHET_TEST_TRAY") == "1")
+        {
+            var passed = false;
+            var thread = new Thread(() =>
+            {
+                using var form = new System.Windows.Forms.Form { Opacity = 0, ShowInTaskbar = false, ShowIcon = false };
+                var restore = Tray.MinimizeToTray(form);
+                form.Show();
+                foreach (var state in new[] { System.Windows.Forms.FormWindowState.Normal, System.Windows.Forms.FormWindowState.Maximized })
+                {
+                    form.WindowState = state;
+                    form.WindowState = System.Windows.Forms.FormWindowState.Minimized;
+                    System.Windows.Forms.Application.DoEvents();
+                    if (form.Visible) return;
+                    restore();
+                    System.Windows.Forms.Application.DoEvents();
+                    if (!form.Visible || form.WindowState != state) return;
+                }
+                passed = true;
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Require(passed);
+            Console.WriteLine("PASS minimize and restore");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("PICHET_TEST_OBS") == "1") { await ObsChecks.Run(); return; }
         if (Environment.GetEnvironmentVariable("PICHET_LATENCY") == "1") { await LatencyChecks.Run(); return; }
         Require(PichetAudio.Identifies("VB-Audio Virtual Cable", "CABLE Input (VB-Audio Virtual Cable)", false));

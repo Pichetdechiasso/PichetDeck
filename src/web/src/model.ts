@@ -93,6 +93,7 @@ export const registry = {
   window: ["Fenêtre", "Gamepad2"],
   apps: ["Mixeur d’apps", "SlidersHorizontal"],
   devices: ["Périphériques", "Headphones"],
+  obsMixer: ["Mixeur OBS", "SlidersHorizontal"],
   obsPreview: ["Retour OBS", "Video"],
   obs: ["OBS Studio", "Video"],
   discord: ["Discord", "Gamepad2"],
@@ -178,6 +179,8 @@ export type Preferences = {
 };
 export type State = {
   videoReady?: boolean;
+  obsMix?: { name: string; db: number; muted: boolean }[];
+  obsLevels?: Record<string, number>;
   obs?: import("./Obs").ObsStatus;
   settings?: Preferences;
   largePortrait?: boolean;
@@ -224,6 +227,7 @@ export function make(kind: Kind, color = 0): Pad {
       "devices",
       "discord",
       "obs",
+      "obsMixer",
       "obsPreview",
     ].includes(kind)
       ? 3
@@ -247,6 +251,7 @@ export function make(kind: Kind, color = 0): Pad {
         : 1,
     height: [
       "obs",
+      "obsMixer",
       "obsPreview",
       "web",
       "youtube",

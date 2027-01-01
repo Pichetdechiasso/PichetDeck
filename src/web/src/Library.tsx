@@ -37,6 +37,7 @@ const groups: Record<string, Kind[]> = {
     "transport",
     "obs",
     "obsPreview",
+    "obsMixer",
     "discord",
     "youtube",
     "twitch",

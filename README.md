@@ -5,11 +5,17 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.7.0 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.7.1 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-## V0.7.0 · Studio
+## V0.7.1 · Régie OBS et Twitch
+
+Le **Mixeur OBS** affiche la crête et le gain de chaque source. Le chat Twitch s’ouvre sur fond sombre. Réduisez la fenêtre pour laisser le deck tourner dans la zone de notification.
+
+Connectez OBS une fois après la mise à jour. Pour privilégier la fluidité, activez la caméra virtuelle OBS puis **Partager la caméra OBS** et cochez la reprise du partage. La tuile indique le mode actif et sa cadence. [Guide OBS](docs/guide.md#obs-studio)
+
+### Studio
 
 ![PICHET DECK 0.7.0 · éditeur et régie](docs/studio70.png)
 
@@ -34,11 +40,11 @@ Une copie de deck.json est créée avant migration. Les installateurs Windows x6
 
 ### Installation
 
-L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Setup.exe). Les deux fichiers sont non signés.
+L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Setup.exe). Les deux fichiers sont non signés.
 
 Après installation de VB-CABLE, redémarrez Windows. Dans **Micro virtuel**, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez **CABLE Output**.
 
-[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.7.0)
+[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.7.1)
 
 | Choix du routage dans Perso | Installation standard |
 | --- | --- |
@@ -63,7 +69,7 @@ Le programme d’installation EXE ajoute un raccourci au menu Démarrer de votre
 | Suivre le PC | Courbes CPU, RAM et GPU · Ping du téléphone vers le PC |
 | Gérer son bureau | Lanceur local · Bannières Windows expérimentales |
 | Organiser sa journée | Calendrier mensuel · Chronomètre synchronisé · Météo |
-| Regarder et lire | YouTube · Chat Twitch · Page web HTTPS |
+| Regarder et lire | YouTube · Chat Twitch · Page web HTTPS · Mixeur OBS |
 
 Le nouvel éditeur Windows utilise WebView2 et affiche le même logo que le fichier exécutable et la zone de notification. Le lanceur et le partage des notifications sont configurés sur le PC. Les widgets Internet sont facultatifs. [Configurer les dix widgets](docs/guide.md#widgets-05).
 
@@ -132,7 +138,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.1/PichetDeck-0.7.1-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 

@@ -993,7 +993,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.7.0
+        widgets · v0.7.1
       </footer>
     </div>
   );

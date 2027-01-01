@@ -1,4 +1,4 @@
-# PICHET DECK 0.7.0 · Windows x64
+# PICHET DECK 0.7.1 · Windows x64
 
 L’installateur standard fonctionne hors ligne. Si VB-CABLE est absent, la version Perso propose son téléchargement depuis le site de VB-Audio. Décochez cette option pour installer uniquement PICHET DECK. L’installateur est non signé.
 
@@ -24,7 +24,7 @@ Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curs
 
 ## Première utilisation
 
-1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.7.0-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.7.1-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
@@ -48,7 +48,7 @@ Ajoutez le widget dans la colonne de gauche, puis réglez-le dans l’inspecteur
 3. **Lanceur d’applications** ouvre le sélecteur Windows sur le PC. Choisissez un programme de confiance. Chaque appareil associé peut alors le démarrer sans arguments. Retirer annule ce droit. Les chemins restent dans applications.json sur le PC et ne sont pas inclus dans les profils.
 4. **Chronomètre** synchronise départ, pause et remise à zéro. Le temps survit aux changements de page, puis se réinitialise à l’arrêt du serveur.
 5. **YouTube** accepte un ID ou une URL de vidéo. Utilisez au moins 200 × 200 pixels pour le lecteur.
-6. **Chat Twitch** accepte un nom de chaîne ou son lien. L’intégration peut nécessiter un domaine HTTPS accepté par Twitch.
+6. **Chat Twitch** accepte un nom de chaîne ou son lien. Touchez le nom de la chaîne sur le téléphone pour ouvrir le chat sombre. La lecture anonyme nécessite Internet. Les 80 derniers messages reçus restent visibles pendant la session. Utilisez la flèche pour écrire sur Twitch.
 7. **Page web** accepte une adresse HTTPS. Pour ces trois widgets, cliquez sur Appliquer, puis touchez la tuile. En cas de blocage par le site ou d’authentification requise, utilisez la flèche d’ouverture externe. Pour changer de page, balayez hors du contenu intégré.
 8. **Météo** envoie le nom de ville à [Open-Meteo](https://open-meteo.com/) depuis chaque navigateur affichant la tuile. Le premier résultat est retenu. La température et le pictogramme sont actualisés toutes les 15 minutes. Vérifiez les [conditions du service](https://open-meteo.com/en/terms) en cas d’usage commercial.
 9. **Calendrier** affiche le mois local. Les flèches changent le mois et le titre revient à aujourd’hui. Aucune synchronisation avec un agenda privé.
@@ -56,7 +56,7 @@ Ajoutez le widget dans la colonne de gauche, puis réglez-le dans l’inspecteur
 
 ## Studio
 
-Studio est le profil par défaut. Au premier lancement sur une configuration existante, la version 0.7.0 enregistre une copie locale deck.json.pre-0.7 dans le dossier des données. Elle contient les autorisations des appareils et doit rester privée. Les sons et fonds restent en place. La migration conserve le profil actif et crée deck.json.pre-0.6 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
+Studio est le profil par défaut. Au premier lancement sur une configuration existante, la version 0.7.1 enregistre une copie locale deck.json.pre-0.7 dans le dossier des données. Elle contient les autorisations des appareils et doit rester privée. Les sons et fonds restent en place. La migration conserve le profil actif et crée deck.json.pre-0.6 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
 
 Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droite, hors des curseurs et des boutons à maintien. Sur ordinateur, les flèches gauche et droite changent de page. Le point vert ouvre les options d’affichage disponibles.
 
@@ -122,7 +122,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.7.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.7.1/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests
@@ -144,17 +144,21 @@ Dans **Fond de page**, réglez **Opacité du fond des widgets** de 0 à 100 % sa
 ## OBS Studio
 
 1. Dans OBS, ouvrez Outils → Paramètres du serveur WebSocket, activez le serveur et conservez l’authentification.
-2. Sur le PC, dans PICHET DECK → Paramètres → Général → OBS Studio, saisissez le port (4455 par défaut) et le mot de passe OBS. Cliquez sur Connecter. La connexion cible uniquement ce PC. Reconnectez-vous après fermeture de PICHET DECK.
+2. Sur le PC, dans PICHET DECK → Paramètres → Général → OBS Studio, saisissez le port (4455 par défaut) et le mot de passe OBS. Cliquez sur Connecter. La connexion cible uniquement ce PC. PICHET DECK enregistre le port et le mot de passe sous la protection de votre compte Windows. La connexion reprend au lancement, même si OBS démarre plus tard. Déconnecter supprime ces données.
 3. Ajoutez OBS Studio depuis Médias et chat. Le widget occupe 3 colonnes sur 2 lignes par défaut. Les téléphones autorisés peuvent alors piloter OBS. Utilisez un réseau de confiance.
 4. Le sélecteur change immédiatement la scène diffusée. Direct demande confirmation au démarrage et à l’arrêt. Enreg. permet de lancer ou arrêter un enregistrement. Pause devient Reprise. Caméra pilote la caméra virtuelle. Replay sauvegarde le tampon de relecture si vous l’avez activé dans OBS.
 
 Les changements de page sur le contrôleur suivent le sens du geste. Coupez Animations du deck dans Général ou activez la réduction des animations du téléphone pour supprimer la transition.
 
+### Mixeur OBS
+
+Dans Médias et chat, ajoutez Mixeur OBS. Le haut-parleur coupe ou réactive la source. Le curseur règle le gain de −60 à +6 dB, avec silence à gauche. La barre colorée et la valeur en dBFS indiquent la crête du canal le plus fort. Un tiret indique une mesure indisponible. Faites défiler verticalement pour voir les autres sources.
+
 ### Retour OBS
 
 Dans Médias et chat, ajoutez Retour OBS. La scène Programme est actualisée par captures JPEG sans son. Pour passer au flux vidéo, activez la caméra virtuelle dans OBS, puis cliquez sur Partager la caméra OBS dans Paramètres → Général → OBS Studio. Le navigateur peut demander une autorisation caméra. Si les noms sont masqués, un dialogue demande votre accord avant une brève ouverture de la caméra par défaut pour identifier les périphériques. Seule la caméra identifiée comme OBS Virtual Camera est transmise. Configurez sa sortie dans OBS pour choisir ce que vos appareils verront.
 
-Gardez l’éditeur ouvert. Ce mode utilise le moteur WebRTC de WebView2 ou du navigateur, sans serveur externe. Les appareils autorisés du profil actif peuvent visualiser le flux. Jusqu’à six connexions simultanées sont admises. La résolution et la cadence dépendent du navigateur, de l’encodeur, du réseau et de la taille initiale du widget. Un échec de négociation conserve le retour JPEG. Cliquez sur Arrêter le flux direct pour revenir aux captures, ou déconnectez OBS pour couper les deux modes.
+Vous pouvez réduire l’éditeur. Pour le restaurer, double-cliquez sur son icône dans la zone de notification. Pour reprendre automatiquement la vidéo, cochez la reprise du partage après la première connexion et laissez la caméra virtuelle OBS active. Une nouvelle autorisation peut être nécessaire si votre navigateur ne reconnaît plus la caméra. Le widget indique la cadence mesurée. Le mode Vidéo vise 30 i/s et le mode JPEG environ 12 i/s au maximum. Ce mode utilise le moteur WebRTC de WebView2 ou du navigateur, sans serveur externe. Les appareils autorisés du profil actif peuvent visualiser le flux. Jusqu’à six connexions simultanées sont admises. La résolution et la cadence dépendent du navigateur, de l’encodeur, du réseau et de la taille initiale du widget. Un échec de négociation conserve le retour JPEG. Cliquez sur Arrêter le flux direct pour revenir aux captures, ou déconnectez OBS pour couper les deux modes.
 
 ## Espace de travail 0.7
 

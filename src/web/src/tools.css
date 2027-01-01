@@ -197,3 +197,38 @@
     gap: 4px;
   }
 }
+
+.chatDark {
+  background: #101116;
+  color: #f1f1f4;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 13px;
+  width: 100%;
+}
+.chatDark [role="status"] {
+  font-size: 11px;
+  color: #c8cbd8;
+  padding: 5px 10px;
+  background: #1a1b22;
+}
+.chatDark [role="log"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  flex: 1;
+  padding: 0 10px;
+}
+.chatDark [role="log"] > div {
+  padding: 4px 0;
+}
+.chatDark b {
+  color: #c6a9ff;
+  margin-right: 3px;
+}

@@ -5,7 +5,7 @@ using System.Text.Json;
 
 record ObsLogin(int Port, string Password);
 record ObsStatus(string Status, string[] Scenes, string Scene, bool Live, bool Recording, bool Paused, bool? Camera, bool Replay);
-sealed class ObsClient : IDisposable
+sealed partial class ObsClient : IDisposable
 {
     readonly SemaphoreSlim gate = new(1);
     ClientWebSocket? ws;
@@ -15,13 +15,13 @@ sealed class ObsClient : IDisposable
     static ObsStatus Offline(string status) => new(status, [], "", false, false, false, null, false);
     static string Hash(string s) => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(s)));
 
-    async Task<JsonElement> Receive(int op, CancellationToken ct)
+    async Task<JsonElement> Receive(int op, CancellationToken ct, ClientWebSocket? socket = null)
     {
         using var buffer = new MemoryStream();
         var chunk = new byte[8192];
         while (true)
         {
-            var r = await ws!.ReceiveAsync(chunk.AsMemory(), ct);
+            var r = await (socket ?? ws!).ReceiveAsync(chunk.AsMemory(), ct);
             if (r.MessageType != WebSocketMessageType.Text || buffer.Length + r.Count > 1048576) throw new InvalidDataException();
             buffer.Write(chunk, 0, r.Count);
             if (r.EndOfMessage) break;
@@ -31,24 +31,29 @@ sealed class ObsClient : IDisposable
         return packet.GetProperty("d");
     }
 
-    Task Send(object packet, CancellationToken ct) =>
-        ws!.SendAsync(new ArraySegment<byte>(JsonSerializer.SerializeToUtf8Bytes(packet)), WebSocketMessageType.Text, true, ct);
+    Task Send(object packet, CancellationToken ct, ClientWebSocket? socket = null) =>
+        (socket ?? ws!).SendAsync(new ArraySegment<byte>(JsonSerializer.SerializeToUtf8Bytes(packet)), WebSocketMessageType.Text, true, ct);
 
     async Task Connect(ObsLogin cfg, CancellationToken ct)
     {
         ws = new ClientWebSocket();
-        ws.Options.Proxy = null;
-        ws.Options.AddSubProtocol("obswebsocket.json");
-        await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{cfg.Port}/"), ct);
-        var hello = await Receive(0, ct);
-        var identify = new Dictionary<string, object> { ["rpcVersion"] = 1, ["eventSubscriptions"] = 0 };
+        await Identify(ws, cfg, 0, ct);
+    }
+
+    async Task Identify(ClientWebSocket socket, ObsLogin cfg, int events, CancellationToken ct)
+    {
+        socket.Options.Proxy = null;
+        socket.Options.AddSubProtocol("obswebsocket.json");
+        await socket.ConnectAsync(new Uri($"ws://127.0.0.1:{cfg.Port}/"), ct);
+        var hello = await Receive(0, ct, socket);
+        var identify = new Dictionary<string, object> { ["rpcVersion"] = 1, ["eventSubscriptions"] = events };
         if (hello.TryGetProperty("authentication", out var auth))
         {
             var secret = Hash(cfg.Password + auth.GetProperty("salt").GetString());
             identify["authentication"] = Hash(secret + auth.GetProperty("challenge").GetString());
         }
-        await Send(new { op = 1, d = identify }, ct);
-        await Receive(2, ct);
+        await Send(new { op = 1, d = identify }, ct, socket);
+        await Receive(2, ct, socket);
     }
 
     async Task<JsonElement> Request(string requestType, CancellationToken ct, object? data = null, bool optional = false)
@@ -88,7 +93,8 @@ sealed class ObsClient : IDisposable
         try
         {
             if (ws == null || State.Scene.Length == 0) return null;
-            if (frameScene == State.Scene && Environment.TickCount64 - captured < 300) return frame;
+            var started = Environment.TickCount64;
+            if (frameScene == State.Scene && started - captured < 75) return frame;
             using var timeout = new CancellationTokenSource(2500);
             JsonElement reply;
             try
@@ -109,18 +115,19 @@ sealed class ObsClient : IDisposable
             var bytes = Convert.FromBase64String(data[(data.IndexOf(',') + 1)..]);
             if (bytes is not [0xff, 0xd8, ..]) return null;
             frameScene = State.Scene;
-            captured = Environment.TickCount64;
+            captured = started;
             return frame = bytes;
         }
         finally { gate.Release(); }
     }
 
-    public async Task Configure(ObsLogin cfg)
+    public async Task Configure(ObsLogin cfg, string? root = null)
     {
         if (cfg.Port is < 0 or > 65535 || cfg.Password is null or { Length: > 512 }) throw new InvalidDataException();
         await gate.WaitAsync();
         try
         {
+            if (root != null) ObsCredentials.Save(root, cfg);
             Dispose();
             login = cfg.Port == 0 ? null : cfg;
             State = Offline(login == null ? "Déconnecté" : "Connexion…");
@@ -142,6 +149,7 @@ sealed class ObsClient : IDisposable
                 timeout.CancelAfter(3000);
                 if (ws == null) await Connect(login, timeout.Token);
                 await Refresh(timeout.Token);
+                await RefreshMixer(timeout.Token, ct);
             }
             catch { Lost(); }
             finally { gate.Release(); }
@@ -186,5 +194,5 @@ sealed class ObsClient : IDisposable
         }
         finally { gate.Release(); }
     }
-    public void Dispose() { frame = null; frameScene = null; ws?.Dispose(); ws = null; }
+    public void Dispose() { StopMixer(); frame = null; frameScene = null; ws?.Dispose(); ws = null; }
 }

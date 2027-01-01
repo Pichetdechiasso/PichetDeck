@@ -1,3 +1,4 @@
+import { ObsMixer } from "./ObsMixer";
 import { ObsPanel, ObsPreview } from "./Obs";
 import { Tool } from "./Tools";
 import { additions } from "./model";
@@ -140,6 +141,7 @@ export function Tile({
     inner = <ExtraTile p={p} s={s} />;
   else if (["apps", "discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
+  else if (k === "obsMixer") inner = <ObsMixer id={p.id} s={s} />;
   else if (k === "obsPreview")
     inner = <ObsPreview ready={s.videoReady} id={p.id} obs={s.obs} />;
   else if (k === "obs") inner = <ObsPanel id={p.id} obs={s.obs} />;

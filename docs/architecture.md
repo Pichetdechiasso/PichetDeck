@@ -13,3 +13,7 @@ V0.6 · Preferences est stocké séparément des profils dans le document local.
 ## 0.7
 
 Le schéma 6 conserve ses valeurs par défaut pour les grilles 5 × 4. Profile porte Columns et Rows. Paint ajoute Border, Radius et Shadow. Les mises à jour partielles JSON sont fusionnées au prochain rendu. Les noms Core Audio sont conservés 60 secondes par identifiant, les sélections et branchements sont relus à chaque échantillon. Le relais vidéo transmet les descriptions WebRTC sur WebSocket. La caméra et les encodeurs restent dans le moteur du navigateur. Les images du flux ne sont pas stockées.
+
+## OBS et Twitch en 0.7.1
+
+ObsCredentials stocke la connexion OBS via DPAPI CurrentUser hors du profil. La commande Déconnecter efface le fichier. Les vumètres utilisent une seconde connexion au serveur OBS local avec InputVolumeMeters et publient les crêtes au rythme des mises à jour du deck. La reprise optionnelle du partage vidéo ne sélectionne que la caméra virtuelle OBS déjà reconnue. Le chat ouvre directement une connexion WSS anonyme à Twitch après un geste et conserve au plus 80 messages en mémoire.

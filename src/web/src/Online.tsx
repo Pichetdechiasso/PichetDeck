@@ -1,3 +1,4 @@
+import { Twitch } from "./Twitch";
 import { useEffect, useState } from "react";
 import {
   ExternalLink,
@@ -101,18 +102,11 @@ export function Embed({ p, edit }: { p: Pad; edit: boolean }) {
   }
   const yt = p.kind === "youtube",
     chat = p.kind === "twitch";
-  const url = yt
-    ? "https://www.youtube-nocookie.com/embed/" + v
-    : chat
-      ? "https://www.twitch.tv/embed/" +
-        v +
-        "/chat?darkpopout&parent=" +
-        encodeURIComponent(location.hostname)
-      : v;
+  const url = yt ? "https://www.youtube-nocookie.com/embed/" + v : v;
   const link = yt
     ? "https://www.youtube.com/watch?v=" + v
     : chat
-      ? "https://www.twitch.tv/popout/" + v + "/chat"
+      ? "https://www.twitch.tv/popout/" + v + "/chat?darkpopout"
       : v;
   return (
     <div className="portal">
@@ -128,13 +122,17 @@ export function Embed({ p, edit }: { p: Pad; edit: boolean }) {
         </a>
       </header>
       {!edit && open ? (
-        <iframe
-          title={p.name}
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="fullscreen; picture-in-picture"
-          src={url}
-        />
+        chat ? (
+          <Twitch key={v} channel={normalize(p.kind, v)} />
+        ) : (
+          <iframe
+            title={p.name}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="fullscreen; picture-in-picture"
+            src={url}
+          />
+        )
       ) : (
         <button onClick={() => set(true)}>
           <Play size={18} />

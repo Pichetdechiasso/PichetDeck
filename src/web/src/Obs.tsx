@@ -33,9 +33,9 @@ export function ObsSettings({ obs, ready }: Props) {
     <details className="obsSetup">
       <summary>OBS Studio · {obs?.status ?? "Déconnecté"}</summary>
       <p>
-        Dans OBS, activez le serveur WebSocket dans Outils. Le mot de passe
-        reste en mémoire sur ce PC jusqu’à la déconnexion ou la fermeture du
-        logiciel.
+        Dans OBS, activez le serveur WebSocket dans Outils. Le mot de passe est
+        protégé par Windows pour votre compte. La connexion reprend au
+        lancement. Déconnecter efface les identifiants.
       </p>
       <label>
         Port local
@@ -168,8 +168,30 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [visible, show] = useState(false);
   const [image, set] = useState("");
+  const [fps, rate] = useState(0);
+  const loaded = useRef(0);
   const connected = obs?.status === "Connecté";
   const { ref, playing } = useVideo(id, !!ready && connected && visible);
+  useEffect(() => {
+    if (!visible || !connected) return;
+    const video = ref.current!;
+    function count() {
+      if (!playing) return loaded.current;
+      const q = video.getVideoPlaybackQuality?.();
+      return q ? q.totalVideoFrames - q.droppedVideoFrames : 0;
+    }
+    let frames = count(),
+      start = performance.now();
+    rate(0);
+    const timer = setInterval(() => {
+      const now = performance.now(),
+        n = count();
+      rate(Math.max(0, Math.round((1000 * (n - frames)) / (now - start))));
+      start = now;
+      frames = n;
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [playing, visible, connected, ref]);
   useEffect(() => {
     const watcher = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),
@@ -187,6 +209,7 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
     async function read() {
       if (busy || abort.signal.aborted || document.hidden) return;
       busy = true;
+      const started = performance.now();
       let delay = 1000;
       try {
         const r = await fetch("/obs-preview/" + encodeURIComponent(id), {
@@ -199,7 +222,7 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
         if (url) URL.revokeObjectURL(url);
         url = URL.createObjectURL(blob);
         set(url);
-        delay = 320;
+        delay = Math.max(12, 84 - (performance.now() - started));
       } catch {
         if (!abort.signal.aborted) set("");
       }
@@ -223,7 +246,14 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
     <div ref={box} className="obsReturn">
       <video muted playsInline ref={ref} hidden={!playing} />
       {playing ? null : image && connected ? (
-        <img draggable={false} src={image} alt="Programme OBS" />
+        <img
+          onLoad={() => {
+            loaded.current++;
+          }}
+          draggable={false}
+          src={image}
+          alt="Programme OBS"
+        />
       ) : (
         <small>
           {connected
@@ -235,7 +265,13 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
         <b>
           {obs?.live && <span>DIRECT </span>}
           {obs?.recording && <span>{obs.paused ? "PAUSE " : "REC "}</span>}
-          {obs?.scene}
+          {obs?.scene}{" "}
+          {(playing || image) && (
+            <>
+              {" "}
+              · {playing ? "Vidéo" : "JPEG"} · {fps} i/s
+            </>
+          )}
         </b>
       )}
     </div>

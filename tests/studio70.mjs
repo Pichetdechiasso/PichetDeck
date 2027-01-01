@@ -4,8 +4,8 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 import assert from "node:assert/strict";
-const version = process.argv[2] || "0.7.0",
-  latest = version === "0.7.0";
+const version = process.argv[2] || "0.7.1",
+  latest = version === "0.7.1";
 const root = mkdtempSync(tmpdir() + "/deck-bench-"),
   file = root + "/deck.json";
 const pad = (kind, name, width, height, cell, color, icon) => ({
@@ -264,6 +264,7 @@ try {
     await pc.locator(".obsSetup summary").click();
     await pc.getByText("Partager la caméra OBS").click();
     await pc.getByText("Arrêter le flux direct").waitFor();
+    await pc.getByLabel(/Reprendre le partage vidéo/).check();
     await pc.getByTitle("Fermer les paramètres").click();
     await phone.waitForFunction(
       () => document.querySelector(".obsReturn video")?.videoWidth > 0,
@@ -280,6 +281,7 @@ try {
         return [
           v.videoWidth,
           v.videoHeight,
+          document.querySelector(".obsReturn b")?.textContent,
           ((v.getVideoPlaybackQuality().totalVideoFrames - first) * 1000) /
             (performance.now() - start),
         ];
@@ -390,6 +392,14 @@ try {
       () => document.querySelectorAll(".slot").length === 8,
     );
     console.log("PASS panels, favorites, copy and redo");
+    await pc.reload();
+    await pc.locator(".board").waitFor();
+    await phone.waitForFunction(
+      () => document.querySelector(".obsReturn video")?.videoWidth > 0,
+      null,
+      { timeout: 16000 },
+    );
+    console.log("PASS automatic OBS video recovery");
     const state = JSON.parse(readFileSync(file, "utf8"));
     await pc.evaluate(
       (id) => fetch("/admin/revoke?id=" + id, { method: "POST" }),

@@ -85,13 +85,13 @@ class Engine(Disk disk, Player player, IControls controls)
     public bool Allowed(string key) => Data.Devices.Any(d => d.Hash == key);
     public async Task Run(Command c, string key, bool admin)
     {
-        bool obs = false; string? media = null; string? discord = null;
+        bool obs = false, mixObs = false; string? media = null; string? discord = null;
         lock (Gate)
         {
             if (!admin && !Allowed(key)) throw new UnauthorizedAccessException();
             var b = Data.Deck!.Profiles[Data.Deck.Active].Pages.SelectMany(page => page.Pads).Single(x => x.Id == c.Id);
             var kind = b.Kind switch { "action" => b.Action, "player" or "transport" when c.Op is "prev" or "play" or "next" => c.Op, _ => b.Kind };
-            if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord" or "obs") && c.Op != "") throw new InvalidDataException();
+            if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord" or "obs" or "obsMixer") && c.Op != "") throw new InvalidDataException();
             switch (kind)
             {
                 case "launcher": Apps.Launch(c); break;
@@ -109,6 +109,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "devices":
                     if (c.Op is not ("input" or "output")) throw new InvalidDataException();
                     Mixer.Switch(c.Target, c.Op == "input"); break;
+                case "obsMixer": mixObs = true; break;
                 case "obs": obs = true; break;
                 case "discord": discord = c.Op; break;
                 case "sound":
@@ -133,6 +134,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 default: throw new InvalidDataException();
             }
         }
+        if (mixObs) await Obs.Mix(c);
         if (obs) await Obs.Execute(c);
         if (discord != null) Discord.Run(discord); if (media != null) await controls.Media(media);
     }
@@ -145,7 +147,7 @@ class Engine(Disk disk, Player player, IControls controls)
         Task<AudioState>? audioRead = null;
         Task<(Level?, Level?)>? levelsRead = null;
         Level? main = null, mic = null; Track? track = null; string lastAdmin = "";
-        var packets = new string[7];
+        var packets = new string[9];
         var changed = new bool[packets.Length];
         AudioState? lastAudio = null;
         ObsStatus? lastObs = null;
@@ -163,7 +165,7 @@ class Engine(Disk disk, Player player, IControls controls)
             await Task.Delay(100, ct);
             try
             {
-                lock (Gate) { if (clients.Count == 0) continue; }
+                lock (Gate) { Obs.WantMixer = clients.Any(c => c.Admin || Allowed(c.Key)) && Active.Any(p => p.Kind == "obsMixer"); if (clients.Count == 0) continue; }
                 var now = Environment.TickCount64;
                 bool sensors = now >= sensorsAt;
                 if (sensors)
@@ -204,6 +206,8 @@ class Engine(Disk disk, Player player, IControls controls)
                     Array.Clear(changed);
                     if (lastAudio != audio || packets[0] == null) { Packet(0, new { audio }); lastAudio = audio; }
                     var obs = Obs.State;
+                    Packet(7, new { obsMix = Obs.Channels });
+                    Packet(8, new { obsLevels = Obs.Peaks });
                     if (!ReferenceEquals(lastObs, obs)) { Packet(1, new { obs }); lastObs = obs; }
                     if (sensors || packets[2] == null) Packet(2, new { stats, history });
                     if (lastTrack != track || packets[3] == null) { Packet(3, new { track }); lastTrack = track; }

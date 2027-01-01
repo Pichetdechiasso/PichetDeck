@@ -19,10 +19,113 @@ async function gather(pc: RTCPeerConnection) {
 
 let localFeed: MediaStream | undefined;
 let stopHost: (() => void) | undefined;
+const resumeKey = "obs-resume-video";
+async function share(active: () => boolean, auto: boolean) {
+  let stream: MediaStream | undefined;
+  try {
+    const media = navigator.mediaDevices;
+    if (!media || !window.RTCPeerConnection) throw Error();
+    let devices = await media.enumerateDevices();
+    if (!devices.some((d) => d.kind === "videoinput" && d.label)) {
+      if (auto) return;
+      if (
+        !confirm(
+          "Pour identifier la caméra OBS, le navigateur peut ouvrir brièvement la caméra par défaut. Aucune image de cette étape ne sera transmise. Autoriser ?",
+        )
+      )
+        return;
+      const permission = await media.getUserMedia({
+        video: true,
+        audio: false,
+      });
+      permission.getTracks().forEach((t) => t.stop());
+      devices = await media.enumerateDevices();
+    }
+    const source = devices.find(
+      (d) =>
+        d.kind === "videoinput" && /^OBS Virtual Camera(?:$| )/i.test(d.label),
+    );
+    if (!source) {
+      warn("Caméra virtuelle OBS introuvable. Activez-la dans OBS.");
+      return;
+    }
+    stream = await media.getUserMedia({
+      video: {
+        deviceId: { exact: source.deviceId },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 30, max: 30 },
+      },
+      audio: false,
+    });
+    if (!active() || stopHost) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    const track = stream.getVideoTracks()[0];
+    track.contentHint = "motion";
+    if (!/^OBS Virtual Camera(?:$| )/i.test(track.label)) throw Error();
+    const peers = new Map<string, RTCPeerConnection>();
+    const ws = socket("/admin/video");
+    function close() {
+      if (stopHost === close) {
+        stopHost = undefined;
+        localFeed = undefined;
+      }
+      peers.forEach((p) => p.close());
+      peers.clear();
+      stream?.getTracks().forEach((t) => t.stop());
+      ws.close();
+    }
+    localFeed = stream;
+    stopHost = close;
+    ws.onclose = close;
+    track.onended = close;
+    ws.onmessage = async (e) => {
+      const { id, closed, sdp, width } = JSON.parse(e.data);
+      peers.get(id)?.close();
+      peers.delete(id);
+      if (closed) return;
+      const pc = peer();
+      peers.set(id, pc);
+      try {
+        await pc.setRemoteDescription({ type: "offer", sdp });
+        const sender = pc.addTrack(track, stream!);
+        await pc.setLocalDescription(await pc.createAnswer());
+        const answer = await gather(pc);
+        if (peers.get(id) !== pc) return;
+        ws.send(JSON.stringify({ id, sdp: answer }));
+        const params = sender.getParameters();
+        if (params.encodings.length) {
+          params.encodings[0].scaleResolutionDownBy = Math.max(
+            1,
+            (track.getSettings().width ?? 1280) / (width < 840 ? 640 : 1280),
+          );
+          params.encodings[0].maxBitrate = width < 840 ? 1600000 : 5200000;
+          params.encodings[0].maxFramerate = 30;
+          params.degradationPreference = "maintain-framerate";
+          await sender.setParameters(params).catch(() => {});
+        }
+      } catch {
+        pc.close();
+        peers.delete(id);
+      }
+    };
+  } catch {
+    stream?.getTracks().forEach((t) => t.stop());
+    warn("Capture OBS indisponible · Retour JPEG conservé");
+  }
+}
 export function useHostLifetime(camera: boolean) {
   useEffect(() => {
     if (!camera) stopHost?.();
-    return () => stopHost?.();
+    let active = true;
+    if (camera && !stopHost && localStorage.getItem(resumeKey) === "1")
+      void share(() => active, true);
+    return () => {
+      active = false;
+      stopHost?.();
+    };
   }, [camera]);
 }
 export function VideoSwitch({
@@ -32,6 +135,9 @@ export function VideoSwitch({
   camera: boolean;
   ready: boolean;
 }) {
+  const [automatic, resume] = useState(
+    () => localStorage.getItem(resumeKey) === "1",
+  );
   const [busy, wait] = useState(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -42,102 +148,16 @@ export function VideoSwitch({
   }, []);
   async function start() {
     if (stopHost) {
+      if (!ready) return;
+      localStorage.removeItem(resumeKey);
+      resume(false);
       stopHost();
       return;
     }
     if (!camera || busy || ready) return;
     wait(true);
-    let stream: MediaStream | undefined;
     try {
-      const media = navigator.mediaDevices;
-      if (!media || !window.RTCPeerConnection) throw Error();
-      let devices = await media.enumerateDevices();
-      if (!devices.some((d) => d.kind === "videoinput" && d.label)) {
-        if (
-          !confirm(
-            "Pour identifier la caméra OBS, le navigateur peut ouvrir brièvement la caméra par défaut. Aucune image de cette étape ne sera transmise. Autoriser ?",
-          )
-        )
-          return;
-        const permission = await media.getUserMedia({
-          video: true,
-          audio: false,
-        });
-        permission.getTracks().forEach((t) => t.stop());
-        devices = await media.enumerateDevices();
-      }
-      const source = devices.find(
-        (d) =>
-          d.kind === "videoinput" &&
-          /^OBS Virtual Camera(?:$| )/i.test(d.label),
-      );
-      if (!source) {
-        warn("Caméra virtuelle OBS introuvable. Activez-la dans OBS.");
-        return;
-      }
-      stream = await media.getUserMedia({
-        video: {
-          deviceId: { exact: source.deviceId },
-          width: { ideal: 1280, max: 1280 },
-          height: { ideal: 720, max: 720 },
-          frameRate: { ideal: 30, max: 30 },
-        },
-        audio: false,
-      });
-      if (!mounted.current) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      const track = stream.getVideoTracks()[0];
-      track.contentHint = "detail";
-      if (!/^OBS Virtual Camera(?:$| )/i.test(track.label)) throw Error();
-      const peers = new Map<string, RTCPeerConnection>();
-      const ws = socket("/admin/video");
-      function close() {
-        if (stopHost === close) {
-          stopHost = undefined;
-          localFeed = undefined;
-        }
-        peers.forEach((p) => p.close());
-        peers.clear();
-        stream?.getTracks().forEach((t) => t.stop());
-        ws.close();
-      }
-      localFeed = stream;
-      stopHost = close;
-      ws.onclose = close;
-      track.onended = close;
-      ws.onmessage = async (e) => {
-        const { id, closed, sdp, width } = JSON.parse(e.data);
-        peers.get(id)?.close();
-        peers.delete(id);
-        if (closed) return;
-        const pc = peer();
-        peers.set(id, pc);
-        try {
-          await pc.setRemoteDescription({ type: "offer", sdp });
-          const sender = pc.addTrack(track, stream!);
-          await pc.setLocalDescription(await pc.createAnswer());
-          const answer = await gather(pc);
-          if (peers.get(id) !== pc) return;
-          ws.send(JSON.stringify({ id, sdp: answer }));
-          const params = sender.getParameters();
-          if (params.encodings.length) {
-            params.encodings[0].scaleResolutionDownBy = width < 480 ? 2 : 1;
-            params.encodings[0].maxBitrate = width < 480 ? 1600000 : 5200000;
-            params.encodings[0].maxFramerate = 30;
-            params.degradationPreference =
-              width >= 480 ? "maintain-resolution" : "balanced";
-            await sender.setParameters(params).catch(() => {});
-          }
-        } catch {
-          pc.close();
-          peers.delete(id);
-        }
-      };
-    } catch {
-      stream?.getTracks().forEach((t) => t.stop());
-      warn("Capture OBS indisponible · Retour JPEG conservé");
+      await share(() => mounted.current, false);
     } finally {
       wait(false);
     }
@@ -149,6 +169,19 @@ export function VideoSwitch({
         visible sur les appareils associés. Activez-la dans OBS puis gardez cet
         éditeur ouvert.
       </p>
+      <label className="pref-switch">
+        <input
+          type="checkbox"
+          disabled={!automatic && !(ready && stopHost)}
+          checked={automatic}
+          onChange={(e) => {
+            resume(e.target.checked);
+            if (e.target.checked) localStorage.setItem(resumeKey, "1");
+            else localStorage.removeItem(resumeKey);
+          }}
+        />{" "}
+        Reprendre le partage vidéo quand la caméra OBS est active
+      </label>
       <button
         onClick={start}
         disabled={busy || !camera || (ready && !stopHost)}

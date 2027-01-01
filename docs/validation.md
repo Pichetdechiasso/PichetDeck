@@ -1,3 +1,9 @@
+# 0.7.1 · Régie OBS et Twitch
+
+Sur le même PC, deux pages Chrome reliées par l’adresse LAN, avec une mire animée et un serveur OBS simulé, ont donné 29,7 i/s en WebRTC sur 6,5 secondes à 480 × 270. L’indicateur de la tuile affichait 30 i/s. La reprise du partage après rechargement et la révocation ont été contrôlées. La cadence sur téléphone physique, la caméra virtuelle réelle, le Wi-Fi et le mode JPEG restent à mesurer.
+
+Le test mixer.mjs a validé la connexion anonyme à Twitch et la reconnexion OBS après redémarrage du serveur sur un profil temporaire. Les tests isolés couvrent aussi la lecture d’un message simulé, les crêtes stéréo, le gain, la coupure, la suppression des identifiants et la restauration WinForms depuis les états normal et maximisé.
+
 # 0.7.0 · Mesures sur Windows x64
 
 Comparaison des exécutables Windows autonomes 0.6.9 (97beab2) et 0.7.0, même PC à 16 processeurs logiques, même profil de test. Chrome sans interface, éditeur et contrôleur sur le même PC, un client associé, sans appel Discord. Le contrôleur utilise l’adresse LAN. Le trafic ne traverse donc pas de Wi-Fi physique. Mesures ponctuelles, sans garantie sur un autre appareil.

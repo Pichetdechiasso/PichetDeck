@@ -1,3 +1,15 @@
+# PICHET DECK 0.7.1 · Twitch et régie OBS
+
+- Chat Twitch sombre en lecture seule avec reconnexion et lien pour écrire sur Twitch.
+- Nouveau Mixeur OBS par source avec volume, coupure, vumètre et crête en dBFS.
+- Retour OBS avec cadence mesurée, priorité à la fluidité en vidéo et captures JPEG plus fréquentes. Commandes compactes sur téléphone.
+- Reconnexion automatique à OBS au démarrage. Après mise à jour, connectez OBS une fois. Windows protège les identifiants pour votre compte. Déconnecter les efface.
+- Réduire masque la fenêtre. Un double-clic sur l’icône dans la zone de notification la restaure.
+
+Pour viser 30 i/s, activez la caméra virtuelle dans OBS, puis choisissez **Paramètres → Général → OBS Studio → Partager la caméra OBS**. Cochez la reprise du partage pour les prochains lancements. Le mode JPEG de secours reste limité à environ 12 i/s au mieux. La cadence dépend du matériel et du réseau.
+
+Quittez la version en cours via la zone de notification avant une installation manuelle. L’installateur Perso propose le téléchargement officiel de VB-CABLE si nécessaire. L’installateur standard est utilisé pour les mises à jour intégrées. Les deux exécutables Windows x64 sont non signés.
+
 # 0.7.0 · Studio
 
 ### Éditeur Industrial Pro

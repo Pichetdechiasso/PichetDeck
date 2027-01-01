@@ -7,6 +7,23 @@ static class Tray
 {
     [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+    internal static Action MinimizeToTray(Forms.Form form)
+    {
+        var restore = form.WindowState;
+        form.Resize += (_, _) =>
+        {
+            if (form.WindowState == Forms.FormWindowState.Minimized) form.Hide();
+            else restore = form.WindowState;
+        };
+        return () =>
+        {
+            var prior = restore;
+            if (!form.Visible) form.Show();
+            if (form.WindowState == Forms.FormWindowState.Minimized) form.WindowState = prior;
+            form.Activate();
+        };
+    }
+
     public static void Start(string local, string root, EventWaitHandle reopen, Action exit)
     {
         var thread = new Thread(() =>
@@ -15,12 +32,12 @@ static class Tray
             Forms.Application.SetHighDpiMode(Forms.HighDpiMode.PerMonitorV2);
             using var logo = Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? SystemIcons.Application;
             Forms.Form? window = null;
+            Action? show = null;
             void Open()
             {
                 if (window is { IsDisposed: false })
                 {
-                    if (window.WindowState == Forms.FormWindowState.Minimized) window.WindowState = Forms.FormWindowState.Normal;
-                    window.Activate(); return;
+                    show!(); return;
                 }
                 var form = window = new Forms.Form
                 {
@@ -33,6 +50,7 @@ static class Tray
                     StartPosition = Forms.FormStartPosition.CenterScreen,
                     WindowState = Forms.FormWindowState.Maximized
                 };
+                show = MinimizeToTray(form);
                 var web = new WebView2 { Dock = Forms.DockStyle.Fill, DefaultBackgroundColor = form.BackColor };
                 form.Controls.Add(web);
                 form.Shown += async (_, _) =>

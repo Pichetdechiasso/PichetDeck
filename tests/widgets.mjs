@@ -68,7 +68,7 @@ export async function widgets(pc, mobile, post) {
       "twitch",
       "Chaîne Twitch",
       "pichet_test",
-      "pichet_test/chat?darkpopout&parent=",
+      "pichet_test/chat?darkpopout",
     ],
     [
       "Page web",
@@ -84,11 +84,27 @@ export async function widgets(pc, mobile, post) {
     await mobile.route("https://**/*", (route) =>
       route.fulfill({ contentType: "text/html", body: "<p>test</p>" }),
     );
+    if (kind === "twitch") {
+      await mobile.routeWebSocket("wss://irc-ws.chat.twitch.tv/**", (ws) =>
+        ws.onMessage((m) => {
+          if (m === "JOIN #pichet_test")
+            ws.send(
+              "@display-name=Test;id=a :test!test@tmi.twitch.tv PRIVMSG #pichet_test :Bonjour",
+            );
+        }),
+      );
+    }
     await portal.locator("button").click();
-    await portal.locator("iframe").waitFor();
-    assert(
-      (await portal.locator("iframe").getAttribute("src")).includes(match),
-    );
+    if (kind === "twitch") {
+      await portal.getByText("Bonjour", { exact: false }).waitFor();
+      assert.equal(await portal.locator("iframe").count(), 0);
+      assert((await portal.locator("a").getAttribute("href")).includes(match));
+    } else {
+      await portal.locator("iframe").waitFor();
+      assert(
+        (await portal.locator("iframe").getAttribute("src")).includes(match),
+      );
+    }
     await mobile.unroute("https://**/*");
   }
   for (const page of [pc, mobile]) {

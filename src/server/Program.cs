@@ -60,7 +60,7 @@ try
         c.Response.Headers["Referrer-Policy"] = "no-referrer";
         c.Response.Headers["X-Content-Type-Options"] = "nosniff";
         c.Response.Headers["Cache-Control"] = "no-store";
-        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
+        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https:; connect-src 'self' wss://irc-ws.chat.twitch.tv https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
         try { await next(c); }
         catch (Exception e) when (!c.Response.HasStarted)
         {
@@ -94,6 +94,7 @@ try
         }
     });
     using var obs = engine.Obs;
+    if (ObsCredentials.Load(root) is { } saved) await obs.Configure(saved);
     app.MapGet("/admin/video", (HttpContext c) => engine.Video.Serve(c, true, () => Admin(c) && obs.State.Camera == true));
     app.MapGet("/video/{id}", (string id, HttpContext c) =>
     {
@@ -115,7 +116,7 @@ try
         var jpeg = await obs.Preview();
         return jpeg == null ? Results.NoContent() : Results.Bytes(jpeg, "image/jpeg");
     });
-    app.MapPost("/admin/obs", (ObsLogin cfg) => obs.Configure(cfg));
+    app.MapPost("/admin/obs", (ObsLogin cfg) => obs.Configure(cfg, root));
     app.MapPost("/admin/preferences", (PreferenceChanges changes) => { lock (engine.Gate) engine.Configure(changes.Apply(engine.Settings)); });
     app.MapPost("/admin/devices", (string id, bool input) => { lock (engine.Gate) Mixer.Switch(id, input); });
     app.MapPost("/admin/test-sound", () => SoundCheck.Play(engine.Data.Output));
