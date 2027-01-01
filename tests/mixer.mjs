@@ -129,10 +129,10 @@ try {
       .locator(".chatDark [role=log]")
       .getByText(/Bonjour le chat/)
       .waitFor();
-  await phone.locator(".obsRead").getByText("-6 dBFS").waitFor();
+  await phone.locator('.obsStrip .signal[title="-6 dBFS"]').waitFor();
   const slider = phone.getByLabel("Volume OBS Micro");
   await slider.press("ArrowLeft");
-  await phone.locator(".obsRead strong").getByText("-4 dB").waitFor();
+  await phone.locator(".obsStrip strong").getByText("-4 dB").waitFor();
   await phone.getByLabel("Couper Micro").click();
   await phone.getByLabel("Réactiver Micro").waitFor();
   await phone
@@ -141,6 +141,21 @@ try {
     .waitFor();
   assert.equal(await phone.locator("iframe").count(), 0);
   await phone.screenshot({ path: tmpdir() + "/pichet-mix.png" });
+  await pc.locator(".slot[data-kind=obsMixer]").click();
+  await pc.getByText("Style et animation", { exact: true }).click();
+  await pc.getByText("Sources et ordre", { exact: true }).click();
+  await pc.getByLabel("Nom de Micro", { exact: true }).fill("Voix");
+  await phone.getByLabel("Volume OBS Voix").waitFor();
+  await pc.locator(".channels").getByTitle("Épingler").click();
+  await pc.locator(".channels").getByTitle("Masquer").click();
+  await phone.getByLabel("Volume OBS Voix").waitFor({ state: "detached" });
+  await pc.locator(".channels").getByTitle("Masquer").click();
+  await phone.getByLabel("Volume OBS Voix").waitFor();
+  await pc.getByText("Style global du deck", { exact: true }).click();
+  await pc.getByLabel(/Espacement ·/).fill("12");
+  await phone.waitForFunction(
+    () => getComputedStyle(document.querySelector(".board")).gap === "12px",
+  );
   for (const [width, height] of [
     [800, 360],
     [932, 430],
@@ -150,7 +165,7 @@ try {
     await sleep(220);
     assert(
       await phone
-        .locator(".obsRead")
+        .locator(".obsStrip")
         .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
     );
     assert(
@@ -169,9 +184,9 @@ try {
   const reopened = await browser.newPage();
   await reopened.goto(pcUrl);
   await reopened
-    .locator(".obsRead")
-    .getByText("-6 dBFS")
+    .locator('.obsStrip .signal[title="-6 dBFS"]')
     .waitFor({ timeout: 10000 });
+  await reopened.getByLabel("Volume OBS Voix").waitFor();
   console.log("PASS Twitch + OBS mixer + automatic OBS login after restart");
 } finally {
   fixture?.kill();

@@ -26,7 +26,7 @@ export function Touch({ motion }: { motion: boolean }) {
       bubble.style.left = Math.max(56, Math.min(innerWidth - 56, x)) + "px";
       bubble.style.top = (above ? y - 78 : y + 80) + "px";
       bubble.classList.toggle("below", !above);
-      bubble.value = input.value + " %";
+      bubble.value = input.getAttribute("aria-valuetext") || input.value + " %";
       bubble.hidden = false;
     }
     let raf = 0;

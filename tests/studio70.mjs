@@ -4,8 +4,8 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 import assert from "node:assert/strict";
-const version = process.argv[2] || "0.7.1",
-  latest = version === "0.7.1";
+const version = process.argv[2] || "0.8.0",
+  latest = version === "0.8.0";
 const root = mkdtempSync(tmpdir() + "/deck-bench-"),
   file = root + "/deck.json";
 const pad = (kind, name, width, height, cell, color, icon) => ({
@@ -364,6 +364,58 @@ try {
       { timeout: 10000 },
     );
     console.log("PASS converted background video");
+    const result = await phone.evaluate(async () => {
+      const video = document.querySelector("video.pageVideo"),
+        obs = document.querySelector(".obsReturn video").srcObject;
+      const frame = () => new Promise((r) => requestAnimationFrame(r)),
+        samples = [];
+      const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 16; i++) {
+        const board = document.querySelector(".sheet:not([hidden]) .board");
+        const point = (x) =>
+          new Touch({ identifier: 1, target: board, clientX: x, clientY: 120 });
+        board.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            touches: [point(600)],
+          }),
+        );
+        const t = performance.now();
+        board.dispatchEvent(
+          new TouchEvent("touchmove", {
+            bubbles: true,
+            touches: [point(150)],
+            changedTouches: [point(150)],
+          }),
+        );
+        for (let j = 0; j < 20; j++) {
+          await frame();
+          if (!board.offsetWidth) break;
+        }
+        if (board.offsetWidth) throw Error("Swipe threshold");
+        samples.push(performance.now() - t);
+        board.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            changedTouches: [point(150)],
+          }),
+        );
+        await pause(i < 6 ? 45 : 220);
+        if (i === 0 && !video.paused)
+          throw Error("Inactive background still playing");
+      }
+      await pause(450);
+      samples.sort((a, b) => a - b);
+      return {
+        p50: samples[7],
+        max: samples[15],
+        sameBackground:
+          video === document.querySelector("video.pageVideo") && !video.paused,
+        sameObs: obs === document.querySelector(".obsReturn video").srcObject,
+      };
+    });
+    console.log("Swipe to visible layout (ms)", result);
+    assert(result.sameBackground && result.sameObs);
     await pc.getByTitle("Paramètres", { exact: true }).click();
     await pc.getByText("Avancé", { exact: true }).click();
     await pc.getByText(/Mémoire du serveur/).waitFor();

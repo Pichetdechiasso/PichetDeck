@@ -1,11 +1,12 @@
 using NAudio.CoreAudioApi;
 using Windows.Media.Control;
 record Level(int Value, bool Muted);
-record Track(string Title, string Artist, bool Playing, string? Cover = null);
+record Track(string Title, string Artist, bool Playing, string? Cover = null, double Position = 0, double Duration = 0, bool Seekable = false);
 interface IControls
 {
     Level? Get(bool mic, int? volume = null, bool toggle = false);
     Task Media(string cmd);
+    Task Seek(int basisPoints) => throw new InvalidOperationException();
     Task<Track?> Read();
 }
 class Controls : IControls
@@ -36,6 +37,13 @@ class Controls : IControls
         var ok = cmd switch { "prev" => await s.TrySkipPreviousAsync(), "next" => await s.TrySkipNextAsync(), _ => await s.TryTogglePlayPauseAsync() };
         if (!ok) throw new InvalidOperationException();
     }
+    public async Task Seek(int basisPoints)
+    {
+        var s = await Session() ?? throw new InvalidOperationException();
+        var t = s.GetTimelineProperties();
+        if (basisPoints is < 0 or > 10000 || !s.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled || t.EndTime <= t.StartTime ||
+            !await s.TryChangePlaybackPositionAsync(t.StartTime.Ticks + (long)((t.EndTime - t.StartTime).Ticks * (basisPoints / 10000d)))) throw new InvalidOperationException();
+    }
     public volatile Art? Cover;
     string? identity; DateTime retry;
     public async Task<Track?> Read()
@@ -51,7 +59,19 @@ class Controls : IControls
                 identity = key; Cover = null; retry = DateTime.UtcNow.AddSeconds(4);
                 try { Cover = await Artwork.Read(info.Thumbnail).WaitAsync(TimeSpan.FromMilliseconds(850)).ConfigureAwait(false); } catch { Cover = null; }
             }
-            return new(info.Title, info.Artist, s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing, Cover?.Id);
+            var playback = s.GetPlaybackInfo();
+            bool playing = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            var track = new Track(info.Title, info.Artist, playing, Cover?.Id);
+            try
+            {
+                var t = s.GetTimelineProperties();
+                var duration = (t.EndTime - t.StartTime).TotalSeconds;
+                var position = (t.Position - t.StartTime).TotalSeconds;
+                if (playing && t.LastUpdatedTime.Year > 2000) position += Math.Max(0, (DateTimeOffset.UtcNow - t.LastUpdatedTime).TotalSeconds) * (playback.PlaybackRate ?? 1);
+                if (duration > 0) return track with { Position = Math.Round(Math.Clamp(position, 0, duration), 1), Duration = duration, Seekable = playback.Controls.IsPlaybackPositionEnabled };
+            }
+            catch { }
+            return track;
         }
         catch { return null; }
     }

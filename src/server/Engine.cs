@@ -13,7 +13,7 @@ class Client(string key, bool admin)
     public int Version = -1;
     public void Push(string data) { if (!Messages.Writer.TryWrite(data)) Messages.Writer.TryComplete(); }
 }
-class Engine(Disk disk, Player player, IControls controls)
+partial class Engine(Disk disk, Player player, IControls controls)
 {
     public readonly Launchers Apps = new(disk.Folder);
     public readonly Banners Notices = new();
@@ -85,7 +85,7 @@ class Engine(Disk disk, Player player, IControls controls)
     public bool Allowed(string key) => Data.Devices.Any(d => d.Hash == key);
     public async Task Run(Command c, string key, bool admin)
     {
-        bool obs = false, mixObs = false; string? media = null; string? discord = null;
+        int? seek = null; bool obs = false, mixObs = false; string? media = null; string? discord = null;
         lock (Gate)
         {
             if (!admin && !Allowed(key)) throw new UnauthorizedAccessException();
@@ -94,6 +94,7 @@ class Engine(Disk disk, Player player, IControls controls)
             if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord" or "obs" or "obsMixer") && c.Op != "") throw new InvalidDataException();
             switch (kind)
             {
+                case "player" when c.Op == "seek" && c.Target == "" && c.Value is >= 0 and <= 10000: seek = c.Value; break;
                 case "launcher": Apps.Launch(c); break;
                 case "chrono": if (c.Target != "" || c.Value != null) throw new InvalidDataException(); timers[b.Id] = timers.GetValueOrDefault(b.Id, new Chrono()).Apply(c.Op, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); break;
                 case "apps":
@@ -134,6 +135,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 default: throw new InvalidDataException();
             }
         }
+        if (seek.HasValue) await controls.Seek(seek.Value);
         if (mixObs) await Obs.Mix(c);
         if (obs) await Obs.Execute(c);
         if (discord != null) Discord.Run(discord); if (media != null) await controls.Media(media);
@@ -147,7 +149,7 @@ class Engine(Disk disk, Player player, IControls controls)
         Task<AudioState>? audioRead = null;
         Task<(Level?, Level?)>? levelsRead = null;
         Level? main = null, mic = null; Track? track = null; string lastAdmin = "";
-        var packets = new string[9];
+        var packets = new string[8];
         var changed = new bool[packets.Length];
         AudioState? lastAudio = null;
         ObsStatus? lastObs = null;
@@ -207,7 +209,6 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (lastAudio != audio || packets[0] == null) { Packet(0, new { audio }); lastAudio = audio; }
                     var obs = Obs.State;
                     Packet(7, new { obsMix = Obs.Channels });
-                    Packet(8, new { obsLevels = Obs.Peaks });
                     if (!ReferenceEquals(lastObs, obs)) { Packet(1, new { obs }); lastObs = obs; }
                     if (sensors || packets[2] == null) Packet(2, new { stats, history });
                     if (lastTrack != track || packets[3] == null) { Packet(3, new { track }); lastTrack = track; }

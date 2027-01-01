@@ -171,7 +171,15 @@ export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
   const [fps, rate] = useState(0);
   const loaded = useRef(0);
   const connected = obs?.status === "Connecté";
-  const { ref, playing } = useVideo(id, !!ready && connected && visible);
+  const seen = useRef(false);
+  if (visible) seen.current = true;
+  const { ref, playing } = useVideo(id, !!ready && connected && seen.current);
+  useEffect(() => {
+    const video = ref.current;
+    if (!playing || !video) return;
+    if (visible) void video.play().catch(() => {});
+    else video.pause();
+  }, [playing, visible, ref]);
   useEffect(() => {
     if (!visible || !connected) return;
     const video = ref.current!;

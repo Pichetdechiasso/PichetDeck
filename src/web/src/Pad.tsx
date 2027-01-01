@@ -1,4 +1,7 @@
-import { ObsMixer } from "./ObsMixer";
+import { Awake } from "./Visibility";
+import { useContext } from "react";
+import { Meter, unit } from "./Meters";
+import { MixPanel } from "./ObsMixer";
 import { ObsPanel, ObsPreview } from "./Obs";
 import { Tool } from "./Tools";
 import { additions } from "./model";
@@ -18,12 +21,74 @@ import {
   Square,
 } from "lucide-react";
 import { icons, fire, warn, type Pad, type State } from "./model";
+function SongTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const b = ref.current!,
+      child = b.firstElementChild!;
+    const io = new ResizeObserver(() => {
+      const delta = child.scrollWidth - b.clientWidth;
+      b.classList.toggle("long", delta > 2);
+      b.style.setProperty("--move", -delta + "px");
+      b.style.setProperty("--travel", Math.max(4, delta / 26) + "s");
+    });
+    io.observe(b);
+    io.observe(child);
+    return () => io.disconnect();
+  }, [title]);
+  return (
+    <b ref={ref} className="songTitle">
+      <span>{title}</span>
+    </b>
+  );
+}
+function Timeline({
+  track,
+  id,
+}: {
+  track: NonNullable<State["track"]>;
+  id: string;
+}) {
+  const [draft, set] = useState<number>();
+  const timer = useRef(0);
+  const duration = track.duration!;
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const time = (v: number) =>
+    Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+  const value = draft ?? Math.round((10000 * (track.position ?? 0)) / duration);
+  return (
+    <div className="seekLine">
+      {time((duration * value) / 10000)}
+      <input
+        type="range"
+        min="0"
+        max="10000"
+        aria-label="Position de lecture"
+        disabled={!track.seekable}
+        value={value}
+        onChange={(e) => {
+          const n = e.target.valueAsNumber;
+          set(n);
+          clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => {
+            fire(id, "seek", n);
+            timer.current = window.setTimeout(() => set(undefined), 1000);
+          }, 110);
+        }}
+      />
+      {time(duration)}
+    </div>
+  );
+}
 function Clock() {
+  const awake = useContext(Awake);
   const [date, set] = useState(new Date());
   useEffect(() => {
+    if (!awake) return;
+    set(new Date());
     const h = setInterval(() => set(new Date()), 1000);
     return () => clearInterval(h);
-  }, []);
+  }, [awake]);
   return (
     <>
       <strong>
@@ -67,19 +132,31 @@ function Level({ pad, value }: { pad: Pad; value?: number }) {
         <div className="ring">
           <span className="dialNeedle" aria-hidden="true" />
           <div>
-            <strong>{value == null ? "—" : v + "%"}</strong>
+            <strong>{value == null ? "—" : unit(pad, v)}</strong>
           </div>
         </div>
       ) : (
-        <strong>{value == null ? "—" : v + "%"}</strong>
+        <strong>{value == null ? "—" : unit(pad, v)}</strong>
       )}
-      <input
-        type="range"
-        aria-label={pad.name}
-        disabled={value == null}
-        value={v}
-        onChange={(e) => adjust(+e.target.value)}
-      />
+      <div className="levelTrack">
+        <Meter
+          id={
+            pad.kind === "mix"
+              ? "mix"
+              : pad.kind === "micLevel"
+                ? "mic"
+                : "main"
+          }
+        />
+        <input
+          aria-valuetext={unit(pad, v)}
+          type="range"
+          aria-label={pad.name}
+          disabled={value == null}
+          value={v}
+          onChange={(e) => adjust(+e.target.value)}
+        />
+      </div>
     </div>
   );
 }
@@ -97,6 +174,7 @@ export function Tile({
   selected?: boolean;
   go: (i: number) => void;
 }) {
+  const style = s.deck?.style;
   const Custom = Object.hasOwn(icons, p.icon)
     ? icons[p.icon]
     : icons.AudioLines;
@@ -139,9 +217,9 @@ export function Tile({
   if (Object.hasOwn(additions, k)) inner = <Tool p={p} s={s} edit={edit} />;
   else if (k === "window" || k === "performance")
     inner = <ExtraTile p={p} s={s} />;
-  else if (["apps", "discord", "devices"].includes(k))
+  else if (["discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
-  else if (k === "obsMixer") inner = <ObsMixer id={p.id} s={s} />;
+  else if (k === "obsMixer" || k === "apps") inner = <MixPanel p={p} s={s} />;
   else if (k === "obsPreview")
     inner = <ObsPreview ready={s.videoReady} id={p.id} obs={s.obs} />;
   else if (k === "obs") inner = <ObsPanel id={p.id} obs={s.obs} />;
@@ -150,7 +228,16 @@ export function Tile({
   else if (k === "transport") inner = transport;
   else if (k === "player")
     inner = (
-      <>
+      <div
+        className="nowPlaying"
+        style={
+          s.track?.cover
+            ? ({
+                "--sleeve": "url(/art/" + s.track.cover + ")",
+              } as CSSProperties)
+            : undefined
+        }
+      >
         <div className="track">
           {s.track?.cover && (
             <img
@@ -166,12 +253,15 @@ export function Tile({
           </div>
           <div>
             <small>{p.name}</small>
-            <b>{s.track?.title || "Aucune lecture"}</b>
+            <SongTitle title={s.track?.title || "Aucune lecture"} />
             <span>{s.track?.artist || "Windows Media"}</span>
           </div>
         </div>
+        {s.track?.duration && s.track.duration > 0 ? (
+          <Timeline id={p.id} track={s.track} />
+        ) : null}
         {transport}
-      </>
+      </div>
     );
   else if (["dial", "master", "micLevel", "mix"].includes(k))
     inner = (
@@ -187,6 +277,7 @@ export function Tile({
       <>
         <button
           className="key"
+          aria-label={p.name}
           aria-pressed={muted}
           disabled={(k === "mic" || k === "mute") && muted == null && !edit}
           onPointerDown={(e) => {
@@ -211,6 +302,9 @@ export function Tile({
           ) : (
             <I />
           )}
+          {k === "sound" && !!p.cell && (
+            <span className="padNumber">{String(p.cell).padStart(2, "0")}</span>
+          )}
           <b>{p.name}</b>
           {(k === "mic" || k === "mute") && (
             <small>
@@ -220,7 +314,17 @@ export function Tile({
         </button>
         {playing && (
           <>
-            <i style={{ width: s.progress[p.id] * 100 + "%" }} />
+            <svg className="runningPad" aria-hidden="true">
+              <rect
+                x="2"
+                y="2"
+                width="calc(100% - 4px)"
+                height="calc(100% - 4px)"
+                rx={p.paint?.radius ?? style?.radius ?? 14}
+                pathLength="100"
+                strokeDasharray={s.progress[p.id] * 100 + " 100"}
+              />
+            </svg>
             <button
               className="halt"
               aria-label="Arrêter"
@@ -240,24 +344,21 @@ export function Tile({
       style={
         {
           "--own-opacity": (p.paint?.widgetOpacity ?? 100) / 100,
-          borderRadius: (p.paint?.radius ?? 13) + "px",
-          borderWidth: (p.paint?.border ?? 1) + "px",
-          boxShadow:
-            p.paint?.shadow === undefined || p.paint.shadow === 8
-              ? undefined
-              : p.paint.shadow
-                ? "0 3px " + p.paint.shadow + "px #000b"
-                : "none",
+          borderRadius: (p.paint?.radius ?? style?.radius ?? 14) + "px",
+          borderWidth: (p.paint?.border ?? style?.border ?? 1) + "px",
+          ["--depth" as string]: (p.paint?.shadow ?? style?.shadow ?? 8) + "px",
           "--widget-fill": background(p.paint).background || undefined,
           "--ink": p.paint?.ink || "#f2f3f5",
           "--text": p.paint?.ink || p.color,
           "--speed": (p.paint?.speed ?? 220) + "ms",
           "--w": p.width,
           "--h": p.height,
+          "--glow": (p.glow ?? style?.glow ?? 55) / 100,
           "--tone": muted ? "#ff465c" : p.color,
         } as CSSProperties
       }
       data-muted={muted}
+      data-titles={p.titles ?? style?.titles ?? true}
       data-motion={p.paint?.motion ?? "press"}
       onPointerDown={(e) => {
         if (!edit && s.animations !== false)

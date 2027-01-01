@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.7.1/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.8.0/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,8 +48,8 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.7.1",
-        latest: "0.7.2",
+        current: "0.8.0",
+        latest: "0.8.1",
         notes: "Notes de test · audio",
         digest: "sha256:test",
         available: true,
@@ -143,7 +143,7 @@ try {
   await mobile.locator(".remote").waitFor();
   await mobile.getByText("Changer de page",{exact:true}).waitFor();
   const swipe=async (from,to)=>mobile.evaluate(([from,to])=>{
-    const board=document.querySelector(".board");
+    const board=document.querySelector(".sheet:not([hidden]) .board");
     const point=x=>new Touch({identifier:1,target:board,clientX:x,clientY:100});
     board.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[point(from)]}));
     board.dispatchEvent(new TouchEvent("touchend",{bubbles:true,changedTouches:[point(to)]}));
@@ -169,7 +169,7 @@ try {
     send('pointerdown',30);
     const below=!bubble.hidden && bubble.getBoundingClientRect().top>30 && !!document.querySelector('.rippleDeck.pressed');
     send('pointermove',240);
-    const above=bubble.getBoundingClientRect().bottom<240 && bubble.value===input.value+" %";
+    const above=bubble.getBoundingClientRect().bottom<240 && bubble.value===(input.getAttribute("aria-valuetext")||input.value+" %");
     send('pointerup',240);
     return below && above && bubble.hidden;
   });
@@ -193,7 +193,7 @@ try {
     await mobile.setViewportSize({ width, height });
     assert.equal(
       await mobile
-        .locator(".board")
+        .locator(".board:visible")
         .evaluate(
           (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
         ),
@@ -219,7 +219,7 @@ try {
   await pc.getByLabel("Colonnes").selectOption("5");
   await pc.getByLabel("Lignes").selectOption("4");
   await mobile.waitForFunction(() => {
-    const grid = document.querySelector(".board"),
+    const grid = document.querySelector(".sheet:not([hidden]) .board"),
       el = document.querySelector('[data-kind="player"]');
     return (
       el.clientWidth > grid.clientWidth - 16 &&
@@ -228,7 +228,7 @@ try {
   });
   assert.equal(
     await mobile
-      .locator(".board")
+      .locator(".board:visible")
       .evaluate(
         (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
       ),
@@ -382,7 +382,7 @@ try {
   console.log("HTTP pad, ms", res.request().timing().responseEnd);
   await mobile.locator(".playing").waitFor();
   console.log("Audio OK");
-  await mobile.getByText("Tout arrêter").click();
+  await mobile.getByRole("button",{name:"Tout arrêter"}).click();
   await mobile.locator(".playing").waitFor({ state: "hidden" });
 
   await pc.getByRole("button", { name: "Sons (1)", exact: true }).click();
@@ -423,7 +423,7 @@ try {
   await mobile.locator('[data-page="Cockpit"]').waitFor();
   await sleep(700);
   await mobile.screenshot({ path: tmpdir() + "/deckcockpit.png" });
-  await mobile.locator(".key").filter({ hasText: "Mixeur" }).click();
+  await mobile.locator(".key:visible").filter({ hasText: "Mixeur" }).click();
   await mobile.locator(".fader").first().waitFor();
   await mobile.screenshot({ path: tmpdir() + "/deckmixer.png" });
   await pc.locator(".item").filter({hasText:"Mixeur"}).first().click();
@@ -493,7 +493,7 @@ try {
   await pc.getByLabel("Profil", { exact: true }).selectOption("0");
   await mobile.locator('[data-page="Accueil"]').waitFor();
   await sleep(350);
-  const master = mobile.locator(".dial input");
+  const master = mobile.locator(".dial input:visible");
   const mic = mobile.locator(".key").filter({ hasText: "Micro" });
   const original = Number(await master.inputValue());
   const label = await mic.innerText();
@@ -549,7 +549,7 @@ try {
   await sleep(500);
   const before = config();
   await mobile.evaluate(() => {
-    const board = document.querySelector(".board");
+    const board = document.querySelector(".sheet:not([hidden]) .board");
     for (const [type, clientX] of [
       ["touchstart", 600],
       ["touchend", 130],

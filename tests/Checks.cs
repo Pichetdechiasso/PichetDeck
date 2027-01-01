@@ -57,6 +57,7 @@ static class Checks
             {
                 listen.Adjust(level, toggle); a.AddSamples(BitConverter.GetBytes(1f), 0, 4); monitor.Read(result, 0, 1);
                 Require(Math.Abs(result[0] - expected) < .00001);
+                Require(Math.Abs(listen.MonitorPeak - expected) < .00001 && listen.MonitorPeak == 0);
             }
             Refused(() => listen.Adjust(101, false));
         }
@@ -118,6 +119,16 @@ static class Checks
         }
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);
         deck.Validate();
+        Require(MeterBank.Db(0) == -60 && MeterBank.Db(.5f) == -6 && MeterBank.Db(1) == 0);
+        Refused(() => (deck with { Style = new DeckStyle(Gap: 0) }).Validate());
+        var custom = pad with { Kind = "obsMixer", Unit = "db", Strips = [new("Micro", "Voix", Pinned: true)] };
+        var dashboard = new Deck(6, 0, 0, [new Profile("Test", [new Sheet("A", [custom])])], new DeckStyle(Glow: 80));
+        var roundTrip = JsonSerializer.Deserialize<Deck>(JsonSerializer.Serialize(dashboard, Disk.Json), Disk.Json)!;
+        roundTrip.Validate();
+        Require(roundTrip.Style?.Glow == 80 && roundTrip.Current().Pads.Single().Strips!.Single().Pinned);
+        roundTrip.Current().Pads[0] = custom with { Strips = [new("Micro"), new("Micro")] };
+        Refused(roundTrip.Validate);
+        Console.WriteLine("PASS 0.8 peak, style, channel order and validation");
         var wide = new Profile("Wide", [new Sheet("A", [pad with { Cell = 39, Paint = new Paint(Radius: 25, Border: 3, Shadow: 12) }])], 8, 6);
         new Deck(6, 0, 0, [wide]).Validate();
         Refused(() => new Deck(6, 0, 0, [wide with { Columns = 9 }]).Validate());

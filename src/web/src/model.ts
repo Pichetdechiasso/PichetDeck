@@ -126,7 +126,39 @@ export type Paint = {
   shadow?: number;
   border?: number;
 };
+export type StripConfig = {
+  id: string;
+  label: string;
+  hidden: boolean;
+  pinned: boolean;
+  original?: string;
+};
+export type DeckStyle = {
+  radius: number;
+  shadow: number;
+  border: number;
+  gap: number;
+  glow: number;
+  wave: number;
+  diameter: number;
+  titles: boolean;
+};
+export const defaults: DeckStyle = {
+  radius: 14,
+  shadow: 8,
+  border: 1,
+  gap: 9,
+  glow: 55,
+  wave: 45,
+  diameter: 230,
+  titles: true,
+};
 export type Pad = {
+  strips?: StripConfig[];
+  unit?: "auto" | "percent" | "db";
+  titles?: boolean | null;
+  glow?: number | null;
+  inset?: number | null;
   customIcon?: string | null;
   source?: string | null;
   metrics?: string[] | null;
@@ -157,6 +189,7 @@ export type Profile = {
   pages: Sheet[];
 };
 export type Deck = {
+  style?: DeckStyle;
   version: number;
   active: number;
   page: number;
@@ -206,7 +239,15 @@ export type State = {
   progress: Record<string, number>;
   main?: Level;
   mic?: Level;
-  track?: { title: string; artist: string; playing: boolean; cover?: string };
+  track?: {
+    title: string;
+    artist: string;
+    playing: boolean;
+    cover?: string;
+    position?: number;
+    duration?: number;
+    seekable?: boolean;
+  };
   mix: number;
   output: number;
 };

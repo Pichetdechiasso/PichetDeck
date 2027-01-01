@@ -1,3 +1,4 @@
+import { Appearance, StripOptions } from "./Appearance80";
 import { Maximize } from "lucide-react";
 import { useHostLifetime } from "./Stream";
 import { Panel, Styles } from "./Workspace";
@@ -527,6 +528,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             </label>
           </div>
         </details>
+        <Appearance
+          value={d.style}
+          save={(style) =>
+            change((n) => {
+              n.style = style;
+            })
+          }
+        />
         <details>
           <summary>Fond de page</summary>
           <Design
@@ -667,7 +676,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           >
             <Board
               page={page}
-              s={s}
+              s={{ ...s, deck: d }}
               edit={edit}
               selected={p?.id}
               profileOverride={prof}
@@ -714,7 +723,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                   onChange={(e) => patch({ name: e.target.value })}
                 />
               </label>
-              {p.kind === "apps" && (
+              {(p.kind === "apps" || p.kind === "obsMixer") && (
                 <label>
                   Sens du mixeur
                   <select
@@ -862,6 +871,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 />
               </div>
 
+              <StripOptions p={p} s={s} patch={patch} />
               <Styles paint={p.paint} update={(paint) => patch({ paint })} />
               <Design paint={p.paint} update={(paint) => patch({ paint })} />
             </details>
@@ -993,7 +1003,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.7.1
+        widgets · v0.8.0
       </footer>
     </div>
   );

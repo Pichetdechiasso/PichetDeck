@@ -17,3 +17,11 @@ Le schéma 6 conserve ses valeurs par défaut pour les grilles 5 × 4. Profile p
 ## OBS et Twitch en 0.7.1
 
 ObsCredentials stocke la connexion OBS via DPAPI CurrentUser hors du profil. La commande Déconnecter efface le fichier. Les vumètres utilisent une seconde connexion au serveur OBS local avec InputVolumeMeters et publient les crêtes au rythme des mises à jour du deck. La reprise optionnelle du partage vidéo ne sélectionne que la caméra virtuelle OBS déjà reconnue. Le chat ouvre directement une connexion WSS anonyme à Twitch après un geste et conserve au plus 80 messages en mémoire.
+
+## 0.8.0
+
+Pages.tsx garde les tableaux du profil montés. Les feuilles inactives sont masquées et inertes. Le contexte Awake suspend les minuteries et la capture de fenêtre. La vidéo OBS négociée reste attachée. Les navigateurs signalant 2 Go de mémoire ou moins relâchent les fonds distants, comme lors d’un signal de pression mémoire. Les navigateurs qui ne remontent aucune indication gardent les pages en mémoire.
+
+MeterBank renouvelle ses références audio toutes les 1,2 s sur un seul lecteur. PeakTap relève les crêtes des voix sans modifier leurs échantillons. Le serveur lit les niveaux toutes les 33 ms lorsque le profil le demande. Les trames identiques sont filtrées, avec un rappel par seconde. La file réseau privilégie les commandes. Les vues visibles interpolent le signal hors du cycle React.
+
+Les réglages des pistes restent dans le widget. Le nom affiché ne modifie jamais la clé transmise à OBS ou à Windows. Les gains Windows en dB sont une conversion mathématique du curseur normalisé et ne constituent pas une mesure acoustique. Le déplacement dans une piste multimédia utilise une fraction validée de la durée fournie par Windows.

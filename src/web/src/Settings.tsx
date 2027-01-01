@@ -479,7 +479,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
             aria-label="Paramètres"
           >
             <div className="pref-nav">
-              <small>PICHET DECK / 0.7.1</small>
+              <small>PICHET DECK / 0.8.0</small>
               {pages.map((name, i) => {
                 const Icon = glyphs[i];
                 return (
@@ -599,7 +599,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               {page === pages[5] && <Diagnostics s={s} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.7.1</p>
+                  <p>Version installée · 0.8.0</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

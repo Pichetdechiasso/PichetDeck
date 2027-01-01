@@ -1,3 +1,7 @@
+# 0.8.0 · Industrial Premium
+
+Version Windows x64 locale. Tests dans docs/validation.md. Le schéma 6 est conservé avec les champs facultatifs Style et Strips. Tester la personnalisation et la reconnexion avec PICHET_MIX_BINARY=dist/0.8.0/release/PichetDeck.exe et node tests/mixer.mjs. Les scénarios multi-pages doivent cibler la feuille visible. À valider sur téléphone physique, Wi-Fi et OBS avec caméra réelle. Ne pas remplacer les liens publics tant que la version correspondante n’est pas publiée.
+
 # 0.7.1 · Twitch et mixeur OBS
 
 OBS se reconnecte avec obs.dpapi, protégé par compte Windows. Le partage vidéo se réactive sur opt-in dans le navigateur hôte. Tester la réduction avec PICHET_TEST_TRAY=1 et le flux avec node tests/studio70.mjs. Le JPEG se limite à une requête toutes les 84 ms par tuile.

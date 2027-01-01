@@ -20,6 +20,8 @@ async function gather(pc: RTCPeerConnection) {
 let localFeed: MediaStream | undefined;
 let stopHost: (() => void) | undefined;
 const resumeKey = "obs-resume-video";
+const qualityKey = "pichet-video-quality";
+const readQuality = () => localStorage.getItem(qualityKey) || "auto";
 async function share(active: () => boolean, auto: boolean) {
   let stream: MediaStream | undefined;
   try {
@@ -49,12 +51,15 @@ async function share(active: () => boolean, auto: boolean) {
       warn("Caméra virtuelle OBS introuvable. Activez-la dans OBS.");
       return;
     }
+    const quality = readQuality(),
+      fps = quality.endsWith("60") ? 60 : 30,
+      height = quality === "auto" ? 720 : Number(quality.split("-")[0]) || 720;
     stream = await media.getUserMedia({
       video: {
         deviceId: { exact: source.deviceId },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-        frameRate: { ideal: 30, max: 30 },
+        width: { ideal: Math.round((height * 16) / 9) },
+        height: { ideal: height },
+        frameRate: { ideal: fps, max: fps },
       },
       audio: false,
     });
@@ -66,8 +71,57 @@ async function share(active: () => boolean, auto: boolean) {
     track.contentHint = "motion";
     if (!/^OBS Virtual Camera(?:$| )/i.test(track.label)) throw Error();
     const peers = new Map<string, RTCPeerConnection>();
+    // Keep a per-peer ceiling. Sustained encoder pressure lowers resolution before frame rate.
+    const samples = new WeakMap<
+      RTCPeerConnection,
+      { slow: number; healthy: number; base: number }
+    >();
+    const adapt = window.setInterval(() => {
+      for (const pc of peers.values()) {
+        const state = samples.get(pc),
+          sender = pc.getSenders()[0];
+        if (!state || !sender || pc.connectionState !== "connected") continue;
+        void sender
+          .getStats()
+          .then((stats) =>
+            stats.forEach((r) => {
+              if (
+                r.type !== "outbound-rtp" ||
+                r.kind !== "video" ||
+                !r.framesPerSecond
+              )
+                return;
+              const target = Math.min(
+                fps,
+                track.getSettings().frameRate ?? fps,
+              );
+              const slow =
+                r.framesPerSecond < target * 0.72 &&
+                ["cpu", "bandwidth"].includes(r.qualityLimitationReason);
+              state.slow = slow ? state.slow + 1 : 0;
+              state.healthy =
+                r.framesPerSecond >= target * 0.93 ? state.healthy + 1 : 0;
+              if (state.slow < 2 && state.healthy < 6) return;
+              const params = sender.getParameters(),
+                encoding = params.encodings[0];
+              if (!encoding) return;
+              const current = encoding.scaleResolutionDownBy ?? 1;
+              const scale =
+                state.slow >= 2
+                  ? Math.min(state.base * 2, current * 1.25)
+                  : Math.max(state.base, current / 1.25);
+              state.slow = state.healthy = 0;
+              if (Math.abs(scale - current) < 0.01) return;
+              encoding.scaleResolutionDownBy = scale;
+              void sender.setParameters(params).catch(() => {});
+            }),
+          )
+          .catch(() => {});
+      }
+    }, 2000);
     const ws = socket("/admin/video");
     function close() {
+      clearInterval(adapt);
       if (stopHost === close) {
         stopHost = undefined;
         localFeed = undefined;
@@ -97,12 +151,24 @@ async function share(active: () => boolean, auto: boolean) {
         ws.send(JSON.stringify({ id, sdp: answer }));
         const params = sender.getParameters();
         if (params.encodings.length) {
+          const target =
+            quality === "auto"
+              ? width < 840
+                ? 640
+                : 1280
+              : Math.round((height * 16) / 9);
           params.encodings[0].scaleResolutionDownBy = Math.max(
             1,
-            (track.getSettings().width ?? 1280) / (width < 840 ? 640 : 1280),
+            (track.getSettings().width ?? 1280) / target,
           );
-          params.encodings[0].maxBitrate = width < 840 ? 1600000 : 5200000;
-          params.encodings[0].maxFramerate = 30;
+          samples.set(pc, {
+            slow: 0,
+            healthy: 0,
+            base: params.encodings[0].scaleResolutionDownBy,
+          });
+          params.encodings[0].maxBitrate =
+            ((target < 840 ? 1600000 : 5200000) * fps) / 30;
+          params.encodings[0].maxFramerate = fps;
           params.degradationPreference = "maintain-framerate";
           await sender.setParameters(params).catch(() => {});
         }
@@ -135,6 +201,7 @@ export function VideoSwitch({
   camera: boolean;
   ready: boolean;
 }) {
+  const [quality, choose] = useState(readQuality);
   const [automatic, resume] = useState(
     () => localStorage.getItem(resumeKey) === "1",
   );
@@ -165,10 +232,29 @@ export function VideoSwitch({
   return (
     <div>
       <p>
-        Flux direct · 720p / 30 i/s maximum. La caméra virtuelle OBS sera
-        visible sur les appareils associés. Activez-la dans OBS puis gardez cet
-        éditeur ouvert.
+        Flux direct adaptatif · La cadence dépend de la caméra et du réseau. La
+        caméra virtuelle OBS sera visible sur les appareils associés. Activez-la
+        dans OBS puis gardez cet éditeur ouvert.
       </p>
+      <label>
+        Qualité vidéo
+        <select
+          value={quality}
+          disabled={ready || busy}
+          onChange={(e) => {
+            choose(e.target.value);
+            localStorage.setItem(qualityKey, e.target.value);
+          }}
+        >
+          <option value="auto">Auto · 30 i/s</option>
+          {["360-30", "540-30", "720-30", "540-60", "720-60"].map((v) => (
+            <option key={v} value={v}>
+              {v.replace("-", "p · ")} i/s
+              {v.endsWith("60") ? " (expérimental)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="pref-switch">
         <input
           type="checkbox"

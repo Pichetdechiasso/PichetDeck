@@ -1,10 +1,12 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
-record Pad(string Id, string Kind, string Name, string Color, string Icon, int Width, int Height, string Sound = "", int Gain = 80, string Mode = "once", string Action = "play", int Target = 0, int Version = 1, Box? Wide = null, Box? Tall = null, Paint? Paint = null, string[]? Metrics = null, string? Source = null, string? CustomIcon = null, int Cell = 0, bool Vertical = false);
+record StripConfig(string Id, string Label = "", bool Hidden = false, bool Pinned = false, string? Original = null);
+record DeckStyle(int Radius = 14, int Shadow = 8, int Border = 1, int Gap = 9, int Glow = 55, int Wave = 45, int Diameter = 230, bool Titles = true);
+record Pad(string Id, string Kind, string Name, string Color, string Icon, int Width, int Height, string Sound = "", int Gain = 80, string Mode = "once", string Action = "play", int Target = 0, int Version = 1, Box? Wide = null, Box? Tall = null, Paint? Paint = null, string[]? Metrics = null, string? Source = null, string? CustomIcon = null, int Cell = 0, bool Vertical = false, StripConfig[]? Strips = null, string Unit = "auto", bool? Titles = null, int? Glow = null, int? Inset = null);
 record Sheet(string Name, Pad[] Pads, Paint? Paint = null);
 record Profile(string Name, Sheet[] Pages, int Columns = 5, int Rows = 4);
-record Deck(int Version, int Active, int Page, Profile[] Profiles)
+record Deck(int Version, int Active, int Page, Profile[] Profiles, DeckStyle? Style = null)
 {
     static bool ValidSource(string kind, string value) => value.Length <= 1024 && !value.Any(char.IsControl) && (kind switch
     {
@@ -18,6 +20,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
     public void Validate()
     {
         if (Version is not (1 or 2 or 3 or 4 or 5 or 6) || Profiles.Length is < 1 or > 32) throw new InvalidDataException();
+        if (Style is { } style && (style.Radius is < 0 or > 36 || style.Shadow is < 0 or > 32 || style.Border is < 0 or > 6 || style.Gap is < 2 or > 20 || style.Glow is < 0 or > 100 || style.Wave is < 0 or > 100 || style.Diameter is < 80 or > 480)) throw new InvalidDataException();
         _ = Current();
         HashSet<string> ids = [];
         foreach (var p in Profiles)
@@ -28,6 +31,8 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
                 if (s.Name.Length is < 1 or > 60 || s.Pads.Length > 80) throw new InvalidDataException();
                 s.Paint?.Validate(page: true); foreach (var b in s.Pads)
                 {
+                    if (b.Glow is < 0 or > 100 || b.Inset is < 0 or > 12 || b.Unit is not ("auto" or "db" or "percent") ||
+                        b.Strips is { } strips && (strips.Length > 128 || strips.Any(x => x == null || x.Id is not { Length: > 0 and <= 512 } || x.Original is { Length: > 512 } || x.Label is not { Length: <= 80 }) || strips.DistinctBy(x => x.Id).Count() != strips.Length)) throw new InvalidDataException();
                     b.Wide?.Validate(); b.Tall?.Validate(); b.Paint?.Validate(); if (!ids.Add(b.Id) || b.Version != 1 || !Regex.IsMatch(b.Id, @"\A[a-zA-Z0-9-]{1,60}\z") ||
                     b.Metrics is { } keys && (keys.Length is < 1 or > 4 || keys.Distinct().Count() != keys.Length || keys.Any(k => k is not ("cpu" or "ram" or "gpu" or "temp"))) ||
                     b.Source is { Length: > 0 } src && !ValidSource(b.Kind, src) ||

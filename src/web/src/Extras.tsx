@@ -1,3 +1,5 @@
+import { Awake } from "./Visibility";
+import { useContext } from "react";
 import { useEffect, useState } from "react";
 import { post, warn, type Pad, type State } from "./model";
 const metrics: Record<string, string> = {
@@ -9,8 +11,10 @@ const metrics: Record<string, string> = {
 const keys = Object.keys(metrics);
 type Picture = { data: string; frozen: boolean };
 function Frame({ id }: { id: string }) {
+  const awake = useContext(Awake);
   const [pic, set] = useState<Picture | null>(null);
   useEffect(() => {
+    if (!awake) return;
     let done = false,
       timer = 0;
     const stop = new AbortController();
@@ -32,7 +36,7 @@ function Frame({ id }: { id: string }) {
       stop.abort();
       clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, awake]);
   return pic ? (
     <>
       <img
@@ -57,6 +61,20 @@ export function ExtraTile({ p, s }: { p: Pad; s: State }) {
     <div className="metrics">
       {(p.metrics ?? keys).map((k) => (
         <div key={k}>
+          <span
+            className="metricLine"
+            style={{
+              width: Math.max(0, Math.min(100, s.stats?.[k] ?? 0)) + "%",
+              background: (
+                {
+                  cpu: "#ff7945",
+                  ram: "#5ad3ff",
+                  gpu: "#55e3ae",
+                  temp: "#ffca64",
+                } as Record<string, string>
+              )[k],
+            }}
+          />
           <small>{metrics[k]}</small>
           <b>
             {s.stats?.[k] == null

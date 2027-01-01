@@ -1,3 +1,11 @@
+# PICHET DECK 0.8.0 · Industrial Premium
+
+- Mixeurs Windows et OBS unifiés. Les segments indiquent le signal, le trait blanc retient la crête une seconde et le curseur règle le gain. Les pistes peuvent être renommées, épinglées, masquées et déplacées.
+- Vumètres sur les applications, le volume principal, le microphone, les retours actifs et la soundboard. Les niveaux de la soundboard correspondent au maximum des voix actives.
+- Changement de page au seuil du geste. Conservation des tableaux du profil, pause des vidéos hors écran, apparition aléatoire sur 180 ms et points de navigation temporaires. Une succession rapide de gestes interrompt les effets.
+- Style global, réglages par touche, onde tactile réglable, indicateurs actifs et progression lumineuse des pads. Le lecteur affiche la position et autorise le déplacement lorsque Windows le permet.
+- Mesures en direct dans les options du téléphone. Choix de la qualité du flux OBS sur le PC, adaptation par appareil et mode 60 i/s expérimental.
+
 # PICHET DECK 0.7.1 · Twitch et régie OBS
 
 - Chat Twitch sombre en lecture seule avec reconnexion et lien pour écrire sur Twitch.

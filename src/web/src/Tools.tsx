@@ -1,3 +1,5 @@
+import { Awake } from "./Visibility";
+import { useContext } from "react";
 import { useState, useEffect } from "react";
 import {
   ChevronLeft,
@@ -23,6 +25,7 @@ function Chart({ p, s }: Props) {
   const keys = p.metrics ?? Object.keys(sensors);
   return (
     <div className="scope">
+      <small>Historique · {s.history?.length ?? 0} relevés</small>
       <div className="legend">
         {keys.map((k, i) => (
           <div key={k} style={{ color: palette[i] }}>
@@ -62,18 +65,18 @@ function Chart({ p, s }: Props) {
           );
         })}
       </svg>
-      <small>{s.history?.length ?? 0} / 30 relevés · % et °C</small>
     </div>
   );
 }
 function useTime(interval: number) {
+  const awake = useContext(Awake);
   const [now, set] = useState(Date.now);
   useEffect(() => {
     set(Date.now());
-    if (!interval) return;
+    if (!interval || !awake) return;
     const t = setInterval(() => set(Date.now()), interval);
     return () => clearInterval(t);
-  }, [interval]);
+  }, [interval, awake]);
   return now;
 }
 function Calendar() {
@@ -142,8 +145,10 @@ function Chrono({ p, s }: Props) {
   );
 }
 function Ping() {
+  const awake = useContext(Awake);
   const [times, set] = useState<number[]>([]);
   useEffect(() => {
+    if (!awake) return;
     let done = false,
       timer = 0;
     async function measure() {
@@ -171,7 +176,7 @@ function Ping() {
       done = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [awake]);
   const last = times.at(-1);
   return (
     <div className="latency">

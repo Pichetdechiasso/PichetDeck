@@ -1,3 +1,6 @@
+import { Pages, LiveStats, swipeStart } from "./Pages";
+import { Activity } from "lucide-react";
+import { meters } from "./Meters";
 import { useAdaptiveMotion } from "./Video";
 import { SwipeTip } from "./SwipeTip";
 import { expandDeck } from "./Touch";
@@ -9,11 +12,12 @@ import "./free.css";
 import "./studio.css";
 import "./settings.css";
 import "./console.css";
+import "./industrial.css";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Hand, Maximize, Sun, RefreshCw, X, Smartphone } from "lucide-react";
 import { post, warn, type State } from "./model";
-import { Board } from "./Board";
+
 import { Editor } from "./Editor";
 export function Logo() {
   return (
@@ -203,9 +207,24 @@ function Remote({ s }: { s: State }) {
     block = useRef(0);
   const [replay, tutorial] = useState(0);
   const [tools, show] = useState(false);
-  const [direction, slide] = useState(0);
+  const [stats, diagnose] = useState(false);
+  function checkSwipe(e: React.TouchEvent) {
+    const a = origin.current,
+      b = e.changedTouches[0];
+    if (!a || !b || e.touches.length > 1 || pages.length < 2) return;
+    const x = b.clientX - a.clientX,
+      y = b.clientY - a.clientY;
+    if (
+      Math.abs(x) > Math.min(150, Math.max(68, innerWidth * 0.18)) &&
+      Math.abs(x) > 1.7 * Math.abs(y)
+    ) {
+      origin.current = null;
+      block.current = Date.now() + 140;
+      turn(x < 0 ? 1 : -1);
+    }
+  }
   function turn(delta: number) {
-    slide(delta);
+    swipeStart();
     set((pages.indexOf(page) + delta + pages.length) % pages.length);
   }
   useEffect(() => {
@@ -220,7 +239,6 @@ function Remote({ s }: { s: State }) {
   });
   return (
     <div
-      data-slide={direction}
       className="remote"
       onTouchStartCapture={(e) => {
         origin.current =
@@ -231,40 +249,42 @@ function Remote({ s }: { s: State }) {
             ? e.touches[0]
             : null;
       }}
-      onTouchEndCapture={(e) => {
-        const a = origin.current;
+      onTouchMoveCapture={checkSwipe}
+      onTouchCancelCapture={() => {
         origin.current = null;
-        if (!a) return;
-        const b = e.changedTouches[0],
-          x = b.clientX - a.clientX,
-          y = b.clientY - a.clientY;
-        if (
-          Math.abs(x) > Math.min(150, Math.max(68, innerWidth * 0.18)) &&
-          Math.abs(x) > 1.7 * Math.abs(y)
-        ) {
-          block.current = Date.now() + 320;
-          turn(x < 0 ? 1 : -1);
-        }
+      }}
+      onTouchEndCapture={(e) => {
+        checkSwipe(e);
+        origin.current = null;
       }}
       onClickCapture={(e) => {
-        if (Date.now() < block.current) {
+        if (
+          Date.now() < block.current &&
+          (e.nativeEvent as MouseEvent).detail > 0
+        ) {
           e.preventDefault();
           e.stopPropagation();
         }
       }}
     >
+      {stats && <LiveStats />}
       {pages.length > 1 && (
         <SwipeTip page={pages.indexOf(page)} replay={replay} />
       )}
-      {(pages.length > 1 ||
-        !!navigator.wakeLock ||
-        document.fullscreenEnabled) && (
+      {
         <div className="quick">
           <button aria-label="Options d’affichage" onClick={() => show(!tools)}>
             <span className="led" />
           </button>
           {tools && (
             <>
+              <button
+                aria-label="Mesures en direct"
+                aria-pressed={stats}
+                onClick={() => diagnose(!stats)}
+              >
+                <Activity />
+              </button>
               {pages.length > 1 && (
                 <button
                   aria-label="Revoir le tutoriel"
@@ -300,14 +320,14 @@ function Remote({ s }: { s: State }) {
             </>
           )}
         </div>
-      )}
-      <Board
-        key={pages.indexOf(page)}
-        page={page}
+      }
+      <Pages
+        pages={pages}
+        index={pages.indexOf(page)}
         s={s}
         go={(target) => {
           if (pages[target] && target !== pages.indexOf(page)) {
-            slide(target > pages.indexOf(page) ? 1 : -1);
+            swipeStart();
             set(target);
           }
         }}
@@ -355,6 +375,10 @@ function App() {
       active = ws;
       ws.onmessage = (e) => {
         const data = JSON.parse(e.data);
+        if (data.meters) {
+          meters(data.meters);
+          return;
+        }
         if (data.serverTime) data.offset = data.serverTime - Date.now();
         if (data.pending) show(true);
         Object.assign(pending, data);

@@ -314,6 +314,7 @@ try
     });
     app.MapPost("/run", (Command cmd, HttpContext c) => engine.Run(cmd, Key(c), Admin(c)));
     await app.StartAsync();
+    _ = Task.Run(() => engine.SampleMeters(app.Lifetime.ApplicationStopping));
     _ = Task.Run(() => obs.Poll(app.Lifetime.ApplicationStopping));
     _ = Task.Run(() => engine.Tick(app.Lifetime.ApplicationStopping));
     if (!service) Tray.Start(local, root, reopen, app.Lifetime.StopApplication);

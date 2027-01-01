@@ -15,14 +15,14 @@
   transition: opacity 0.28s;
 }
 .rippleDeck.pressed {
-  opacity: 0.45;
+  opacity: var(--power,.45);
   transition: opacity 0.08s;
 }
 .rippleDeck:before,
 .rippleDeck:after {
   content: "";
   position: absolute;
-  inset: -115px;
+  inset: var(--radius-wave,-115px);
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -36,7 +36,7 @@
   animation-play-state: paused;
 }
 .rippleDeck:after {
-  animation-delay: -0.64s;
+  animation-delay: -0.53s;filter:blur(1px);
 }
 .rippleDeck.pressed:before,
 .rippleDeck.pressed:after {

@@ -53,12 +53,14 @@ class Bridge : IDisposable
         return source.WaveFormat.SampleRate == 48000 ? source : new WdlResamplingSampleProvider(source, 48000);
     }
     VolumeSampleProvider? volume;
+    PeakTap? monitorTap;
+    public float MonitorPeak => monitorTap?.Take() ?? 0;
     public ChannelInfo? Feedback { get; private set; }
     internal ISampleProvider MonitorVoice(ISampleProvider voice)
     {
         volume = new VolumeSampleProvider(voice) { Volume = .15f };
         Feedback = new("@monitor", "Retour micro", 15, false);
-        return volume;
+        return monitorTap = new PeakTap(volume);
     }
     public void Adjust(int? value, bool toggle)
     {
@@ -127,10 +129,11 @@ class SendTrack : IDisposable, ISampleProvider
     readonly WaveStream reader;
     ISampleProvider? stream;
     public readonly VolumeSampleProvider Samples;
+    public readonly PeakTap Tap;
     public SendTrack(MixingSampleProvider mix, WaveStream reader)
     {
         this.mix = mix; this.reader = reader;
-        Samples = new(reader.ToSampleProvider());
+        Samples = new(reader.ToSampleProvider()); Tap = new(Samples);
     }
     public bool Uses(MixingSampleProvider? bus) => bus == mix;
     public volatile bool Finished;
@@ -148,7 +151,7 @@ class SendTrack : IDisposable, ISampleProvider
         if (stream != null) mix.RemoveMixerInput(this);
         if (next != null) mix = next;
         reader.Position = 0;
-        FirstRead = 0; Finished = false; stream = Bridge.Stereo(Samples); mix.AddMixerInput(this);
+        FirstRead = 0; Finished = false; stream = Bridge.Stereo(Tap); mix.AddMixerInput(this);
     }
     public void Dispose() { if (stream != null) mix.RemoveMixerInput(this); reader.Dispose(); }
 }

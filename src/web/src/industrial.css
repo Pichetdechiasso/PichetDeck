@@ -1,0 +1,640 @@
+.pageCache,
+.sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.pageCache {
+  overflow: hidden;
+}
+.sheet > .board {
+  height: 100%;
+  width: 100%;
+}
+.sheet[hidden] {
+  display: none;
+}
+.pageDots,
+.liveStats,
+.boot80 {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9;
+}
+.pageDots {
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  opacity: 0;
+  background: #08090bc9;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+.pageDots span {
+  width: 5px;
+  height: 5px;
+  background: #fff7;
+  border-radius: 50%;
+}
+.pageDots .lit {
+  background: #ff7133;
+}
+.boot80 {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  background: #0b0d10;
+  text-align: center;
+  font: 12px var(--mono);
+}
+.boot80 .logo {
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+}
+.boot80 .logo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 35%,
+    #ff7b3288,
+    transparent 65%
+  );
+  animation: sweep80 0.95s infinite;
+}
+@keyframes sweep80 {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.boot80 progress {
+  width: 100%;
+  accent-color: var(--hot);
+  height: 6px;
+}
+.liveStats {
+  bottom: 8px;
+  left: 12px;
+  right: 12px;
+  width: fit-content;
+  background: #070809eb;
+  color: white;
+  font: 11px var(--mono);
+  border: 1px solid #fff3;
+  border-radius: 8px;
+  padding: 8px;
+}
+.board .slot > .tile:not(.selected) {
+  box-shadow:
+    0 3px var(--depth) #08090ac9,
+    inset 0 1px #ffffff18,
+    inset 0 -3px #0005;
+  border-color: #ffffff29;
+}
+.board .slot > .tile:before {
+  background: var(--widget-fill, linear-gradient(145deg, #22262c, #14171b));
+}
+.board .slot > .tile:has(.key):before {
+  background: var(
+    --widget-fill,
+    linear-gradient(#30343b, #22252b 72%, #202328)
+  );
+}
+.board .slot > .tile:is([data-muted], .playing):not(.selected) {
+  border-color: color-mix(
+    in srgb,
+    var(--tone) calc(var(--glow) * 100%),
+    #ffffff19
+  );
+  box-shadow:
+    0 0 var(--depth)
+      color-mix(in srgb, var(--tone) calc(var(--glow) * 35%), transparent),
+    inset 0 0 18px
+      color-mix(in srgb, var(--tone) calc(var(--glow) * 22%), transparent);
+}
+.tile[data-muted] .key small {
+  position: absolute;
+  right: 9px;
+  top: 10px;
+  font-size: 0;
+}
+.tile[data-muted] .key small:before {
+  margin: 0;
+  color: var(--tone);
+}
+.tile .key:active {
+  transform: translateY(2px);
+}
+.board .key svg {
+  height: clamp(18px, 30cqh, 35px);
+  width: clamp(18px, 30cqh, 35px);
+}
+.board .face small,
+.board .metrics small {
+  font: 650 clamp(10px, 4cqw, 12px) var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tile[data-titles="false"]
+  :is(
+    .key b,
+    .dial small,
+    .slider small,
+    .track small,
+    .studio > small,
+    .portal header small
+  ) {
+  display: none;
+}
+.runningPad {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px var(--tone));
+  pointer-events: none;
+}
+.face .studio.consoleMix {
+  padding: 7px 12px;
+  scrollbar-width: thin;
+}
+.consoleMix:not(.upright) .fader {
+  padding: 5px 0;
+  gap: 10px;
+  min-height: 51px;
+}
+.consoleMix .fader button,
+.board .discord button,
+.board .obsPanel button:not([aria-pressed="true"]),
+.board .transport button:not(:nth-child(2)),
+.board .elapsed button {
+  border: 1px solid #fff2;
+  background: linear-gradient(#32363e, #20232a);
+  box-shadow:
+    inset 0 1px #ffffff19,
+    0 2px 3px #08090b;
+  border-radius: 10px;
+}
+.consoleMix .fader button {
+  width: 39px;
+  height: 39px;
+  min-height: 34px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+.consoleMix .fader button.danger {
+  background: #42252b;
+  color: #ff7281;
+}
+.consoleMix .fader button:disabled {
+  opacity: 0.38;
+}
+.consoleMix .stripLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+.tile .consoleMix .fader strong {
+  display: block;
+  color: var(--tone);
+  font: 600 12px var(--mono);
+  width: auto;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+.consoleMix .fader b {
+  font: 600 13px var(--title);
+  color: var(--ink);
+}
+.levelTrack {
+  width: 100%;
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-column: 1/-1;
+  min-width: 0;
+  min-height: 27px;
+}
+.tile .studio.consoleMix .fader input[type="range"],
+.tile .slider input[type="range"] {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+}
+.signal {
+  position: absolute;
+  inset: auto 0;
+  display: block;
+  height: 13px;
+  border-radius: 4px;
+  background: #090a0d;
+  box-shadow:
+    inset 0 2px 4px #000a,
+    0 1px #fff2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.signal > span {
+  display: block;
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(
+    90deg,
+    #43de96,
+    #78e991 65%,
+    #f0d657 75%,
+    #ffad38 86%,
+    #ff4a5b 93%
+  );
+  mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+}
+.signal > span:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #282c31;
+  transform: translateX(var(--signal, 0%));
+}
+.signal:after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  background: white;
+  left: clamp(0px, var(--crest, 0%), calc(100% - 3px));
+  opacity: var(--present, 0);
+}
+.signal.noMeter > span {
+  background: #32363d;
+}
+.signal.noMeter:after {
+  display: none;
+}
+.consoleMix.upright .stripLabel {
+  flex-direction: column;
+}
+.consoleMix.upright .levelTrack {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-height: 55px;
+}
+.consoleMix.upright .levelTrack input[type="range"] {
+  width: 42px;
+  height: 100%;
+  flex: none;
+}
+.upright .signal {
+  inset: 0 auto;
+  width: 14px;
+  height: 100%;
+}
+.upright .signal > span {
+  background: linear-gradient(
+    0deg,
+    #43de96,
+    #78e991 65%,
+    #f0d657 75%,
+    #ffad38 86%,
+    #ff4a5b 93%
+  );
+  mask: repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 6px);
+}
+.upright .signal > span:after {
+  transform: translateY(calc(-1 * var(--signal, 0%)));
+}
+.upright .signal:after {
+  top: auto;
+  bottom: var(--crest, 0%);
+  left: 3px;
+  width: 8px;
+  height: 2px;
+}
+.face .dial .levelTrack {
+  position: static;
+  min-height: 0;
+  height: 9px;
+  width: 63%;
+}
+.dial .signal {
+  height: 9px;
+  position: relative;
+}
+.dial .signal > span {
+  inset: 2px;
+}
+.dial .levelTrack input {
+  touch-action: none;
+}
+.face .dial .ring {
+  margin: 5% auto;
+  height: min(60cqh, 61cqw);
+}
+.nowPlaying {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  position: relative;
+  isolation: isolate;
+  padding: 8px;
+}
+.nowPlaying:before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background: var(--sleeve) center/cover;
+  filter: blur(24px);
+  z-index: -1;
+  opacity: 0.34;
+}
+.face .nowPlaying .track {
+  width: 96%;
+  height: 50%;
+  margin: 0;
+}
+.face .nowPlaying .transport {
+  height: min(32cqh, 42px);
+}
+.nowPlaying .transport button {
+  height: 100%;
+  min-height: 0;
+}
+.seekLine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 94%;
+  font: 11px var(--mono);
+}
+.seekLine input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--tone);
+  touch-action: none;
+  margin: 0;
+  height: 19px;
+}
+.face .track .songTitle {
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+}
+.songTitle > span {
+  display: inline-block;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.songTitle.long > span {
+  animation: marquee80 var(--travel) ease-in-out infinite alternate;
+}
+@keyframes marquee80 {
+  0%,
+  12% {
+    transform: none;
+  }
+  88%,
+  100% {
+    transform: translateX(var(--move));
+  }
+}
+@container (min-width:330px) and (min-height:136px) {
+  .nowPlaying {
+    --art: min(35cqw, 84cqh);
+    padding: 10px 4% 10px calc(var(--art) + 7%);
+    gap: 5px;
+  }
+  .face .nowPlaying .track {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+  .face .nowPlaying .track :is(.artwork, .cover) {
+    position: absolute;
+    left: 3%;
+    top: 50%;
+    translate: 0 -50%;
+    width: var(--art);
+    height: var(--art);
+    border-radius: 11px;
+    object-fit: cover;
+  }
+  .face .nowPlaying .track > div:last-child {
+    width: 100%;
+  }
+  .face .nowPlaying .track b {
+    font-size: min(14cqh, 24px);
+    margin-top: 0;
+  }
+  .nowPlaying .transport {
+    margin-top: 3px;
+  }
+  .seekLine {
+    width: 100%;
+  }
+}
+@container (max-height:120px) {
+  .nowPlaying .seekLine,
+  .nowPlaying .track small,
+  .consoleMix > small {
+    display: none;
+  }
+  .face .dial small {
+    display: none;
+  }
+  .face .dial .ring {
+    margin: 5px auto;
+  }
+  .face .studio.consoleMix {
+    padding: 4px 7px;
+  }
+  .consoleMix:not(.upright) .fader {
+    padding: 3px 0;
+  }
+}
+@container (max-width:210px) {
+  .consoleMix .stripLabel b {
+    font-size: 11px;
+  }
+  .tile .consoleMix .fader strong {
+    font-size: 10px;
+  }
+  .consoleMix .fader button {
+    width: 32px;
+  }
+  .face .studio.consoleMix {
+    padding-inline: 6px;
+  }
+  .consoleMix:not(.upright) .fader {
+    gap: 5px;
+  }
+  .board .metrics b {
+    font-size: clamp(12px, 9cqw, 19px);
+  }
+}
+.channels .row button {
+  padding: 6px;
+  min-width: 30px;
+  flex: 1;
+}
+.channels .row [aria-pressed="true"] {
+  color: var(--hot);
+}
+.channels input {
+  width: 100%;
+  min-width: 0;
+}
+.channels > div {
+  margin: 8px 0;
+}
+.face .obsPanel button[aria-pressed="true"] {
+  background: #502634;
+  color: #ff8494;
+  border: 1px solid #9a4150;
+}
+.face .metrics > div {
+  background: #101318;
+  border-radius: 10px;
+}
+.face .metrics b {
+  color: var(--ink);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .songTitle.long > span,
+  .boot80 .logo:after {
+    animation: none;
+  }
+}
+
+.face .scope .legend {
+  order: 2;
+}
+.face .scope > small {
+  align-self: flex-start;
+}
+.face .scope {
+  padding: 10px 12px;
+}
+.face .metrics > div {
+  position: relative;
+  overflow: hidden;
+  padding: 7px;
+  min-width: 0;
+}
+.metricLine {
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  left: 0;
+  transition: width 240ms ease-out;
+}
+@container (min-height:125px) and (min-width:165px) {
+  .face .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 100%;
+    width: 100%;
+    gap: 8px;
+    padding: 10px;
+    align-items: stretch;
+  }
+  .face .metrics > div {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    text-align: left;
+    padding-left: 9%;
+  }
+  .face .metrics b {
+    font: 650 clamp(14px, 7cqw, 26px) var(--mono);
+  }
+  .face .metrics small {
+    color: #c0c6d0;
+  }
+  .face .discord {
+    justify-content: center;
+    gap: 8px;
+  }
+  .face .discord small {
+    text-align: left;
+  }
+  .face .discord .row {
+    gap: 9px;
+  }
+  .face .discord .row button {
+    height: min(58cqh, 115px);
+    gap: 10px;
+    font-size: 14px;
+  }
+  .face .discord .row svg {
+    height: 27px;
+    width: 27px;
+    color: #c3c5ff;
+  }
+}
+.padNumber {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font: 11px var(--mono);
+  color: #bac1ca;
+}
+@container (max-width:100px) or (max-height:70px) {
+  .padNumber {
+    display: none;
+  }
+  .face .key b {
+    font-size: 11px;
+  }
+}
+.face .track .songTitle > span {
+  max-width: none;
+  overflow: visible;
+}
+.face .obsReturn b {
+  top: 6px;
+  bottom: auto;
+}
+.face .consoleMix .signal.noMeter {
+  background: repeating-linear-gradient(120deg, #32363c 0 2px, #111318 2px 6px);
+}
+.face .consoleMix .signal.noMeter span {
+  visibility: hidden;
+}
+.sheet[hidden] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot80 .logo:after {
+    display: none;
+  }
+}
+.board[data-motion-off="true"] .songTitle.long > span {
+  animation: none;
+}

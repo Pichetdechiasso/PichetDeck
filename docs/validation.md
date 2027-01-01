@@ -1,3 +1,9 @@
+# 0.8.0 · Vérifications locales
+
+Windows x64, Chrome sur le même PC, téléphone simulé utilisant l’adresse LAN. Sur 16 balayages au seuil dans tests/studio70.mjs, délai médian de 4,7 ms et maximum de 16 ms entre le mouvement synthétique et la première frame où la nouvelle disposition est observée. Le même élément vidéo de fond reprend après avoir été mis en pause et le même flux WebRTC reste attaché. Ce test ne mesure ni la dalle ni le délai doigt-écran. Le premier lot de pressions après démarrage reste plus lent (p95 de 138,5 ms entre pointerdown synthétique et animation frame, contre 4,4 ms au second passage).
+
+Mire synthétique et serveur OBS simulé, sur 6,5 s en mode automatique, 29,5 i/s à 480 × 270. Essai séparé avec une mire à 60 i/s et plafond 720p60, 53,7 i/s à 640 × 360. Les résultats dépendent du débit, de la caméra et de l’encodeur. La résolution configurée est un plafond souhaité. Tests physiques Wi-Fi, caméra OBS et changement de piste sur un lecteur tiers encore nécessaires.
+
 # 0.7.1 · Régie OBS et Twitch
 
 Sur le même PC, deux pages Chrome reliées par l’adresse LAN, avec une mire animée et un serveur OBS simulé, ont donné 29,7 i/s en WebRTC sur 6,5 secondes à 480 × 270. L’indicateur de la tuile affichait 30 i/s. La reprise du partage après rechargement et la révocation ont été contrôlées. La cadence sur téléphone physique, la caméra virtuelle réelle, le Wi-Fi et le mode JPEG restent à mesurer.

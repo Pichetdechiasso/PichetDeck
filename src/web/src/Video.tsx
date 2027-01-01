@@ -1,12 +1,20 @@
 import { useRef, useEffect } from "react";
 import { warn } from "./model";
-export function Wallpaper({ src, edit }: { src: string; edit?: boolean }) {
+export function Wallpaper({
+  src,
+  edit,
+  awake = true,
+}: {
+  awake?: boolean;
+  src: string;
+  edit?: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current!;
     let visible = false;
     function sync() {
-      if (visible && !document.hidden) void v.play().catch(() => {});
+      if (awake && visible && !document.hidden) void v.play().catch(() => {});
       else v.pause();
     }
     const io = new IntersectionObserver(([entry]) => {
@@ -20,10 +28,11 @@ export function Wallpaper({ src, edit }: { src: string; edit?: boolean }) {
       document.removeEventListener("visibilitychange", sync);
       v.pause();
     };
-  }, [src]);
+  }, [src, awake]);
   return (
     <video
       ref={ref}
+      preload="auto"
       className="pageVideo"
       src={src}
       aria-hidden="true"

@@ -3,11 +3,12 @@ class Voice : IDisposable
 {
     public readonly WaveStream Reader;
     public readonly NAudio.Wave.SampleProviders.VolumeSampleProvider Samples;
+    public readonly PeakTap Tap;
     WaveOutEvent? output;
     public WaveOutEvent Output => output ??= new WaveOutEvent() { DesiredLatency = 42, NumberOfBuffers = 3 };
     public readonly Pad Pad;
     public readonly string Owner;
-    public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
+    public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Tap = new(Samples); Pad = pad; Owner = owner; }
     public SendTrack? Send;
     public SendTrack? Monitor;
     public bool Silent;
@@ -69,6 +70,17 @@ class Player(string root) : IDisposable
                 voices.Remove(key); v.Dispose();
             }
     }
+    public (float Master, float Return) Levels()
+    {
+        float main = 0, local = 0;
+        foreach (var voice in voices.Values)
+        {
+            var feedback = (voice.Monitor?.Tap ?? voice.Tap).Take();
+            main = Math.Max(main, voice.Send?.Tap.Take() ?? feedback);
+            local = Math.Max(local, feedback);
+        }
+        return (main, local);
+    }
     public void Volume(int mix, Preferences prefs) { foreach (var v in voices.Values) v.Gain(mix, prefs); }
     public SendTrack? ReturnTrack(string id) => voices.GetValueOrDefault(id)?.Monitor;
     public void Play(Pad pad, Store state, string owner)
@@ -92,7 +104,7 @@ class Player(string root) : IDisposable
             else if (!voice.Silent)
             {
                 voice.Output.DeviceNumber = state.Output;
-                voice.Output.Init(voice.Samples);
+                voice.Output.Init(voice.Tap);
                 voice.Output.Play();
             }
             voices.Add(pad.Id, voice);
