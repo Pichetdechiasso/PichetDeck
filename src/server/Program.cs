@@ -88,6 +88,18 @@ try
             return File.Exists(file) ? Results.File(file, "image/jpeg") : Results.NotFound();
         }
     });
+    using var obs = engine.Obs;
+    app.MapGet("/obs-preview/{id}", async (string id, HttpContext c) =>
+    {
+        lock (engine.Gate)
+        {
+            if (!Admin(c) && !engine.Allowed(Key(c))) return Results.StatusCode(403);
+            if (!engine.Active.Any(p => p.Kind == "obsPreview" && p.Id == id)) return Results.NotFound();
+        }
+        var jpeg = await obs.Preview();
+        return jpeg == null ? Results.NoContent() : Results.Bytes(jpeg, "image/jpeg");
+    });
+    app.MapPost("/admin/obs", (ObsLogin cfg) => obs.Configure(cfg));
     app.MapPost("/admin/preferences", (PreferenceChanges changes) => { lock (engine.Gate) engine.Configure(changes.Apply(engine.Settings)); });
     app.MapPost("/admin/devices", (string id, bool input) => { lock (engine.Gate) Mixer.Switch(id, input); });
     app.MapPost("/admin/test-sound", () => SoundCheck.Play(engine.Data.Output));
@@ -280,6 +292,7 @@ try
     });
     app.MapPost("/run", (Command cmd, HttpContext c) => engine.Run(cmd, Key(c), Admin(c)));
     await app.StartAsync();
+    _ = Task.Run(() => obs.Poll(app.Lifetime.ApplicationStopping));
     _ = Task.Run(() => engine.Tick(app.Lifetime.ApplicationStopping));
     if (!service) Tray.Start(local, root, reopen, app.Lifetime.StopApplication);
     await app.WaitForShutdownAsync();

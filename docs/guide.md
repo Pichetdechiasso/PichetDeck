@@ -1,4 +1,4 @@
-# PICHET DECK 0.6.8 · Windows x64
+# PICHET DECK 0.6.9 · Windows x64
 
 L’installateur standard fonctionne hors ligne. Si VB-CABLE est absent, la version Perso propose son téléchargement depuis le site de VB-Audio. Décochez cette option pour installer uniquement PICHET DECK. L’installateur est non signé.
 
@@ -24,7 +24,7 @@ Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curs
 
 ## Première utilisation
 
-1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.8-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.9-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
@@ -122,7 +122,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.6.8/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.6.9/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests
@@ -140,3 +140,16 @@ Activez le retour des sons et choisissez la sortie Windows par défaut pour les 
 Dans Fond de page, choisissez Image ou vidéo. Importez un MP4 ou un WebM de 32 Mo maximum. Privilégiez un court MP4 H.264 compatible avec le téléphone. La vidéo remplit la page en boucle sans son. Ajustez le voile pour améliorer la lisibilité. Le navigateur peut bloquer la lecture automatique en mode économie d’énergie.
 
 Dans **Fond de page**, réglez **Opacité du fond des widgets** de 0 à 100 % sans atténuer les textes et icônes. Réglage enregistré par page.
+
+## OBS Studio
+
+1. Dans OBS, ouvrez Outils → Paramètres du serveur WebSocket, activez le serveur et conservez l’authentification.
+2. Sur le PC, dans PICHET DECK → Paramètres → Général → OBS Studio, saisissez le port (4455 par défaut) et le mot de passe OBS. Cliquez sur Connecter. La connexion cible uniquement ce PC. Reconnectez-vous après fermeture de PICHET DECK.
+3. Ajoutez OBS Studio depuis Médias et chat. Le widget occupe 3 colonnes sur 2 lignes par défaut. Les téléphones autorisés peuvent alors piloter OBS. Utilisez un réseau de confiance.
+4. Le sélecteur change immédiatement la scène diffusée. Direct demande confirmation au démarrage et à l’arrêt. Enreg. permet de lancer ou arrêter un enregistrement. Pause devient Reprise. Caméra pilote la caméra virtuelle. Replay sauvegarde le tampon de relecture si vous l’avez activé dans OBS.
+
+Les changements de page sur le contrôleur suivent le sens du geste. Coupez Animations du deck dans Général ou activez la réduction des animations du téléphone pour supprimer la transition.
+
+### Retour OBS
+
+Ajoutez Retour OBS depuis Médias et chat pour afficher des images JPEG de la scène Programme, sans son. La cadence dépend du PC et du réseau. Les appareils associés peuvent consulter cet aperçu tant que le widget est dans le profil actif. Déconnectez OBS dans Général pour interrompre le partage.

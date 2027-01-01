@@ -3,6 +3,6 @@
 <rect width="1200" height="226" fill="url(#g)" rx="16"/><rect width="1200" height="226" fill="url(#dot)" rx="16"/>
 <g transform="translate(48 60) scale(3.2)"><path fill="#ff6321" d="M1 3H23Q34 3 30 14L27 20Q25 23 19 23H12L9 30H1L8 15H20L22 11H1Z"/><path fill="#fff" d="M16 26H25L23 30H14Z"/></g>
 <text x="179" y="126" font-family="Arial,sans-serif" font-weight="900" font-size="78" fill="white" letter-spacing="-2">PICHET <tspan fill="#ff6321">DECK</tspan></text>
-<text x="184" y="161" fill="#cdd1d7" font-size="16" font-family="monospace" letter-spacing="3">WINDOWS  /  TACTILE  /  V0.6.8</text>
+<text x="184" y="161" fill="#cdd1d7" font-size="16" font-family="monospace" letter-spacing="3">WINDOWS  /  TACTILE  /  V0.6.9</text>
 <g transform="translate(960 113)" stroke-linecap="round" fill="none" stroke="#ff6321" stroke-width="12">
 <path d="M-166 -6v12m24 -24v36m24 -70v104m24 -88v72m24 -51v30m24 -70v110m24 -138v166M2 -35v70m24 -55v40m24 -68v96m24 -118v140m24 -112v84m24 -68v52m24 -36v20m24 -14v8"/></g></svg>

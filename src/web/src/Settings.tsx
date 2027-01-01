@@ -1,3 +1,4 @@
+import { ObsSettings } from "./Obs";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -468,7 +469,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
             aria-label="Paramètres"
           >
             <div className="pref-nav">
-              <small>PICHET DECK / 0.6.8</small>
+              <small>PICHET DECK / 0.6.9</small>
               {pages.map((name, i) => {
                 const Icon = glyphs[i];
                 return (
@@ -570,6 +571,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
                     checked={prefs.checkUpdates}
                     change={(checkUpdates) => save({ checkUpdates })}
                   />
+                  <ObsSettings obs={s.obs} />
                   <p>
                     {info.tls
                       ? "HTTPS local · Certificat valable jusqu’au " +
@@ -586,7 +588,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               {page === pages[3] && <Virtual s={s} prefs={prefs} save={save} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.6.8</p>
+                  <p>Version installée · 0.6.9</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

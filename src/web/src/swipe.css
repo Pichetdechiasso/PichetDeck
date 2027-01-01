@@ -83,3 +83,25 @@
     border-radius: 11px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .remote[data-slide="1"] {
+    --slide-x: 12%;
+  }
+  .remote[data-slide="-1"] {
+    --slide-x: -12%;
+  }
+  .remote:not([data-slide="0"]) > .board[data-motion-off="false"] {
+    animation: deckSlide 180ms cubic-bezier(0.15, 0.75, 0.22, 1);
+  }
+  @keyframes deckSlide {
+    from {
+      transform: translate3d(var(--slide-x), 0, 0);
+      opacity: 0.48;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+}

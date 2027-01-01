@@ -93,6 +93,8 @@ export const registry = {
   window: ["Fenêtre", "Gamepad2"],
   apps: ["Mixeur d’apps", "SlidersHorizontal"],
   devices: ["Périphériques", "Headphones"],
+  obsPreview: ["Retour OBS", "Video"],
+  obs: ["OBS Studio", "Video"],
   discord: ["Discord", "Gamepad2"],
   sound: ["Pad sonore", "AudioLines"],
   stop: ["Tout arrêter", "Square"],
@@ -167,6 +169,7 @@ export type Preferences = {
   localPads: boolean;
 };
 export type State = {
+  obs?: import("./Obs").ObsStatus;
   settings?: Preferences;
   largePortrait?: boolean;
   animations?: boolean;
@@ -204,9 +207,16 @@ export function make(kind: Kind, color = 0): Pad {
     name,
     icon,
     color: colors[color],
-    width: ["web", "youtube", "twitch", "apps", "devices", "discord"].includes(
-      kind,
-    )
+    width: [
+      "web",
+      "youtube",
+      "twitch",
+      "apps",
+      "devices",
+      "discord",
+      "obs",
+      "obsPreview",
+    ].includes(kind)
       ? 3
       : [
             "window",
@@ -227,6 +237,8 @@ export function make(kind: Kind, color = 0): Pad {
         ? 2
         : 1,
     height: [
+      "obs",
+      "obsPreview",
       "web",
       "youtube",
       "twitch",

@@ -1,3 +1,4 @@
+import { ObsPanel, ObsPreview } from "./Obs";
 import { Tool } from "./Tools";
 import { additions } from "./model";
 import { ExtraTile } from "./Extras";
@@ -139,6 +140,8 @@ export function Tile({
     inner = <ExtraTile p={p} s={s} />;
   else if (["apps", "discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
+  else if (k === "obsPreview") inner = <ObsPreview id={p.id} obs={s.obs} />;
+  else if (k === "obs") inner = <ObsPanel id={p.id} obs={s.obs} />;
   else if (k === "clock") inner = <Clock />;
   else if (k === "text") inner = <strong>{p.name}</strong>;
   else if (k === "transport") inner = transport;

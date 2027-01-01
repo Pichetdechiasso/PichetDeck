@@ -30,7 +30,15 @@ const groups: Record<string, Kind[]> = {
     "mic",
     "micLevel",
   ],
-  "Médias et chat": ["player", "transport", "discord", "youtube", "twitch"],
+  "Médias et chat": [
+    "player",
+    "transport",
+    "obs",
+    "obsPreview",
+    "discord",
+    "youtube",
+    "twitch",
+  ],
   "PC et réseau": [
     "performance",
     "chart",

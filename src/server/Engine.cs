@@ -44,6 +44,7 @@ class Engine(Disk disk, Player player, IControls controls)
         retryAfter = Environment.TickCount64 + 8000;
         try { Route(new(sink.Id, Settings.Source, Settings.LocalPads), audio.Devices); } catch { /* User can retry from settings. */ }
     }
+    public readonly ObsClient Obs = new();
     public readonly Bridge Listen = new();
     public readonly Sharing Share = new();
     public IEnumerable<Pad> Active => Data.Deck is { } d ? d.Profiles[d.Active].Pages.SelectMany(p => p.Pads) : [];
@@ -82,13 +83,13 @@ class Engine(Disk disk, Player player, IControls controls)
     public bool Allowed(string key) => Data.Devices.Any(d => d.Hash == key);
     public async Task Run(Command c, string key, bool admin)
     {
-        string? media = null; string? discord = null;
+        bool obs = false; string? media = null; string? discord = null;
         lock (Gate)
         {
             if (!admin && !Allowed(key)) throw new UnauthorizedAccessException();
             var b = Data.Deck!.Profiles[Data.Deck.Active].Pages.SelectMany(page => page.Pads).Single(x => x.Id == c.Id);
             var kind = b.Kind switch { "action" => b.Action, "player" or "transport" when c.Op is "prev" or "play" or "next" => c.Op, _ => b.Kind };
-            if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord") && c.Op != "") throw new InvalidDataException();
+            if (kind != "sound" && b.Kind is not ("chrono" or "player" or "transport" or "apps" or "devices" or "discord" or "obs") && c.Op != "") throw new InvalidDataException();
             switch (kind)
             {
                 case "launcher": Apps.Launch(c); break;
@@ -105,6 +106,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "devices":
                     if (c.Op is not ("input" or "output")) throw new InvalidDataException();
                     Mixer.Switch(c.Target, c.Op == "input"); break;
+                case "obs": obs = true; break;
                 case "discord": discord = c.Op; break;
                 case "sound":
                     if (c.Op == "release") player.Stop(b.Id, key);
@@ -128,6 +130,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 default: throw new InvalidDataException();
             }
         }
+        if (obs) await Obs.Execute(c);
         if (discord != null) Discord.Run(discord); if (media != null) await controls.Media(media);
     }
     public async Task Tick(CancellationToken ct)
@@ -181,7 +184,7 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (Listen.Lost) Listen.Dispose();
                     AutoRoute(audio);
                     if (audio != null) player.Bridge.RefreshReturn(audio.Devices, Data.Output < 0);
-                    var channels = Encode(new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
+                    var channels = Encode(new { obs = Obs.State, Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
                     var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
                     var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     string? adminDeck = null, remoteDeck = null;

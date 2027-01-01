@@ -31,7 +31,7 @@ record Deck(int Version, int Active, int Page, Profile[] Profiles)
                     b.Wide?.Validate(); b.Tall?.Validate(); b.Paint?.Validate(); if (!ids.Add(b.Id) || b.Version != 1 || !Regex.IsMatch(b.Id, @"\A[a-zA-Z0-9-]{1,60}\z") ||
                     b.Metrics is { } keys && (keys.Length is < 1 or > 4 || keys.Distinct().Count() != keys.Length || keys.Any(k => k is not ("cpu" or "ram" or "gpu" or "temp"))) ||
                     b.Source is { Length: > 0 } src && !ValidSource(b.Kind, src) ||
-                    b.Kind is not ("chart" or "notifications" or "launcher" or "chrono" or "youtube" or "twitch" or "web" or "weather" or "calendar" or "ping" or "window" or "performance" or "dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix" or "apps" or "devices" or "discord") ||
+                    b.Kind is not ("chart" or "notifications" or "launcher" or "chrono" or "youtube" or "twitch" or "web" or "weather" or "calendar" or "ping" or "window" or "performance" or "dial" or "master" or "micLevel" or "mute" or "mic" or "player" or "transport" or "sound" or "stop" or "clock" or "text" or "nav" or "action" or "mix" or "apps" or "devices" or "discord" or "obs" or "obsPreview") ||
                     b.Action is not ("prev" or "play" or "next" or "mute" or "mic" or "stop") ||
                     b.Mode is not ("once" or "hold" or "loop" or "toggle") ||
                     b.CustomIcon != null && !Guid.TryParseExact(b.CustomIcon, "N", out _) || b.Cell is < 0 or > 20 || b.Cell > 0 && ((b.Cell - 1) % 5 + b.Width > 5 || (b.Cell - 1) / 5 + b.Height > 4) || b.Width is < 1 or > 5 || b.Height is < 1 or > 4 || b.Gain is < 0 or > 100 ||

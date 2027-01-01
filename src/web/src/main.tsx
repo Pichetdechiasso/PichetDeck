@@ -201,7 +201,9 @@ function Remote({ s }: { s: State }) {
     block = useRef(0);
   const [replay, tutorial] = useState(0);
   const [tools, show] = useState(false);
+  const [direction, slide] = useState(0);
   function turn(delta: number) {
+    slide(delta);
     set((pages.indexOf(page) + delta + pages.length) % pages.length);
   }
   useEffect(() => {
@@ -216,6 +218,7 @@ function Remote({ s }: { s: State }) {
   });
   return (
     <div
+      data-slide={direction}
       className="remote"
       onTouchStartCapture={(e) => {
         origin.current =
@@ -296,7 +299,17 @@ function Remote({ s }: { s: State }) {
           )}
         </div>
       )}
-      <Board key={pages.indexOf(page)} page={page} s={s} go={set} />
+      <Board
+        key={pages.indexOf(page)}
+        page={page}
+        s={s}
+        go={(target) => {
+          if (pages[target] && target !== pages.indexOf(page)) {
+            slide(target > pages.indexOf(page) ? 1 : -1);
+            set(target);
+          }
+        }}
+      />
     </div>
   );
 }

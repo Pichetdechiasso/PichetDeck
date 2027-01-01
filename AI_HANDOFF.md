@@ -1,3 +1,19 @@
+# 0.6.9 · OBS Studio et transitions
+
+Dans Paramètres → Général → OBS Studio, connectez le serveur WebSocket local d’OBS. Ajoutez les widgets depuis Médias et chat.
+
+- OBS Studio commande la scène, le direct, l’enregistrement, la pause, la caméra virtuelle et la sauvegarde du replay actif.
+- Retour OBS affiche la scène Programme en images successives, sans son, avec indicateurs de direct et d’enregistrement. L’aperçu est accessible aux appareils associés lorsque le widget figure dans le profil actif.
+- Le changement de page suit le sens du balayage pendant 180 ms et respecte la réduction des animations.
+
+Le mot de passe OBS reste en mémoire pour la session. Version Windows x64 publiée sans tests. Installateurs non signés. L’installateur Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
+
+## Intégration initiale · OBS Studio et transitions
+
+Widget OBS Studio dans Médias et chat. Connexion WebSocket locale volontaire dans Paramètres → Général. Transition directionnelle de 180 ms avec respect de la réduction des animations.
+
+PICHET_TEST_OBS=1 avec dotnet run --project tests -c Release lance un serveur simulé isolé. Authentification et commandes vérifiées en simulation. Chrome 844 × 390 vérifié avec état simulé. Reste à valider sur téléphone et OBS réels.
+
 # 0.6.8 · Opacité des widgets
 
 Dans **Fond de page**, réglez **Opacité du fond des widgets** de 0 à 100 % sans atténuer les textes et icônes. Réglage enregistré par page. Version sans tests.
