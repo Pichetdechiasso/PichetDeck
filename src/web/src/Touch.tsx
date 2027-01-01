@@ -29,10 +29,16 @@ export function Touch({ motion }: { motion: boolean }) {
       bubble.value = input.value + " %";
       bubble.hidden = false;
     }
+    let raf = 0;
     function move(e: PointerEvent) {
       if (e.pointerId !== id) return;
       x = e.clientX;
       y = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(render);
+    }
+    function render() {
+      raf = 0;
       const board = ring.parentElement!,
         rect = board.getBoundingClientRect();
       ring.style.transform =
@@ -44,6 +50,8 @@ export function Touch({ motion }: { motion: boolean }) {
       update();
     }
     function end() {
+      cancelAnimationFrame(raf);
+      raf = 0;
       id = -1;
       input = null;
       ring.classList.remove("pressed");
@@ -58,7 +66,9 @@ export function Touch({ motion }: { motion: boolean }) {
         return;
       id = e.pointerId;
       input = e.target.closest('input[type="range"]:enabled');
-      move(e);
+      x = e.clientX;
+      y = e.clientY;
+      render();
       if (motion) ring.classList.add("pressed");
     }
     function up(e: PointerEvent) {

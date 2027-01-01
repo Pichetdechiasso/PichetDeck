@@ -43,6 +43,12 @@ static class Tray
                         if (form.IsDisposed) return;
                         await web.EnsureCoreWebView2Async(env);
                         if (form.IsDisposed) return;
+                        web.CoreWebView2.ContainsFullScreenElementChanged += (_, _) =>
+                        {
+                            form.WindowState = Forms.FormWindowState.Normal;
+                            form.FormBorderStyle = web.CoreWebView2.ContainsFullScreenElement ? Forms.FormBorderStyle.None : Forms.FormBorderStyle.Sizable;
+                            form.WindowState = Forms.FormWindowState.Maximized;
+                        };
                         web.CoreWebView2.NavigationStarting += (_, e) => { e.Cancel = !e.Uri.StartsWith(local + "/", StringComparison.Ordinal); };
                         web.CoreWebView2.NewWindowRequested += (_, e) =>
                         {

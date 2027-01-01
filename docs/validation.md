@@ -1,3 +1,32 @@
+# 0.7.0 · Mesures sur Windows x64
+
+Comparaison des exécutables Windows autonomes 0.6.9 (97beab2) et 0.7.0, même PC à 16 processeurs logiques, même profil de test. Chrome sans interface, éditeur et contrôleur sur le même PC, un client associé, sans appel Discord. Le contrôleur utilise l’adresse LAN. Le trafic ne traverse donc pas de Wi-Fi physique. Mesures ponctuelles, sans garantie sur un autre appareil.
+
+| Indicateur | 0.6.9 | 0.7.0 |
+|---|---:|---:|
+| CPU serveur au repos, hors flux et mix virtuel | 5,97 % | 0,26 % |
+| Arrêt des sons, requête HTTP p50 / p95 | 1,0 / 1,9 ms | 1,0 / 1,4 ms |
+| Retour après fermeture volontaire du WebSocket | 1 318 ms | 311 ms |
+| Traitement synchrone d’un appui simulé, p95 | 0,8 ms | 0,4 ms |
+| Prochain rappel de rendu, première série p95 | 4,4 ms | 86,6 ms |
+| Prochain rappel de rendu, seconde série p95 | 4,3 ms | 4,3 ms |
+| Appel Play avec retour p50 / p95 | 0,35 / 0,51 ms | 0,33 / 0,66 ms |
+| Première lecture du retour local p50 / p95 | 4,98 / 9,46 ms | 5,68 / 9,62 ms |
+| Détection sur CABLE Output p50 / p95 | 107,48 / 114,67 ms | 109,72 / 121,52 ms |
+
+### Interprétation
+
+- Le processus serveur consomme 41,97 ms de CPU par seconde contre 955,02 ms sur environ huit secondes, hors Chrome et WebView2. Le profilage a relevé des lectures répétées du magasin de propriétés Core Audio. Les noms sont désormais mis en cache et la liste des équipements actifs est toujours actualisée. Aucun paquet de synchronisation reçu au repos dans les deux cas.
+- 25 requêtes Stop sur une soundboard au repos. Deux séries de 24 événements PointerEvent synthétiques. La première série présente une régression dans Chrome sans interface. La cible de 16 ms au premier toucher reste ouverte. Le rappel requestAnimationFrame précède l’affichage réel. La boucle sans interface a délivré environ 242 rappels/s sur 90 rappels, ce qui ne démontre pas 60 images/s sur téléphone.
+- Flux direct avec caméra simulée sur canevas 1280 × 720, serveur OBS de test et vraie liaison WebRTC entre deux pages Chrome. 28,9 images/s sur 6,5 secondes au compteur vidéo. Les captures JPEG restent le mode de secours. Le choix du codec et l’accélération dépendent du navigateur. Pas de validation matérielle OBS, Android ou iOS.
+- Même protocole audio qu’en 0.6.6, 20 impulsions après échauffement avec retour activé. La cible de 5 ms sur la commande interne est tenue. Le trajet complet VB-CABLE reste supérieur à 100 ms. Aucun réglage du pilote modifié.
+
+### Reproduction
+
+Compiler avec scripts/build.ps1 et dotnet build tests -c Release. Lancer node tests/studio70.mjs 0.6.9 puis node tests/studio70.mjs pour la comparaison. Les fichiers de configuration et la vidéo de test sont générés dans un dossier temporaire. Ces tests nécessitent Chrome, PowerShell Windows, .NET et une IPv4 privée. L’éditeur utilise le port 18759. Les mesures audio utilisent séparément PICHET_LATENCY=1 et PICHET_TEST_RETURN=1 sur un câble dédié.
+
+Tests réussis sur le schéma, la copie avant migration, les commandes OBS simulées, la révocation, la grille par profil, les raccourcis, le repli des panneaux, les favoris, la conversion du fond vidéo, les diagnostics, le retour audio et les restrictions HTTPS. Les résolutions 360 × 800, 390 × 844, 430 × 932, 800 × 360, 844 × 390, 932 × 430, 1280 × 720 et 1920 × 1080 ont été exercées dans Chrome. Les connexions refusées pendant le redémarrage volontaire du serveur sont attendues.
+
 # 0.6.6 · Retour des sons activé
 
 | Durée en ms | Médiane | p95 | Maximum |

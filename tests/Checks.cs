@@ -33,7 +33,9 @@ static class Checks
             }
             Refused(() => listen.Adjust(101, false));
         }
-        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v0.7.0", body = "Test notes", assets = new[] { new { name = "PichetDeck-0.7.0-Setup.exe", digest = "sha256:" + new string('a', 64), id = 1 } } }));
+        var current = typeof(Updates).Assembly.GetName().Version!;
+        var upcoming = $"{current.Major}.{current.Minor}.{current.Build + 1}";
+        var next = Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v" + upcoming, body = "Test notes", assets = new[] { new { name = "PichetDeck-" + upcoming + "-Setup.exe", digest = "sha256:" + new string('a', 64), id = 1 } } }));
         Require(next.Available && next.Notes == "Test notes" && next.Asset.EndsWith("-Setup.exe"));
         var render = new Endpoint("r", "PICHET DECK Mix", false, false, true);
         var capture = new Endpoint("c", "PICHET DECK Microphone", true, false, true);
@@ -57,9 +59,9 @@ static class Checks
         Require(app.Settings.VirtualMic && app.Settings.CheckUpdates && !app.Settings.Configured);
         app.Configure(app.Settings with { Configured = true, VirtualMic = false });
         Require(disk.Load().Settings is { Configured: true, VirtualMic: false });
-        var changed = new PreferenceChanges(PadMuted:true,PadReturn:40).Apply(app.Settings);
-        var merged = new PreferenceChanges(Animations:false).Apply(changed);
-        Require(merged.Configured && !merged.Animations && merged.PadMuted && merged.PadReturn==40 && !merged.VirtualMic);
+        var changed = new PreferenceChanges(PadMuted: true, PadReturn: 40).Apply(app.Settings);
+        var merged = new PreferenceChanges(Animations: false).Apply(changed);
+        Require(merged.Configured && !merged.Animations && merged.PadMuted && merged.PadReturn == 40 && !merged.VirtualMic);
         Refused(() => Updates.Parse(JsonSerializer.SerializeToElement(new { tag_name = "v8.1.0", assets = new[] { new { name = "PichetDeck-8.1.0-Setup.exe", digest = "missing", id = 1 } } })));
         var pair = app.Pair;
         pair.Issue(); pair.Until = DateTime.UtcNow.AddSeconds(-1);
@@ -89,6 +91,15 @@ static class Checks
         }
         var deck = new Deck(1, 0, 0, [new Profile("Test", [new Sheet("A", [pad])])]);
         deck.Validate();
+        var wide = new Profile("Wide", [new Sheet("A", [pad with { Cell = 39, Paint = new Paint(Radius: 25, Border: 3, Shadow: 12) }])], 8, 6);
+        new Deck(6, 0, 0, [wide]).Validate();
+        Refused(() => new Deck(6, 0, 0, [wide with { Columns = 9 }]).Validate());
+        Refused(() => new Deck(6, 0, 0, [wide with { Rows = 4 }]).Validate());
+        Refused(() => new Paint(Shadow: 33).Validate());
+        Refused(() => new Paint(Border: -1).Validate());
+        var legacy = JsonSerializer.Deserialize<Profile>("{}", Disk.Json)!;
+        Require(legacy.Columns == 5 && legacy.Rows == 4);
+        Console.WriteLine("PASS 0.7 grid, style bounds and defaults");
         Require(new Chrono().Apply("start", 100).Apply("pause", 550).Elapsed == 450);
         Refused(() => new Chrono().Apply("bad", 50));
         foreach (var (kind, value) in new[] { ("web", "file:///test"), ("web", "https://127.0.0.1/"), ("launcher", "test.exe"), ("youtube", "invalid"), ("twitch", "a?b") })

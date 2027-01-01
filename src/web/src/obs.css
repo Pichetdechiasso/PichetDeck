@@ -89,7 +89,7 @@
   place-items: center;
   overflow: hidden;
 }
-.obsReturn img {
+.obsReturn video,.obsReturn img {
   position: absolute;
   inset: 0;
   width: 100%;

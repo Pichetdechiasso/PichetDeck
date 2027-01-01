@@ -140,7 +140,8 @@ export function Tile({
     inner = <ExtraTile p={p} s={s} />;
   else if (["apps", "discord", "devices"].includes(k))
     inner = <AudioWidget p={p} s={s} />;
-  else if (k === "obsPreview") inner = <ObsPreview id={p.id} obs={s.obs} />;
+  else if (k === "obsPreview")
+    inner = <ObsPreview ready={s.videoReady} id={p.id} obs={s.obs} />;
   else if (k === "obs") inner = <ObsPanel id={p.id} obs={s.obs} />;
   else if (k === "clock") inner = <Clock />;
   else if (k === "text") inner = <strong>{p.name}</strong>;
@@ -236,6 +237,15 @@ export function Tile({
       }
       style={
         {
+          "--own-opacity": (p.paint?.widgetOpacity ?? 100) / 100,
+          borderRadius: (p.paint?.radius ?? 13) + "px",
+          borderWidth: (p.paint?.border ?? 1) + "px",
+          boxShadow:
+            p.paint?.shadow === undefined || p.paint.shadow === 8
+              ? undefined
+              : p.paint.shadow
+                ? "0 3px " + p.paint.shadow + "px #000b"
+                : "none",
           "--widget-fill": background(p.paint).background || undefined,
           "--ink": p.paint?.ink || "#f2f3f5",
           "--text": p.paint?.ink || p.color,
@@ -248,11 +258,12 @@ export function Tile({
       data-muted={muted}
       data-motion={p.paint?.motion ?? "press"}
       onPointerDown={(e) => {
-        if (edit) return;
-        const el = e.currentTarget;
-        el.classList.remove("animate");
-        void el.offsetWidth;
-        el.classList.add("animate");
+        if (!edit && s.animations !== false)
+          e.currentTarget.classList.add("animate");
+      }}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget)
+          e.currentTarget.classList.remove("animate");
       }}
     >
       <div className="face" inert={edit}>

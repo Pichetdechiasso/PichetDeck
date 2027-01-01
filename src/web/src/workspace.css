@@ -1,0 +1,234 @@
+body .editor {
+  --left: clamp(222px, 18vw, 288px);
+  --right: clamp(245px, 20vw, 314px);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 64px minmax(0, 1fr) 32px;
+  background: #090a0c;
+  isolation: isolate;
+}
+.editor:has(.library.folded) {
+  --left: 46px;
+}
+.editor:has(.inspector.folded) {
+  --right: 46px;
+}
+.editor > header,
+.editor > footer {
+  background: #121417;
+  border-color: #32363b;
+}
+.editor > main {
+  padding: 0 calc(var(--right) + 22px) 0 calc(var(--left) + 22px);
+  background:
+    radial-gradient(#ffffff13 1px, transparent 1px) center/18px 18px,
+    radial-gradient(ellipse at 50% 46%, #222730, #0b0c0f 78%);
+}
+.editor aside.floating {
+  position: fixed;
+  top: 76px;
+  left: 10px;
+  width: var(--left);
+  height: calc(100dvh - 118px);
+  max-height: calc(100dvh - 118px);
+  min-height: 180px;
+  min-width: 214px;
+  max-width: 48vw;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  resize: both;
+  overflow: hidden;
+  border: 1px solid #3a3f46;
+  border-radius: 15px;
+  box-shadow:
+    0 12px 32px #0007,
+    inset 0 1px #ffffff12;
+  background: #15181d;
+}
+.editor aside.inspector {
+  left: auto;
+  right: 10px;
+  width: var(--right);
+}
+.editor aside.floating:focus-within,
+.editor aside.floating:hover {
+  z-index: 4;
+}
+.floating .handle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: linear-gradient(#292d33, #1b1e23);
+  padding: 0 9px;
+  border-bottom: 1px solid #383d44;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.handle strong {
+  font: 650 15px var(--title);
+  flex: 1;
+}
+.handle > svg:first-child {
+  color: #ff793c;
+}
+.handle button,
+.editor .starButton {
+  border: none;
+  background: none;
+  min-height: 28px;
+  padding: 4px;
+  color: #aab1ba;
+}
+.handle svg,
+.starButton svg {
+  width: 16px;
+  height: 16px;
+}
+.handle:active {
+  cursor: grabbing;
+}
+.scrollPane {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: 12px 14px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #454950 transparent;
+}
+.inspector .scrollPane > h3:first-child {
+  display: none;
+}
+.editor .library .scrollPane > h3 {
+  margin: 0 0 8px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.editor aside.floating.folded {
+  width: 44px !important;
+  height: 44px !important;
+  top: 76px !important;
+  min-width: 0;
+  min-height: 0;
+  resize: none;
+}
+.library.folded {
+  left: 10px !important;
+}
+.inspector.folded {
+  left: auto !important;
+  right: 10px !important;
+}
+.folded .handle > svg {
+  display: none;
+}
+.editor .bar {
+  margin: 16px 1%;
+  gap: 8px;
+}
+.editor .bar button {
+  padding: 7px 10px;
+}
+.editor .frame {
+  width: min(99cqw, 198cqh);
+  height: min(53cqw, 98cqh);
+  padding: 10px;
+  border-radius: 22px;
+  box-shadow:
+    0 22px 54px #000a,
+    inset 0 0 0 2px #4e535a,
+    inset 0 0 0 8px #111317;
+}
+.editor .frame.portrait {
+  width: min(54cqh, 90cqw);
+  height: 98cqh;
+}
+.editor .hint {
+  font: 11px var(--mono);
+  letter-spacing: 0.03em;
+}
+.editor .starButton[aria-pressed="true"] {
+  color: #ff864a;
+}
+.editor .scrollPane .item {
+  min-width: 0;
+}
+.editor .dropGrid:has(:hover) > div:not(:hover) {
+  opacity: 0.6;
+}
+.dropGrid > div:hover {
+  outline: 2px solid #ff894d;
+  box-shadow: 0 0 0 1px #000;
+}
+.editor .slot.chosen {
+  outline: 2px solid var(--hot);
+  outline-offset: 1px;
+  border-radius: 12px;
+}
+@media (max-width: 1150px) {
+  .editor > header {
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .editor .bar h2 {
+    font-size: 17px;
+  }
+  .editor .gridSize {
+    display: none;
+  }
+  .editor .bar button {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board,
+  .board *,
+  .board::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.economy .remote .aurora::before {
+  animation-play-state: paused;
+}
+.economy .remote .board .slot > .tile::before {
+  backdrop-filter: none;
+}
+.economy .remote .rippleDeck {
+  filter: none;
+}
+.economy .remote .pageVideo {
+  filter: none;
+  opacity: calc(1 - var(--shade));
+}
+.board .tile:active {
+  transition: filter 90ms;
+  filter: brightness(1.13);
+}
+
+.editor .dropGrid .axis {
+  border-color: #ff9c6a;
+  background: #ff722f22;
+}
+.editor .dropGrid .footprint {
+  background: #ff722f55;
+  border-color: #ffc298;
+  opacity: 1 !important;
+}
+.editor:has(.floating:focus-within) .floating:focus-within {
+  border-color: #60554e;
+}
+.editor .floating .handle:active {
+  background: #332821;
+}
+.editor .scrollPane label {
+  min-width: 0;
+}
+.editor .scrollPane select {
+  max-width: 100%;
+}

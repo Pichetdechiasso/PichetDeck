@@ -12,6 +12,8 @@ static class Mixer
         using var device = e.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
         return device.ID == id;
     }
+    // Never cache COM objects. Refresh the active IDs and default roles on every read.
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Endpoint Device, long Until)> Names = new();
     public static Endpoint[] Devices()
     {
         using var e = new MMDeviceEnumerator();
@@ -22,9 +24,21 @@ static class Mixer
             try { using var device = e.GetDefaultAudioEndpoint(flow, Role.Multimedia); selected = device.ID; } catch { }
             foreach (var device in e.EnumerateAudioEndPoints(flow, DeviceState.Active))
             {
-                using (device) list.Add(new(device.ID, device.FriendlyName, flow == DataFlow.Capture, device.ID == selected, PichetAudio.Identifies(device.DeviceFriendlyName, device.FriendlyName, flow == DataFlow.Capture)));
+                using (device)
+                {
+                    var id = device.ID;
+                    if (!Names.TryGetValue(id, out var entry) || Environment.TickCount64 >= entry.Until)
+                    {
+                        var name = device.FriendlyName;
+                        bool input = flow == DataFlow.Capture;
+                        var item = new Endpoint(id, name, input, false, PichetAudio.Identifies(device.DeviceFriendlyName, name, input));
+                        Names[id] = entry = (item, Environment.TickCount64 + 60000);
+                    }
+                    list.Add(entry.Device with { Selected = id == selected });
+                }
             }
         }
+        foreach (var id in Names.Keys) if (!list.Any(d => d.Id == id)) Names.TryRemove(id, out _);
         return list.ToArray();
     }
     public static ChannelInfo[] Sessions(string? target = null, int? volume = null, bool mute = false)

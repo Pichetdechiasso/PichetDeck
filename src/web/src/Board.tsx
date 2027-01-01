@@ -1,21 +1,37 @@
 import { useState } from "react";
 import { Touch } from "./Touch";
-import { warn } from "./model";
+import { Wallpaper } from "./Video";
 import { background, isVideo } from "./background";
 import { Tile } from "./Pad";
 import type { Sheet, State } from "./model";
 
 type Props = {
   page: Sheet;
+  profileOverride?: { columns?: number; rows?: number };
   s: State;
   edit?: boolean;
   selected?: string;
-  pick?: (id: string) => void;
+  group?: string[];
+  pick?: (id: string, multi?: boolean) => void;
   move?: (i: number, cell: number) => void;
   go: (i: number) => void;
 };
-export function Board({ page, s, edit, selected, pick, move, go }: Props) {
+export function Board({
+  page,
+  profileOverride,
+  s,
+  edit,
+  selected,
+  group,
+  pick,
+  move,
+  go,
+}: Props) {
+  const [hover, guide] = useState(-1);
   const [drag, dragging] = useState(-1);
+  const profile = profileOverride ?? s.deck?.profiles[s.deck.active];
+  const cols = profile?.columns ?? 5,
+    rows = profile?.rows ?? 4;
   const item = page.pads[drag];
   const paint = page.paint ?? { image: "aurora", background: "#172035" };
   return (
@@ -30,23 +46,15 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
       }
       style={{
         ...background(paint),
-        ["--widget-opacity" as string]: (page.paint?.widgetOpacity ?? 100) / 100,
+        ["--cols" as string]: cols,
+        ["--rows" as string]: rows,
+        ["--widget-opacity" as string]:
+          (page.paint?.widgetOpacity ?? 100) / 100,
         ["--shade" as string]: (paint.shade ?? 45) / 100,
       }}
     >
       {isVideo(paint.image) && (
-        <video
-          key={paint.image}
-          className="pageVideo"
-          src={"/art/" + paint.image}
-          aria-hidden="true"
-          muted
-          playsInline
-          autoPlay
-          loop
-          disablePictureInPicture
-          onError={() => edit && warn("Vidéo incompatible · Essayez un MP4 H.264")}
-        />
+        <Wallpaper key={paint.image} src={"/art/" + paint.image} edit={edit} />
       )}
       {s.role === "remote" && <Touch motion={s.animations !== false} />}{" "}
       {page.pads.map((p, j) => (
@@ -55,22 +63,30 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
           data-id={p.id}
           data-kind={p.kind}
           data-hold={p.mode === "hold"}
-          className={"slot " + (edit && p.id === selected ? "chosen" : "")}
+          className={
+            "slot " +
+            (edit && (p.id === selected || group?.includes(p.id))
+              ? "chosen"
+              : "")
+          }
           style={{
             ["--w" as string]: p.width,
             gridRowEnd: "span " + p.height,
-            ["--row" as string]: p.cell ? Math.ceil(p.cell / 5) : "auto",
-            ["--col" as string]: p.cell ? ((p.cell - 1) % 5) + 1 : "auto",
+            ["--row" as string]: p.cell ? Math.ceil(p.cell / cols) : "auto",
+            ["--col" as string]: p.cell ? ((p.cell - 1) % cols) + 1 : "auto",
           }}
           draggable={!!edit}
-          onClick={() => edit && pick?.(p.id)}
+          onClick={(e) => edit && pick?.(p.id, e.ctrlKey || e.shiftKey)}
           onDragStart={(e) => {
             if (edit) {
               e.dataTransfer.setData("pad", p.id);
               dragging(j);
             }
           }}
-          onDragEnd={() => dragging(-1)}
+          onDragEnd={() => {
+            guide(-1);
+            dragging(-1);
+          }}
         >
           <Tile
             p={p}
@@ -83,17 +99,32 @@ export function Board({ page, s, edit, selected, pick, move, go }: Props) {
       ))}
       {item && (
         <div className="dropGrid">
-          {Array.from({ length: 20 }, (_, i) => {
-            const x = Math.min(i % 5, 5 - item.width),
-              y = Math.min(Math.floor(i / 5), 4 - item.height);
+          {Array.from({ length: rows * cols }, (_, i) => {
+            const x = Math.min(i % cols, cols - item.width),
+              y = Math.min(Math.floor(i / cols), rows - item.height);
             return (
               <div
                 key={i}
+                onDragEnter={() => guide(x + cols * y)}
+                className={
+                  hover >= 0 &&
+                  i % cols >= hover % cols &&
+                  i % cols < (hover % cols) + item.width &&
+                  Math.floor(i / cols) >= Math.floor(hover / cols) &&
+                  Math.floor(i / cols) < Math.floor(hover / cols) + item.height
+                    ? "footprint"
+                    : hover >= 0 &&
+                        (i % cols === hover % cols ||
+                          Math.floor(i / cols) === Math.floor(hover / cols))
+                      ? "axis"
+                      : ""
+                }
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
-                  move?.(drag, 1 + x + 5 * y);
+                  move?.(drag, 1 + x + cols * y);
                   pick?.(item.id);
+                  guide(-1);
                   dragging(-1);
                 }}
               >

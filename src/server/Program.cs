@@ -39,6 +39,11 @@ try
     var app = builder.Build();
     using var player = new Player(root);
     var previous = Path.Combine(root, "deck.json");
+    if (File.Exists(previous) && !File.Exists(previous + ".pre-0.7"))
+    {
+        File.Copy(previous, previous + ".pre-0.7.tmp", true);
+        File.Move(previous + ".pre-0.7.tmp", previous + ".pre-0.7");
+    }
     if (File.Exists(previous) && !File.Exists(previous + ".pre-0.6") && new Disk(root).Load().Deck?.Version < 6) File.Copy(previous, previous + ".pre-0.6");
     var controls = new Controls(); var engine = new Engine(new Disk(root), player, controls);
     var library = engine.Data.Clips;
@@ -55,7 +60,7 @@ try
         c.Response.Headers["Referrer-Policy"] = "no-referrer";
         c.Response.Headers["X-Content-Type-Options"] = "nosniff";
         c.Response.Headers["Cache-Control"] = "no-store";
-        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; frame-src https:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
+        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'";
         try { await next(c); }
         catch (Exception e) when (!c.Response.HasStarted)
         {
@@ -89,6 +94,17 @@ try
         }
     });
     using var obs = engine.Obs;
+    app.MapGet("/admin/video", (HttpContext c) => engine.Video.Serve(c, true, () => Admin(c) && obs.State.Camera == true));
+    app.MapGet("/video/{id}", (string id, HttpContext c) =>
+    {
+        var key = Key(c);
+        bool CanWatch()
+        {
+            lock (engine.Gate) return obs.State.Camera == true && (Admin(c) || engine.Allowed(key))
+                && engine.Active.Any(p => p.Id == id && p.Kind == "obsPreview");
+        }
+        return engine.Video.Serve(c, false, CanWatch);
+    });
     app.MapGet("/obs-preview/{id}", async (string id, HttpContext c) =>
     {
         lock (engine.Gate)
@@ -153,6 +169,11 @@ try
         var id = Guid.NewGuid().ToString("N"); await File.WriteAllBytesAsync(Path.Combine(root, id + ".jpg"), jpg);
         return Results.Ok(new { id });
     });
+    app.MapGet("/admin/metrics", () =>
+    {
+        using var proc = Process.GetCurrentProcess();
+        return new { memory = proc.WorkingSet64, cpu = proc.TotalProcessorTime.TotalMilliseconds, cores = Environment.ProcessorCount, clients = engine.Online };
+    });
     app.MapGet("/admin/info", () => new { urls, tls = cert != null, expires = cert?.NotAfter, outputs = Player.Outputs() });
 
 
@@ -209,8 +230,8 @@ try
         {
             if (engine.Data.Deck is { } old)
             {
-                var retained = d.Profiles[d.Active].Pages.SelectMany(page => page.Pads).ToHashSet();
-                foreach (var b in old.Profiles[old.Active].Pages.SelectMany(page => page.Pads)) if (!retained.Contains(b)) player.Stop(b.Id);
+                var retained = d.Profiles[d.Active].Pages.SelectMany(page => page.Pads).Where(b => b.Kind == "sound").Select(b => (b.Id, b.Sound, b.Mode, b.Gain)).ToHashSet();
+                foreach (var b in old.Profiles[old.Active].Pages.SelectMany(page => page.Pads)) if (b.Kind == "sound" && !retained.Contains((b.Id, b.Sound, b.Mode, b.Gain))) player.Stop(b.Id);
             }
             engine.Save(engine.Data with { Deck = d });
         }

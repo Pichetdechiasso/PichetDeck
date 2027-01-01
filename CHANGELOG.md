@@ -1,3 +1,20 @@
+# 0.7.0 · Studio
+
+### Éditeur Industrial Pro
+
+- Déplacez, redimensionnez ou repliez la bibliothèque et l’inspecteur. Les panneaux s’alignent près des bords et retrouvent leur position à la prochaine ouverture sur ce PC.
+- Personnalisez chaque profil avec 3 à 8 colonnes et 2 à 6 lignes. Les anciens profils gardent leur grille 5 × 4.
+- Sélectionnez plusieurs widgets avec Ctrl + clic. Utilisez Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+Z et Ctrl+Y pour copier, coller, dupliquer, annuler et rétablir.
+- Ajoutez vos widgets favoris à la bibliothèque et enregistrez des styles réutilisables. Opacité, bordure, arrondi et ombre sont réglables.
+
+### Vidéo et performances
+
+Le retour OBS propose un flux WebRTC local sans son depuis la caméra virtuelle OBS, jusqu’à 720p et 30 i/s selon le matériel et le réseau. Les captures JPEG restent disponibles en secours. Les fonds vidéo disposent d’une conversion locale facultative.
+
+La synchronisation sépare les données audio, les médias, les capteurs et OBS. Le serveur réutilise les noms de périphériques Windows et surveille les branchements. Les diagnostics sont accessibles dans Paramètres → Avancé.
+
+Une copie de deck.json est créée avant migration. Les installateurs Windows x64 sont non signés. La version Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
+
 # 0.6.9 · OBS Studio et transitions
 
 Dans Paramètres → Général → OBS Studio, connectez le serveur WebSocket local d’OBS. Ajoutez les widgets depuis Médias et chat.

@@ -3,7 +3,8 @@ class Voice : IDisposable
 {
     public readonly WaveStream Reader;
     public readonly NAudio.Wave.SampleProviders.VolumeSampleProvider Samples;
-    public readonly WaveOutEvent Output = new() { DesiredLatency = 42, NumberOfBuffers = 3 };
+    WaveOutEvent? output;
+    public WaveOutEvent Output => output ??= new WaveOutEvent() { DesiredLatency = 42, NumberOfBuffers = 3 };
     public readonly Pad Pad;
     public readonly string Owner;
     public Voice(Pad pad, WaveStream reader, string owner) { Reader = reader; Samples = new(reader.ToSampleProvider()); Pad = pad; Owner = owner; }
@@ -17,7 +18,7 @@ class Voice : IDisposable
         if (Monitor != null) Monitor.Samples.Volume = Samples.Volume;
         if (Send != null) Send.Samples.Volume = gain;
     }
-    public void Dispose() { Send?.Dispose(); Output.Dispose(); Monitor?.Dispose(); if (Monitor == null && (!Silent || Send == null)) Reader.Dispose(); }
+    public void Dispose() { Send?.Dispose(); output?.Dispose(); Monitor?.Dispose(); if (Monitor == null && (!Silent || Send == null)) Reader.Dispose(); }
 }
 class Player(string root) : IDisposable
 {
@@ -98,6 +99,7 @@ class Player(string root) : IDisposable
         }
         catch { voice.Dispose(); throw; }
     }
+    public bool Playing => voices.Count > 0;
     public Dictionary<string, double> Progress()
     {
         Dictionary<string, double> result = [];

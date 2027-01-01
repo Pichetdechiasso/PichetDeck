@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Star } from "lucide-react";
 import {
   Plus,
   ImagePlus,
@@ -57,9 +59,25 @@ export function Library({
   query: string;
   add: (p: Pad) => void;
 }) {
+  const [fav, setFav] = useState<Kind[]>(() =>
+    JSON.parse(localStorage.getItem("deck.favorites") ?? "[]"),
+  );
   const q = query.toLocaleLowerCase().trim();
   return (
     <>
+      {!q && fav.length > 0 && (
+        <details open>
+          <summary>Favoris</summary>
+          {fav
+            .filter((k) => Object.hasOwn(registry, k))
+            .map((k) => (
+              <button className="item" key={k} onClick={() => add(make(k))}>
+                <Star />
+                {registry[k][0]}
+              </button>
+            ))}
+        </details>
+      )}
       {Object.entries(groups).map(([title, kinds], index) => {
         const Symbol = [AudioLines, MonitorPlay, Cpu, Timer, Command][index];
         const keys = kinds.filter((k) =>
@@ -76,17 +94,36 @@ export function Library({
               const [label, key] = registry[k],
                 I = icons[key];
               return (
-                <button
-                  className="item"
-                  draggable
-                  key={k}
-                  onDragStart={(e) => e.dataTransfer.setData("kind", k)}
-                  onClick={() => add(make(k))}
-                >
-                  <I />
-                  {label}
-                  <Plus className="end" />
-                </button>
+                <div className="row" key={k}>
+                  <button
+                    className="item"
+                    draggable
+                    key={k}
+                    onDragStart={(e) => e.dataTransfer.setData("kind", k)}
+                    onClick={() => add(make(k))}
+                  >
+                    <I />
+                    {label}
+                    <Plus className="end" />
+                  </button>
+                  <button
+                    className="starButton"
+                    title="Favori"
+                    aria-pressed={fav.includes(k)}
+                    onClick={() => {
+                      const next = fav.includes(k)
+                        ? fav.filter((x) => x !== k)
+                        : [...fav, k];
+                      setFav(next);
+                      localStorage.setItem(
+                        "deck.favorites",
+                        JSON.stringify(next),
+                      );
+                    }}
+                  >
+                    <Star />
+                  </button>
+                </div>
               );
             })}
           </details>

@@ -27,7 +27,7 @@ class Engine(Disk disk, Player player, IControls controls)
         {
             var old = Settings;
             Save(Data with { Settings = next });
-            player.Volume(Data.Mix,next);
+            player.Volume(Data.Mix, next);
             if (old.VirtualMic != next.VirtualMic || next.Source != old.Source || next.LocalPads != old.LocalPads)
             {
                 if (player.Bridge.Route != null) Route(new("", "", false));
@@ -44,6 +44,7 @@ class Engine(Disk disk, Player player, IControls controls)
         retryAfter = Environment.TickCount64 + 8000;
         try { Route(new(sink.Id, Settings.Source, Settings.LocalPads), audio.Devices); } catch { /* User can retry from settings. */ }
     }
+    public readonly VideoRelay Video = new();
     public readonly ObsClient Obs = new();
     public readonly Bridge Listen = new();
     public readonly Sharing Share = new();
@@ -61,6 +62,7 @@ class Engine(Disk disk, Player player, IControls controls)
     public Store Data = disk.Load();
     public Pairing Pair = new();
     readonly List<Client> clients = [];
+    public int Online { get { lock (Gate) return clients.Count(c => !c.Admin && Allowed(c.Key)); } }
     int version;
     public void Save(Store data)
     {
@@ -96,7 +98,8 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "chrono": if (c.Target != "" || c.Value != null) throw new InvalidDataException(); timers[b.Id] = timers.GetValueOrDefault(b.Id, new Chrono()).Apply(c.Op, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); break;
                 case "apps":
                     if (c.Op is not ("level" or "toggle") || c.Op == "level" && c.Value == null) throw new InvalidDataException();
-                    if (c.Target == "@pads") {
+                    if (c.Target == "@pads")
+                    {
                         if (player.Bridge.Route?.Local != true) throw new InvalidDataException();
                         Configure(c.Op == "toggle" ? Settings with { PadMuted = !Settings.PadMuted } : Settings with { PadReturn = c.Value!.Value });
                         break;
@@ -123,7 +126,7 @@ class Engine(Disk disk, Player player, IControls controls)
                 case "mix":
                     var toggle = kind is "mic" or "mute";
                     if (!toggle && c.Value is null or < 0 or > 100) throw new InvalidDataException();
-                    if (kind == "mix") { Save(Data with { Mix = c.Value!.Value }); player.Volume(Data.Mix,Settings); }
+                    if (kind == "mix") { Save(Data with { Mix = c.Value!.Value }); player.Volume(Data.Mix, Settings); }
                     else if (controls.Get(kind is "mic" or "micLevel", toggle ? null : c.Value, toggle) == null) throw new InvalidOperationException();
                     break;
                 case "play": case "next": case "prev": media = kind; break;
@@ -137,11 +140,24 @@ class Engine(Disk disk, Player player, IControls controls)
     {
         var history = new Queue<Measures>();
         var performance = new Performance(); Measures? stats = null;
-        AudioState? audio = null; string lastAudio = ""; long sensorsAt = 0, audioAt = 0, mediaAt = 0, noticeAt = 0, levelsAt = 0;
+        AudioState? audio = null; long sensorsAt = 0, audioAt = 0, mediaAt = 0, noticeAt = 0, levelsAt = 0;
         Task<Track?>? mediaRead = null;
         Task<AudioState>? audioRead = null;
         Task<(Level?, Level?)>? levelsRead = null;
-        Level? main = null, mic = null; Track? track = null; string lastAdmin = "", live = "";
+        Level? main = null, mic = null; Track? track = null; string lastAdmin = "";
+        var packets = new string[7];
+        var changed = new bool[packets.Length];
+        AudioState? lastAudio = null;
+        ObsStatus? lastObs = null;
+        Track? lastTrack = null;
+        bool playing = false;
+        int lastMix = -1;
+        void Packet(int slot, object value)
+        {
+            var json = Encode(value);
+            changed[slot] = packets[slot] != json;
+            packets[slot] = json;
+        }
         while (!ct.IsCancellationRequested)
         {
             await Task.Delay(100, ct);
@@ -149,7 +165,8 @@ class Engine(Disk disk, Player player, IControls controls)
             {
                 lock (Gate) { if (clients.Count == 0) continue; }
                 var now = Environment.TickCount64;
-                if (now >= sensorsAt)
+                bool sensors = now >= sensorsAt;
+                if (sensors)
                 {
                     Pad[] widgets;
                     lock (Gate) widgets = Active.Where(p => p.Kind is "performance" or "chart").ToArray();
@@ -184,9 +201,21 @@ class Engine(Disk disk, Player player, IControls controls)
                     if (Listen.Lost) Listen.Dispose();
                     AutoRoute(audio);
                     if (audio != null) player.Bridge.RefreshReturn(audio.Devices, Data.Output < 0);
-                    var channels = Encode(new { obs = Obs.State, Settings.Animations, Settings.Haptics, Settings.LargePortrait, history, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, stats, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, audio, route = player.Bridge.Route });
-                    var next = Encode(new { main, mic, track, progress = player.Progress(), mix = Data.Mix });
-                    var adm = Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
+                    Array.Clear(changed);
+                    if (lastAudio != audio || packets[0] == null) { Packet(0, new { audio }); lastAudio = audio; }
+                    var obs = Obs.State;
+                    if (!ReferenceEquals(lastObs, obs)) { Packet(1, new { obs }); lastObs = obs; }
+                    if (sensors || packets[2] == null) Packet(2, new { stats, history });
+                    if (lastTrack != track || packets[3] == null) { Packet(3, new { track }); lastTrack = track; }
+                    if (player.Playing || playing || lastMix != Data.Mix)
+                    {
+                        Packet(4, new { progress = player.Progress(), mix = Data.Mix });
+                        playing = player.Playing; lastMix = Data.Mix;
+                    }
+                    Packet(5, new { main, mic, videoReady = Video.Ready });
+                    Packet(6, new { Settings.Animations, Settings.Haptics, Settings.LargePortrait, timers, launchers = Apps.Labels(), banners = Notices.Items, listening = Notices.Enabled, sharing = Share.Id, padFeedback = player.Bridge.Route?.Local == true ? new ChannelInfo("@pads", "Retour sons", Settings.PadReturn, Settings.PadMuted) : null, monitor = Listen.Feedback, route = player.Bridge.Route });
+
+                    var adm = !clients.Any(x => x.Admin) ? "" : Encode(new { settings = Settings, pending = Pair.Pending is { } t ? new { t.Id, t.Name } : null, devices = Data.Devices.Select(d => new { d.Id, d.Name, online = clients.Any(c => c.Key == d.Hash) }) });
                     string? adminDeck = null, remoteDeck = null;
                     foreach (var c in clients)
                     {
@@ -196,11 +225,11 @@ class Engine(Disk disk, Player player, IControls controls)
                         c.Role = role;
                         if (role is "guest" or "waiting") continue;
                         if (fresh || c.Version != version) c.Push(c.Admin ? adminDeck ??= Encode(new { deck = Data.Deck, clips = Data.Clips, output = Data.Output }) : remoteDeck ??= Encode(new { deck = Data.Deck, output = Data.Output }));
-                        if (fresh || channels != lastAudio) c.Push(channels); if (fresh || next != live) c.Push(next);
+                        for (int i = 0; i < packets.Length; i++) if (fresh || changed[i]) c.Push(packets[i]);
                         if (c.Admin && (fresh || adm != lastAdmin)) c.Push(adm);
                         c.Version = version;
                     }
-                    lastAudio = channels; live = next; lastAdmin = adm;
+                    lastAdmin = adm;
                 }
             }
             catch (Exception e) { Console.Error.WriteLine(e.Message); }

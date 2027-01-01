@@ -1,3 +1,6 @@
+import { Maximize } from "lucide-react";
+import { useHostLifetime } from "./Stream";
+import { Panel, Styles } from "./Workspace";
 import { ToolSettings } from "./Tools";
 import { Library, CustomIcon } from "./Library";
 import { SettingsHost } from "./Settings";
@@ -43,11 +46,12 @@ import { Board } from "./Board";
 import { Design } from "./Design";
 import { ExtraSettings } from "./Extras";
 import { Logo } from "./main";
-const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
+const clone = <T,>(o: T): T => structuredClone(o);
 function shift<T>(a: T[], i: number, j: number) {
   if (j >= 0 && j < a.length) a.splice(j, 0, ...a.splice(i, 1));
 }
 export function Editor({ s, open }: { s: State; open: () => void }) {
+  useHostLifetime(!!s.obs?.camera);
   const [tab, choose] = useState(false),
     [cut, trim] = useState<Clip>();
   const [d, set] = useState(() => upgrade(s.deck ?? null)),
@@ -65,13 +69,128 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     page = pages[d.page],
     pads = page.pads,
     p = pads.find((x) => x.id === id) ?? pads[0];
+  const cols = prof.columns ?? 5,
+    rows = prof.rows ?? 4;
+  const [group, selectGroup] = useState<string[]>([]);
+  const clipboard = useRef<Pad[]>([]);
+  const lastPatch = useRef({ key: "", time: 0 });
+  function resizeGrid(columns: number, rows: number) {
+    const fits = prof.pages.every((pg) =>
+      pg.pads.every(
+        (t) =>
+          t.width <= columns &&
+          t.height <= rows &&
+          (!t.cell ||
+            (((t.cell - 1) % cols) + t.width <= columns &&
+              Math.floor((t.cell - 1) / cols) + t.height <= rows)),
+      ),
+    );
+    if (
+      !fits &&
+      !confirm(
+        "Adapter les dimensions et replacer automatiquement les widgets qui dépassent, sur toutes les pages du profil ?",
+      )
+    )
+      return;
+    change((n) => {
+      const profile = n.profiles[n.active];
+      profile.columns = columns;
+      profile.rows = rows;
+      for (const pg of profile.pages)
+        for (const t of pg.pads) {
+          t.width = Math.min(t.width, columns);
+          t.height = Math.min(t.height, rows);
+          if (t.cell) {
+            const x = (t.cell - 1) % cols,
+              y = Math.floor((t.cell - 1) / cols);
+            t.cell =
+              x + t.width <= columns && y + t.height <= rows
+                ? y * columns + x + 1
+                : 0;
+          }
+        }
+    });
+  }
+  useEffect(() => selectGroup([]), [d.active, d.page]);
+  function select(key: string, multi = false) {
+    if (!multi) {
+      selectGroup([]);
+      pick(key);
+      return;
+    }
+    const keys = new Set(group.length ? group : p ? [p.id] : []);
+    if (keys.has(key)) keys.delete(key);
+    else keys.add(key);
+    selectGroup([...keys]);
+    pick([...keys].at(-1) ?? key);
+  }
+  function selectedPads() {
+    return pads.filter((t) =>
+      group.length ? group.includes(t.id) : t.id === p?.id,
+    );
+  }
+  function paste(items: Pad[]) {
+    if (!items.length) return;
+    if (items.length + pads.length > 80) return warn("Page pleine");
+    const fresh = items.map((t) => ({
+      ...clone(t),
+      id: uid(),
+      cell: 0,
+      width: Math.min(cols, t.width),
+      height: Math.min(rows, t.height),
+    }));
+    change((_, a) => a.push(...fresh));
+    pick(fresh[0].id);
+    selectGroup(fresh.map((t) => t.id));
+  }
+  function removeSelection() {
+    const items = selectedPads();
+    if (
+      !items.length ||
+      (items.length > 1 && !confirm("Supprimer " + items.length + " widgets ?"))
+    )
+      return;
+    const ids = new Set(items.map((t) => t.id));
+    change((_, a) => a.splice(0, a.length, ...a.filter((t) => !ids.has(t.id))));
+    selectGroup([]);
+    pick("");
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        !edit ||
+        document.querySelector(".shade") ||
+        (e.target as Element)?.closest(
+          "input,textarea,select,[contenteditable=true]",
+        )
+      )
+        return;
+      const k = e.key.toLowerCase(),
+        mod = e.ctrlKey || e.metaKey;
+      if (mod && k === "c") clipboard.current = clone(selectedPads());
+      else if (mod && k === "v") paste(clipboard.current);
+      else if (mod && k === "d") paste(selectedPads());
+      else if (mod && (k === "y" || k === "z"))
+        history(k === "z" && !e.shiftKey);
+      else if (mod && k === "a") selectGroup(pads.map((t) => t.id));
+      else if (k === "delete") removeSelection();
+      else if (k === "escape") selectGroup([]);
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
   function save(n: Deck) {
     n.version = 6;
     current.current = n;
     set(n);
     status("Enregistrement…");
     chain.current = chain.current
-      .then(() => post("/admin/save", n))
+      .then(async () => {
+        if (current.current !== n) return;
+        await post("/admin/save", n);
+      })
       .then(() => {
         if (current.current === n) status("Enregistré");
       })
@@ -86,11 +205,17 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
   useEffect(() => {
     document.querySelector(".chosen")?.scrollIntoView({ block: "nearest" });
   }, [id, d.page, d.active]);
-  function change(fn: (x: Deck, list: Pad[]) => void) {
+  function change(fn: (x: Deck, list: Pad[]) => void, merge = "") {
     const old = current.current,
       n = clone(old);
     fn(n, n.profiles[n.active].pages[n.page].pads);
-    past.current = [...past.current.slice(-39), old];
+    if (
+      !merge ||
+      lastPatch.current.key !== merge ||
+      performance.now() - lastPatch.current.time > 450
+    )
+      past.current = [...past.current.slice(-69), old];
+    lastPatch.current = { key: merge, time: performance.now() };
     future.current = [];
     save(n);
   }
@@ -99,12 +224,12 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
       const item = list[i];
       item.cell = cell;
       if (!cell) return;
-      const x = (cell - 1) % 5,
-        y = Math.floor((cell - 1) / 5);
+      const x = (cell - 1) % cols,
+        y = Math.floor((cell - 1) / cols);
       for (const other of list) {
         if (!other.cell || other === item) continue;
-        const a = (other.cell - 1) % 5,
-          b = Math.floor((other.cell - 1) / 5);
+        const a = (other.cell - 1) % cols,
+          b = Math.floor((other.cell - 1) / cols);
         if (
           x < a + other.width &&
           a < x + item.width &&
@@ -116,14 +241,35 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     });
   }
   function patch(values: Partial<Pad>) {
-    change((_, a) =>
-      Object.assign(
-        a.find((x) => x.id === p.id)!,
-        values,
-      ),
+    const bulk = [
+      "paint",
+      "color",
+      "icon",
+      "customIcon",
+      "width",
+      "height",
+      "cell",
+    ].includes(Object.keys(values)[0]);
+    change(
+      (_, a) => {
+        for (const t of a)
+          if (t.id === p.id || (bulk && group.includes(t.id))) {
+            if (t.id !== p.id && values.paint && p.paint) {
+              const delta = Object.entries(values.paint).filter(
+                ([key, value]) =>
+                  p.paint?.[key as keyof typeof p.paint] !== value,
+              );
+              t.paint = { ...t.paint, ...Object.fromEntries(delta) };
+            } else Object.assign(t, values);
+          }
+      },
+      p.id + Object.keys(values).join(),
     );
   }
   function add(o: Pad) {
+    selectGroup([]);
+    o.width = Math.min(cols, o.width);
+    o.height = Math.min(rows, o.height);
     delete o.cell;
     delete o.tall;
     delete o.wide;
@@ -238,6 +384,8 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
     );
   }
   function history(back: boolean) {
+    lastPatch.current.key = "";
+    selectGroup([]);
     const n = (back ? past : future).current.pop();
     if (n) {
       (back ? future : past).current.push(d);
@@ -335,7 +483,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
           <Settings2 />
         </button>
       </header>
-      <aside>
+      <Panel>
         <h3>
           Pages <PanelLeft />
         </h3>
@@ -351,8 +499,38 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         ))}
         {tools(false)}
         <details>
+          <summary>
+            Grille du profil · {cols} × {rows}
+          </summary>
+          <div className="row">
+            <label>
+              Largeur
+              <select
+                value={cols}
+                onChange={(e) => resizeGrid(+e.target.value, rows)}
+              >
+                {[3, 4, 5, 6, 7, 8].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Hauteur
+              <select
+                value={rows}
+                onChange={(e) => resizeGrid(cols, +e.target.value)}
+              >
+                {[2, 3, 4, 5, 6].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </details>
+        <details>
           <summary>Fond de page</summary>
           <Design
+            key={d.active + "-" + d.page}
             page
             paint={page.paint}
             update={(paint) =>
@@ -438,13 +616,29 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
             </label>
           </div>
         </details>
-      </aside>
+      </Panel>
       <main>
         <div className="bar">
           <span className="sheetNo">{String(d.page + 1).padStart(2, "0")}</span>
           <h2>{page.name}</h2>
-          <span className="gridSize">5 × 4</span>
+          <span className="gridSize">
+            {cols} × {rows}
+          </span>
           <div className="push" />
+          {document.fullscreenEnabled && (
+            <button
+              title="Plein écran"
+              onClick={() => {
+                void (
+                  document.fullscreenElement
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen()
+                ).catch(() => warn("Plein écran indisponible"));
+              }}
+            >
+              <Maximize />
+            </button>
+          )}
           <button title="Orientation" onClick={() => rotate(!portrait)}>
             <RotateCw />
             {portrait ? "Portrait" : "Paysage"}
@@ -476,7 +670,9 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               s={s}
               edit={edit}
               selected={p?.id}
-              pick={pick}
+              profileOverride={prof}
+              group={group}
+              pick={select}
               move={position}
               go={go}
             />
@@ -484,11 +680,13 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
         </div>
         <div className="hint">
           {edit
-            ? "Glissez une touche sur une case de la grille 5 × 4"
+            ? group.length > 1
+              ? group.length + " widgets sélectionnés · Ctrl+D pour dupliquer"
+              : "Ctrl + clic pour sélectionner · Ctrl+D pour dupliquer"
             : "Test en direct sur ce PC"}
         </div>
       </main>
-      <aside>
+      <Panel right>
         <h3>
           Inspecteur <Settings2 />
         </h3>
@@ -498,7 +696,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               className="layers"
               aria-label="Widget à modifier"
               value={p.id}
-              onChange={(e) => pick(e.target.value)}
+              onChange={(e) => select(e.target.value)}
             >
               {pads.map((x, i) => (
                 <option value={x.id} key={x.id}>
@@ -538,8 +736,8 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                       value={p[k]}
                       onChange={(e) => patch({ [k]: +e.target.value, cell: 0 })}
                     >
-                      {[1, 2, 3, 4, 5]
-                        .slice(0, k === "width" ? 5 : 4)
+                      {[1, 2, 3, 4, 5, 6, 7, 8]
+                        .slice(0, k === "width" ? cols : rows)
                         .map((n) => (
                           <option key={n}>{n}</option>
                         ))}
@@ -664,6 +862,7 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                 />
               </div>
 
+              <Styles paint={p.paint} update={(paint) => patch({ paint })} />
               <Design paint={p.paint} update={(paint) => patch({ paint })} />
             </details>
             {[
@@ -698,23 +897,25 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               <summary>Placement et actions</summary>
               <div
                 className="slotPicker"
+                style={{ gridTemplateColumns: "repeat(" + cols + ",1fr)" }}
                 role="group"
                 aria-label="Grille de placement"
               >
-                {Array.from({ length: 20 }, (_, i) => {
+                {Array.from({ length: cols * rows }, (_, i) => {
                   const start = (p.cell || 0) - 1;
                   const disabled =
-                    (i % 5) + p.width > 5 || Math.floor(i / 5) + p.height > 4;
+                    (i % cols) + p.width > cols ||
+                    Math.floor(i / cols) + p.height > rows;
                   const inside =
                     start >= 0 &&
-                    i % 5 >= start % 5 &&
-                    i % 5 < (start % 5) + p.width &&
-                    Math.floor(i / 5) >= Math.floor(start / 5) &&
-                    Math.floor(i / 5) < Math.floor(start / 5) + p.height;
+                    i % cols >= start % cols &&
+                    i % cols < (start % cols) + p.width &&
+                    Math.floor(i / cols) >= Math.floor(start / cols) &&
+                    Math.floor(i / cols) < Math.floor(start / cols) + p.height;
                   return (
                     <button
                       key={i}
-                      title={`Colonne ${1 + (i % 5)}, ligne ${1 + Math.floor(i / 5)}`}
+                      title={`Colonne ${1 + (i % cols)}, ligne ${1 + Math.floor(i / cols)}`}
                       disabled={disabled}
                       aria-pressed={i === start}
                       className={inside ? "filled" : ""}
@@ -733,15 +934,16 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
                   onChange={(e) => position(pads.indexOf(p), +e.target.value)}
                 >
                   <option value={0}>Automatique</option>
-                  {Array.from({ length: 20 }, (_, i) => i)
+                  {Array.from({ length: cols * rows }, (_, i) => i)
                     .filter(
                       (i) =>
-                        (i % 5) + p.width <= 5 &&
-                        Math.floor(i / 5) + p.height <= 4,
+                        (i % cols) + p.width <= cols &&
+                        Math.floor(i / cols) + p.height <= rows,
                     )
                     .map((i) => (
                       <option key={i} value={i + 1}>
-                        Colonne {1 + (i % 5)} · Ligne {1 + Math.floor(i / 5)}
+                        Colonne {1 + (i % cols)} · Ligne{" "}
+                        {1 + Math.floor(i / cols)}
                       </option>
                     ))}
                 </select>
@@ -767,14 +969,11 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               </div>
               <h3>Widget</h3>
               <div className="row">
-                <button onClick={() => add({ ...p, id: uid() })}>
+                <button onClick={() => paste(selectedPads())}>
                   <Copy />
                   Dupliquer
                 </button>
-                <button
-                  title="Retirer le widget"
-                  onClick={() => change((_, a) => a.splice(pads.indexOf(p), 1))}
-                >
+                <button title="Retirer le widget" onClick={removeSelection}>
                   <Trash2 />
                 </button>
               </div>
@@ -787,14 +986,14 @@ export function Editor({ s, open }: { s: State; open: () => void }) {
               : "Les commandes pilotent le PC."}
           </p>
         )}
-      </aside>
+      </Panel>
       <footer>
         <span className="led" />
         {saved}
         <div className="push" />
         <Smartphone />
         {s.devices.filter((x) => x.online).length} en ligne · {pads.length}{" "}
-        widgets · v0.6.9
+        widgets · v0.7.0
       </footer>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useAdaptiveMotion } from "./Video";
 import { SwipeTip } from "./SwipeTip";
 import { expandDeck } from "./Touch";
 import "@fontsource-variable/inter";
@@ -178,6 +179,7 @@ function Guest({ waiting }: { waiting: boolean }) {
   );
 }
 function Remote({ s }: { s: State }) {
+  useAdaptiveMotion();
   const d = s.deck!,
     pages = d.profiles[d.active].pages;
   const [index, set] = useState(d.page),
@@ -333,6 +335,15 @@ function App() {
       clearTimeout(t);
       t = window.setTimeout(() => notify(""), 3600);
     });
+    let pending: Partial<State> = {},
+      frame = 0,
+      retry = 250;
+    function flush() {
+      frame = 0;
+      const patch = pending;
+      pending = {};
+      set((old) => ({ ...old, ...patch }));
+    }
     let active: WebSocket;
     window.addEventListener("paired", () => active?.close());
     function connect() {
@@ -346,7 +357,9 @@ function App() {
         const data = JSON.parse(e.data);
         if (data.serverTime) data.offset = data.serverTime - Date.now();
         if (data.pending) show(true);
-        set((old) => ({ ...old, ...data }));
+        Object.assign(pending, data);
+        if (!frame) frame = requestAnimationFrame(flush);
+        retry = 250;
         status(true);
       };
       ws.onclose = () => {
@@ -357,7 +370,11 @@ function App() {
           sharing: null,
         }));
         status(false);
-        setTimeout(connect, 1200);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        pending = {};
+        setTimeout(connect, retry);
+        retry = Math.min(2500, retry * 2);
       };
     }
     connect();

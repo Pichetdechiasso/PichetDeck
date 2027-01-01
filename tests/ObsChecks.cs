@@ -42,6 +42,12 @@ static class ObsChecks
             catch (WebSocketException) { }
         });
         await mock.StartAsync();
+        if (Environment.GetEnvironmentVariable("PICHET_OBS_FIXTURE") == "1")
+        {
+            Console.WriteLine("FIXTURE " + new Uri(mock.Urls.Single()).Port);
+            await Task.Delay(TimeSpan.FromMinutes(3));
+            return;
+        }
         using var obs = new ObsClient();
         using var stop = new CancellationTokenSource(8000);
         await obs.Configure(new(new Uri(mock.Urls.Single()).Port, "test"));

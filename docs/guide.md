@@ -1,4 +1,4 @@
-# PICHET DECK 0.6.9 · Windows x64
+# PICHET DECK 0.7.0 · Windows x64
 
 L’installateur standard fonctionne hors ligne. Si VB-CABLE est absent, la version Perso propose son téléchargement depuis le site de VB-Audio. Décochez cette option pour installer uniquement PICHET DECK. L’installateur est non signé.
 
@@ -24,7 +24,7 @@ Détection automatique de VB-CABLE, onde tactile et bulle de valeur sur les curs
 
 ## Première utilisation
 
-1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.6.9-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
+1. Quittez toute ancienne instance dans la zone de notification. Lancez PichetDeck-0.7.0-Setup.exe puis choisissez Installer. Le raccourci PICHET DECK apparaît dans le menu Démarrer. Le logiciel est prévu pour fonctionner sur Windows 10 2004 ou plus récent, x64. Le runtime .NET est inclus. L’éditeur s’ouvre dans une fenêtre Windows avec le runtime Edge WebView2. Si celui-ci manque, le navigateur par défaut prend le relais. Un raccourci Chrome épinglé conserve sa propre icône.
 2. Sur le PC, ouvrez **Connecter**. Choisissez l’adresse du réseau commun et scannez le QR sous trois minutes. Le lien affiché sous le QR est aussi copiable. N’envoyez ce lien à personne.
 3. Sur le téléphone, saisissez un nom puis touchez **Demander l’accès**. Sur le PC, vérifiez le nom et cliquez sur **Autoriser** dans les deux minutes. Le code est à usage unique. Gardez la page en favori après autorisation. Le cookie de cet appareil reste valable un an sauf révocation ou effacement.
 4. Cliquez sur **Soundboard** dans les pages du PC puis **Importer un son**. Vous pouvez aussi déposer un fichier sur l’éditeur. Un pad apparaît sur la page courante. Sélectionnez-le pour ajuster son volume, sa couleur et son mode. Faites défiler si la grille est pleine.
@@ -56,7 +56,7 @@ Ajoutez le widget dans la colonne de gauche, puis réglez-le dans l’inspecteur
 
 ## Studio
 
-Studio est le profil par défaut. La migration conserve le profil actif et crée deck.json.pre-0.6 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
+Studio est le profil par défaut. Au premier lancement sur une configuration existante, la version 0.7.0 enregistre une copie locale deck.json.pre-0.7 dans le dossier des données. Elle contient les autorisations des appareils et doit rester privée. Les sons et fonds restent en place. La migration conserve le profil actif et crée deck.json.pre-0.6 avant conversion. Les anciens cadres paysage sont arrondis en cases et, si la page entière en possède, triés de haut en bas puis de gauche à droite. Les coordonnées libres et le placement portrait distinct disparaissent. Exportez vos profils avant de changer de version.
 
 Balayez sur plus de 20 % de la largeur (minimum 80 px) vers la gauche ou la droite, hors des curseurs et des boutons à maintien. Sur ordinateur, les flèches gauche et droite changent de page. Le point vert ouvre les options d’affichage disponibles.
 
@@ -88,7 +88,7 @@ Au démarrage de l’éditeur et sur demande, le logiciel compare sa version à 
 
 ## Commandes
 
-Déplacez un widget sur un autre dans l’aperçu ou utilisez Reculer et Avancer. Choisissez 1 à 5 colonnes et 1 à 4 lignes dans l’inspecteur. L’option Touches larges en portrait regroupe les commandes sur deux colonnes. Les pages chargées restent défilables. Les widgets et réglages se déplient par catégorie. La recherche déplie les résultats. Sur les boutons, ouvrez Icône et choisissez un PNG ou GIF jusqu’à 4 Mo, 2048 pixels par côté, 300 images et 32 millions de pixels cumulés. Les GIF conservent leur animation. La pochette reste visible en 1 × 1 si la session Windows la fournit. Le fond Studio animé est appliqué aux pages sans personnalisation. Le bouton Défaut le rétablit.
+Déplacez un widget sur un autre dans l’aperçu ou utilisez Reculer et Avancer. Choisissez la taille du widget dans les limites de la grille de son profil. L’option Touches larges en portrait regroupe les commandes sur deux colonnes. Les pages chargées restent défilables. Les widgets et réglages se déplient par catégorie. La recherche déplie les résultats. Sur les boutons, ouvrez Icône et choisissez un PNG ou GIF jusqu’à 4 Mo, 2048 pixels par côté, 300 images et 32 millions de pixels cumulés. Les GIF conservent leur animation. La pochette reste visible en 1 × 1 si la session Windows la fournit. Le fond Studio animé est appliqué aux pages sans personnalisation. Le bouton Défaut le rétablit.
 
 Choisissez un fond de page à gauche, puis un fond par bouton à droite. Les images JPEG, PNG et BMP de moins de 8 Mo sont converties localement en JPEG. Le voile assombrit les photos. Réglez l’accent, le texte et l’animation tactile. Cliquez sur Tester pour essayer les commandes. Les préférences de réduction des animations du navigateur sont respectées.
 
@@ -122,7 +122,7 @@ Prérequis de compilation sous Windows x64, SDK .NET 10, Node.js et npm. Depuis 
 ./scripts/run.ps1
 ~~~
 
-Le build restaure les dépendances en ligne et produit dist/0.6.9/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
+Le build restaure les dépendances en ligne et produit dist/0.7.0/release. L’application compilée contient les polices et fonctionne hors ligne. Quittez la version en cours avant de reconstruire. Le test Chrome utilise le port 18750 et un dossier temporaire dédié.
 
 ~~~powershell
 dotnet run --project tests
@@ -152,4 +152,27 @@ Les changements de page sur le contrôleur suivent le sens du geste. Coupez Anim
 
 ### Retour OBS
 
-Ajoutez Retour OBS depuis Médias et chat pour afficher des images JPEG de la scène Programme, sans son. La cadence dépend du PC et du réseau. Les appareils associés peuvent consulter cet aperçu tant que le widget est dans le profil actif. Déconnectez OBS dans Général pour interrompre le partage.
+Dans Médias et chat, ajoutez Retour OBS. La scène Programme est actualisée par captures JPEG sans son. Pour passer au flux vidéo, activez la caméra virtuelle dans OBS, puis cliquez sur Partager la caméra OBS dans Paramètres → Général → OBS Studio. Le navigateur peut demander une autorisation caméra. Si les noms sont masqués, un dialogue demande votre accord avant une brève ouverture de la caméra par défaut pour identifier les périphériques. Seule la caméra identifiée comme OBS Virtual Camera est transmise. Configurez sa sortie dans OBS pour choisir ce que vos appareils verront.
+
+Gardez l’éditeur ouvert. Ce mode utilise le moteur WebRTC de WebView2 ou du navigateur, sans serveur externe. Les appareils autorisés du profil actif peuvent visualiser le flux. Jusqu’à six connexions simultanées sont admises. La résolution et la cadence dépendent du navigateur, de l’encodeur, du réseau et de la taille initiale du widget. Un échec de négociation conserve le retour JPEG. Cliquez sur Arrêter le flux direct pour revenir aux captures, ou déconnectez OBS pour couper les deux modes.
+
+## Espace de travail 0.7
+
+### Éditeur Industrial Pro
+
+- Déplacez, redimensionnez ou repliez la bibliothèque et l’inspecteur. Les panneaux s’alignent près des bords et retrouvent leur position à la prochaine ouverture sur ce PC.
+- Personnalisez chaque profil avec 3 à 8 colonnes et 2 à 6 lignes. Les anciens profils gardent leur grille 5 × 4.
+- Sélectionnez plusieurs widgets avec Ctrl + clic. Utilisez Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+Z et Ctrl+Y pour copier, coller, dupliquer, annuler et rétablir.
+- Ajoutez vos widgets favoris à la bibliothèque et enregistrez des styles réutilisables. Opacité, bordure, arrondi et ombre sont réglables.
+
+### Vidéo et performances
+
+Le retour OBS propose un flux WebRTC local sans son depuis la caméra virtuelle OBS, jusqu’à 720p et 30 i/s selon le matériel et le réseau. Les captures JPEG restent disponibles en secours. Les fonds vidéo disposent d’une conversion locale facultative.
+
+La synchronisation sépare les données audio, les médias, les capteurs et OBS. Le serveur réutilise les noms de périphériques Windows et surveille les branchements. Les diagnostics sont accessibles dans Paramètres → Avancé.
+
+Une copie de deck.json est créée avant migration. Les installateurs Windows x64 sont non signés. La version Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
+
+Dans la bibliothèque, ouvrez Grille du profil. Réduire une grille demande confirmation si un widget doit être déplacé ou réduit. Le bouton de réinitialisation de chaque panneau le replace au bord. La poignée inférieure permet de le redimensionner. Favoris, styles et positions sont conservés dans le stockage local de l’éditeur, hors export JSON.
+
+Dans Fond de page, cochez Convertir localement avant de choisir une vidéo de trois minutes maximum. Laissez l’onglet actif pendant la conversion en temps réel. Le navigateur crée une copie muette en MP4 ou WebM selon ses encodeurs, dans une enveloppe 720p à 24 i/s. La limite après conversion est de 32 Mio. Si le codec est incompatible, importez directement un MP4 H.264. Les vidéos invisibles sont suspendues. Le contrôleur réduit les effets et la vitesse des fonds si la cadence reste basse.

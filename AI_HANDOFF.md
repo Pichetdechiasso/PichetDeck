@@ -1,3 +1,9 @@
+# 0.7.0 · Studio
+
+Lire docs/validation.md pour les benchmarks et les limites. La suite tests/studio70.mjs lance un serveur isolé, un simulateur OBS et une caméra synthétique. Le script utilise la DLL des tests compilée en Release. Ne pas publier de capture contenant une vraie session média. Les nouvelles captures docs/studio70.png et docs/remote70.png utilisent la mire générée.
+
+Suite à prioriser : isoler le retard du premier rendu sur un téléphone physique, valider la caméra virtuelle OBS depuis WebView2 et Safari, puis contrôler le comportement lors d’un changement réel de casque. Les exécutables ne sont pas signés. La grille par profil reste dans le schéma 6, avec copie deck.json.pre-0.7 au premier lancement. Éviter de rouvrir les grilles étendues dans un ancien éditeur.
+
 # 0.6.9 · OBS Studio et transitions
 
 Dans Paramètres → Général → OBS Studio, connectez le serveur WebSocket local d’OBS. Ajoutez les widgets depuis Médias et chat.

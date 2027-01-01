@@ -1,3 +1,4 @@
+import { useVideo, VideoSwitch } from "./Stream";
 import { useState, useEffect, useRef } from "react";
 import { Radio, Circle, Pause, Play, Camera, Save } from "lucide-react";
 import { post, warn } from "./model";
@@ -13,8 +14,8 @@ export type ObsStatus = {
   camera: boolean | null;
   replay: boolean;
 };
-type Props = { obs?: ObsStatus };
-export function ObsSettings({ obs }: Props) {
+type Props = { ready?: boolean; obs?: ObsStatus };
+export function ObsSettings({ obs, ready }: Props) {
   const [password, secret] = useState("");
   const [port, change] = useState("4455");
   async function connect(on: boolean) {
@@ -67,6 +68,7 @@ export function ObsSettings({ obs }: Props) {
           <button onClick={() => connect(false)}>Déconnecter</button>
         )}
       </div>
+      <VideoSwitch ready={!!ready} camera={!!obs?.camera} />
     </details>
   );
 }
@@ -162,11 +164,12 @@ export function ObsPanel({ id, obs }: Props & { id: string }) {
   );
 }
 
-export function ObsPreview({ id, obs }: Props & { id: string }) {
+export function ObsPreview({ id, obs, ready }: Props & { id: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [visible, show] = useState(false);
   const [image, set] = useState("");
   const connected = obs?.status === "Connecté";
+  const { ref, playing } = useVideo(id, !!ready && connected && visible);
   useEffect(() => {
     const watcher = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),
@@ -176,9 +179,10 @@ export function ObsPreview({ id, obs }: Props & { id: string }) {
   }, []);
   useEffect(() => {
     set("");
-    if (!connected || !visible) return;
+    if (!connected || !visible || playing) return;
     const abort = new AbortController();
     let timer = 0,
+      url = "",
       busy = false;
     async function read() {
       if (busy || abort.signal.aborted || document.hidden) return;
@@ -191,11 +195,10 @@ export function ObsPreview({ id, obs }: Props & { id: string }) {
         });
         if (r.status !== 200) throw Error();
         const blob = await r.blob();
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (!abort.signal.aborted) set(String(reader.result));
-        };
-        reader.readAsDataURL(blob);
+        if (abort.signal.aborted) return;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        set(url);
         delay = 320;
       } catch {
         if (!abort.signal.aborted) set("");
@@ -211,13 +214,15 @@ export function ObsPreview({ id, obs }: Props & { id: string }) {
     void read();
     return () => {
       abort.abort();
+      if (url) URL.revokeObjectURL(url);
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [connected, visible, id, obs?.scene]);
+  }, [connected, visible, id, obs?.scene, playing]);
   return (
     <div ref={box} className="obsReturn">
-      {image && connected ? (
+      <video muted playsInline ref={ref} hidden={!playing} />
+      {playing ? null : image && connected ? (
         <img draggable={false} src={image} alt="Programme OBS" />
       ) : (
         <small>

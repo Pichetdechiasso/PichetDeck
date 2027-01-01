@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { compress } from "./Video";
 import { ImagePlus, X } from "lucide-react";
 import { post, warn, type Paint } from "./model";
 export function Design({
@@ -9,18 +11,38 @@ export function Design({
   update: (value: Paint) => void;
   page?: boolean;
 }) {
-  const set = (part: Paint) => update({ ...paint, ...part });
+  const [optimized, opt] = useState(false),
+    [busy, wait] = useState(false);
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
+  const latest = useRef(paint);
+  latest.current = paint;
+  const set = (part: Paint) => update({ ...latest.current, ...part });
   async function upload(f?: File) {
     if (!f) return;
     const video = page && /[.](mp4|webm)$/i.test(f.name);
-    if (video && f.size > 32 * 1024 * 1024) return warn("Vidéo trop grande · 32 Mo maximum");
-    const data = new FormData();
-    data.append("file", f);
+    if (busy) return;
+    const controller = new AbortController();
+    job.current = controller;
+    wait(true);
     try {
+      if (video && optimized) f = await compress(f, controller.signal);
+      if (controller.signal.aborted) return;
+      if (video && f.size > 33554432)
+        return warn("Vidéo trop grande · 32 Mo maximum après conversion");
+      const data = new FormData();
+      data.append("file", f);
       const { id } = await post("/admin/background", data);
-      set({ image: id });
+      if (!controller.signal.aborted) set({ image: id });
     } catch {
-      warn(video ? "Vidéo illisible · MP4 ou WebM" : "Image illisible ou trop grande · 8 Mo maximum");
+      if (!controller.signal.aborted)
+        warn(
+          video
+            ? "Vidéo illisible ou conversion impossible (3 min max)"
+            : "Image illisible ou trop grande · 8 Mo maximum",
+        );
+    } finally {
+      wait(false);
     }
   }
   return (
@@ -66,7 +88,11 @@ export function Design({
           <input
             hidden
             type="file"
-            accept={page ? "image/png,image/jpeg,image/bmp,video/mp4,video/webm,.mp4,.webm" : "image/png,image/jpeg,image/bmp"}
+            accept={
+              page
+                ? "image/png,image/jpeg,image/bmp,video/mp4,video/webm,.mp4,.webm"
+                : "image/png,image/jpeg,image/bmp"
+            }
             onChange={(e) => {
               upload(e.target.files?.[0]);
               e.target.value = "";
@@ -82,9 +108,33 @@ export function Design({
       {page && (
         <label>
           Opacité du fond des widgets · {paint?.widgetOpacity ?? 100} %
-          <input type="range" min={0} max={100} value={paint?.widgetOpacity ?? 100}
-            onChange={(event) => update({ ...(paint ?? { image: "aurora", background: "#172035" }), widgetOpacity: +event.target.value })} />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={paint?.widgetOpacity ?? 100}
+            onChange={(event) =>
+              update({
+                ...(paint ?? { image: "aurora", background: "#172035" }),
+                widgetOpacity: +event.target.value,
+              })
+            }
+          />
         </label>
+      )}
+      {page && (
+        <label>
+          <input
+            type="checkbox"
+            checked={optimized}
+            disabled={busy}
+            onChange={(e) => opt(e.target.checked)}
+          />
+          Convertir localement · 720p / 24 i/s
+        </label>
+      )}
+      {busy && (
+        <button onClick={() => job.current?.abort()}>Annuler l’import…</button>
       )}
       {page && <small>MP4 ou WebM · 32 Mo max · Boucle sans son</small>}
       {paint?.image && (

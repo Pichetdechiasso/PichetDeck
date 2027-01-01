@@ -121,6 +121,9 @@ export type Paint = {
   speed?: number;
   shade?: number;
   widgetOpacity?: number;
+  radius?: number;
+  shadow?: number;
+  border?: number;
 };
 export type Pad = {
   customIcon?: string | null;
@@ -146,7 +149,12 @@ export type Pad = {
   version: number;
 };
 export type Sheet = { name: string; pads: Pad[]; paint?: Paint };
-export type Profile = { name: string; pages: Sheet[] };
+export type Profile = {
+  columns?: number;
+  rows?: number;
+  name: string;
+  pages: Sheet[];
+};
 export type Deck = {
   version: number;
   active: number;
@@ -169,6 +177,7 @@ export type Preferences = {
   localPads: boolean;
 };
 export type State = {
+  videoReady?: boolean;
   obs?: import("./Obs").ObsStatus;
   settings?: Preferences;
   largePortrait?: boolean;

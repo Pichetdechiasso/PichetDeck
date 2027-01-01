@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const dir = mkdtempSync(tmpdir() + "/pd-");
 const file = fileURLToPath(
   new URL(
-    process.env.PICHET_BINARY || "../dist/0.6.9/release/PichetDeck.exe",
+    process.env.PICHET_BINARY || "../dist/0.7.0/release/PichetDeck.exe",
     import.meta.url,
   ),
 );
@@ -48,8 +48,8 @@ try {
   await pc.route("**/admin/version", (r) =>
     r.fulfill({
       json: {
-        current: "0.6.9",
-        latest: "0.7.0",
+        current: "0.7.0",
+        latest: "0.7.1",
         notes: "Notes de test · audio",
         digest: "sha256:test",
         available: true,
@@ -209,7 +209,7 @@ try {
       ]),
     );
     assert(
-      await mobile.evaluate(() => document.body.scrollWidth <= innerWidth),
+      await mobile.evaluate(() => {const grid=document.querySelector(".grid");return document.body.scrollWidth <= innerWidth && grid.scrollHeight<=grid.clientHeight+1}),
     );
   }
 
@@ -297,7 +297,7 @@ try {
     .locator("input[accept*=png]")
     .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
   await mobile.waitForFunction(() =>
-    document.querySelector(".tile").style.background.includes("/art/"),
+    getComputedStyle(document.querySelector(".tile"),"::before").backgroundImage.includes("/art/"),
   );
   const id = player().paint.image;
   assert.equal((await fetch(lan + "/art/" + id)).status, 403);
@@ -305,7 +305,7 @@ try {
     await mobile.evaluate(async (id) => (await fetch("/art/" + id)).status, id),
     200,
   );
-  await pc.getByTitle("Retirer l’image").click();
+  await pc.getByTitle("Retirer le fond").click();
   await sleep(250);
 
   await panel.getByLabel("Animation tactile").selectOption("glow");

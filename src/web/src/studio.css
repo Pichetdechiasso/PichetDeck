@@ -42,16 +42,14 @@
 .aurora::before {
   content: "";
   position: absolute;
-  inset: 5% 8%;
-  border-radius: 70% 22%;
-  background: linear-gradient(
-    125deg,
-    #d05028 10%,
-    #672362 40%,
-    #2358b0 64%,
-    #21c4a4 90%
-  );
-  filter: blur(40px);
+  inset: 5% 7%;
+  mask-image:radial-gradient(ellipse closest-side, black 44%, transparent 100%);
+  background:
+    radial-gradient(ellipse at 18% 44%, #dd592cd9, transparent 41%),
+    radial-gradient(ellipse at 44% 50%, #853575cd, transparent 48%),
+    radial-gradient(ellipse at 80% 64%, #19b598, transparent 49%),
+    radial-gradient(ellipse at 60% 41%, #275fe5, transparent 58%);
+  will-change: transform;
   opacity: calc(1 - var(--shade) * 0.45);
   pointer-events: none;
 }
@@ -325,8 +323,8 @@
     transform: translate(-5%, -4%);
   }
   to {
-    transform: translate(6%, 5%);
-    filter: blur(32px) hue-rotate(32deg);
+    transform: translate(6%, 4%);
+
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -462,9 +460,9 @@
   pointer-events: none;
   z-index: -1;
   background: var(--widget-fill, linear-gradient(155deg, #292c32, #191b20 80%));
-  opacity: var(--widget-opacity, 1);
+  opacity: calc(var(--widget-opacity, 1) * var(--own-opacity,1));
 }
 .board.aurora .slot > .tile::before {
   background: var(--widget-fill, linear-gradient(158deg, #262a33dd, #101319e8 90%));
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
 }

@@ -1,3 +1,5 @@
+import { Diagnostics } from "./Diagnostics";
+import { Activity } from "lucide-react";
 import { ObsSettings } from "./Obs";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -30,8 +32,16 @@ const pages = [
   "Audio",
   "Micro virtuel",
   "Mises à jour",
+  "Avancé",
 ];
-const glyphs = [ListChecks, SlidersHorizontal, AudioLines, Mic, Download];
+const glyphs = [
+  ListChecks,
+  SlidersHorizontal,
+  AudioLines,
+  Mic,
+  Download,
+  Activity,
+];
 type Change = (patch: Partial<Preferences>) => Promise<boolean>;
 function Toggle({
   title,
@@ -469,7 +479,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
             aria-label="Paramètres"
           >
             <div className="pref-nav">
-              <small>PICHET DECK / 0.6.9</small>
+              <small>PICHET DECK / 0.7.0</small>
               {pages.map((name, i) => {
                 const Icon = glyphs[i];
                 return (
@@ -571,7 +581,7 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
                     checked={prefs.checkUpdates}
                     change={(checkUpdates) => save({ checkUpdates })}
                   />
-                  <ObsSettings obs={s.obs} />
+                  <ObsSettings ready={s.videoReady} obs={s.obs} />
                   <p>
                     {info.tls
                       ? "HTTPS local · Certificat valable jusqu’au " +
@@ -586,9 +596,10 @@ export function SettingsHost({ s, pair }: { s: State; pair: () => void }) {
               )}
               {page === pages[2] && <Audio s={s} outputs={info.outputs} />}
               {page === pages[3] && <Virtual s={s} prefs={prefs} save={save} />}
+              {page === pages[5] && <Diagnostics s={s} />}
               {page === pages[4] && (
                 <div className="update">
-                  <p>Version installée · 0.6.9</p>
+                  <p>Version installée · 0.7.0</p>
                   <p>
                     La vérification consulte les versions stables de GitHub.
                     L’installation nécessite votre confirmation.

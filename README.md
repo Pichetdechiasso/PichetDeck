@@ -5,49 +5,40 @@
 **Le son du PC, au bout des doigts.**  
 Composez votre écran sur Windows. Scannez le QR code. Pilotez le PC depuis le navigateur du téléphone.
 
-[**↓ Installer PICHET DECK 0.6.9 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.9/PichetDeck-0.6.9-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
+[**↓ Installer PICHET DECK 0.7.0 · Perso · Windows x64**](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Perso.exe)　·　[Guide](docs/guide.md)　·　[Changements](CHANGELOG.md)　·　[Tests](docs/validation.md)
 
 </div>
 
-## V0.6.9 · OBS Studio et transitions
+## V0.7.0 · Studio
 
-Dans Paramètres → Général → OBS Studio, connectez le serveur WebSocket local d’OBS. Ajoutez les widgets depuis Médias et chat.
+![PICHET DECK 0.7.0 · éditeur et régie](docs/studio70.png)
 
-- OBS Studio commande la scène, le direct, l’enregistrement, la pause, la caméra virtuelle et la sauvegarde du replay actif.
-- Retour OBS affiche la scène Programme en images successives, sans son, avec indicateurs de direct et d’enregistrement. L’aperçu est accessible aux appareils associés lorsque le widget figure dans le profil actif.
-- Le changement de page suit le sens du balayage pendant 180 ms et respecte la réduction des animations.
+### Éditeur Industrial Pro
 
-Le mot de passe OBS reste en mémoire pour la session. Version Windows x64 publiée sans tests. Installateurs non signés. L’installateur Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
+- Déplacez, redimensionnez ou repliez la bibliothèque et l’inspecteur. Les panneaux s’alignent près des bords et retrouvent leur position à la prochaine ouverture sur ce PC.
+- Personnalisez chaque profil avec 3 à 8 colonnes et 2 à 6 lignes. Les anciens profils gardent leur grille 5 × 4.
+- Sélectionnez plusieurs widgets avec Ctrl + clic. Utilisez Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+Z et Ctrl+Y pour copier, coller, dupliquer, annuler et rétablir.
+- Ajoutez vos widgets favoris à la bibliothèque et enregistrez des styles réutilisables. Opacité, bordure, arrondi et ombre sont réglables.
 
-Dans **Fond de page**, réglez **Opacité du fond des widgets** de 0 à 100 % sans atténuer les textes et icônes. Réglage enregistré par page.
+### Vidéo et performances
 
-Dans **Fond de page → Image ou vidéo**, importez une boucle MP4 ou WebM de 32 Mo maximum. La vidéo reste muette derrière les widgets. Ajustez le voile pour garder les commandes lisibles. MP4 H.264 recommandé pour les téléphones. Version publiée sans tests.
+Le retour OBS propose un flux WebRTC local sans son depuis la caméra virtuelle OBS, jusqu’à 720p et 30 i/s selon le matériel et le réseau. Les captures JPEG restent disponibles en secours. Les fonds vidéo disposent d’une conversion locale facultative.
 
-![Tutoriel tactile de navigation](docs/swipe065.png)
+La synchronisation sépare les données audio, les médias, les capteurs et OBS. Le serveur réutilise les noms de périphériques Windows et surveille les branchements. Les diagnostics sont accessibles dans Paramètres → Avancé.
 
-Balayez vers la gauche ou la droite pour changer de page. Le point vert ouvre les options et permet de revoir le geste. Retrouvez les [mesures de latence et le suivi de l’audit](docs/validation.md).
+Une copie de deck.json est créée avant migration. Les installateurs Windows x64 sont non signés. La version Perso propose le téléchargement officiel de VB-CABLE si nécessaire.
 
-### Console de contrôle
+![Télécommande 0.7.0 avec retour de la régie](docs/remote70.png)
 
-*Captures de la console et de l’installation réalisées en V0.6.4.*
-
-![Cockpit Studio et réglage de la case de départ](docs/editor064.png)
-
-Placez une touche en la glissant ou sélectionnez sa case dans l’inspecteur. Le cadran gradué suit le volume du PC. Les curseurs du mixeur règlent chaque application et le retour casque indépendamment du son transmis à Discord.
-
-| Mixeur vertical | Mixeur horizontal |
-| --- | --- |
-| ![Pistes verticales](docs/mixer064.png) | ![Pistes horizontales](docs/rows064.png) |
-
-*Les noms des applications et périphériques sont anonymisés.*
+*Captures sur Chrome avec un signal vidéo synthétique et un serveur OBS simulé. Les voyants de diffusion sont ceux du scénario de démonstration.*
 
 ### Installation
 
-L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.9/PichetDeck-0.6.9-Setup.exe). Les deux fichiers sont non signés.
+L’**EXE Perso** contient PICHET DECK. Si VB-CABLE manque, il propose de télécharger le programme officiel depuis [VB-Audio](https://vb-audio.com/Cable/). Décochez cette option pour continuer hors ligne. Pour installer uniquement PICHET DECK, utilisez [l’EXE standard](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Setup.exe). Les deux fichiers sont non signés.
 
 Après installation de VB-CABLE, redémarrez Windows. Dans **Micro virtuel**, choisissez votre micro pour transmettre votre voix. Dans Discord, sélectionnez **CABLE Output**.
 
-[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.6.9)
+[Notes de version et téléchargements](https://github.com/Pichetdechiasso/PichetDeck/releases/tag/v0.7.0)
 
 | Choix du routage dans Perso | Installation standard |
 | --- | --- |
@@ -141,7 +132,7 @@ Au démarrage et depuis la roue dentée, le logiciel peut rechercher une nouvell
 
 ## En trois étapes
 
-1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.6.9/PichetDeck-0.6.9-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
+1. **PC** — Lancez [l’installateur Windows](https://github.com/Pichetdechiasso/PichetDeck/releases/download/v0.7.0/PichetDeck-0.7.0-Perso.exe) puis ouvrez PICHET DECK dans le menu Démarrer.
 2. **Téléphone** — Sur le même réseau, scannez le code affiché par **Connecter**, nommez votre appareil et demandez l’accès.
 3. **PC** — Autorisez la demande. Ouvrez la page **Soundboard**, puis importez votre premier son.
 
